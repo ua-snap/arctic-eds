@@ -25,6 +25,12 @@ export const bieniek2022 = {
   href: 'https://doi.org/10.1175/JAMC-D-21-0106.1',
 }
 
+export const yan2018 = {
+  text: 'Yan et al. (2018), Water Resources Research 54(2)',
+  full: 'Yan, H., Sun, N., Wigmosta, M., Skaggs, R., Hou, Z., & Leung, R. (2018). Next-generation intensity–duration–frequency curves for hydrologic design in snow-dominated environments. Water Resources Research, 54(2), 1093–1108.',
+  href: 'https://doi.org/10.1002/2017WR021290',
+}
+
 export const mcafee2013 = {
   text: 'McAfee et al. (2013), Hydrological Processes 28(12)',
   full: 'McAfee, S.A., Walsh, J.E., & Rupp, T.S. (2013). Statistically downscaled projections of snow/rain partitioning for Alaska. Hydrological Processes, 28(12), 3930–3946.',

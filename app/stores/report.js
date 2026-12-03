@@ -132,6 +132,11 @@ export const useReportStore = defineStore('report', () => {
   // say so instead of silently offering an autocomplete that can't work.
   const placesError = ref(null)
   const results = ref({})
+  // NG-IDF curves from the API's /idf/ endpoint, for named Alaska places
+  // only. Kept apart from `results` and in millimeters: the response also
+  // holds counts and fit parameters that the unit conversion must not touch,
+  // so the NG-IDF section converts depths itself.
+  const idf = ref(null)
   const units = ref('imperial')
 
   // Getters. The place is defined by the current route (previously read
@@ -224,6 +229,10 @@ export const useReportStore = defineStore('report', () => {
   const isWetDaysPerYearPresent = computed(() =>
     hasSection('wet_days_per_year')
   )
+  const isIdfPresent = computed(
+    () =>
+      isPlainObject(idf.value?.data) && Object.keys(idf.value.data).length > 0
+  )
   // True when any section beyond elevation has data. Points outside the data
   // extent (e.g. the ocean) come back as HTTP 200 with every section empty.
   const hasAnyData = computed(() =>
@@ -233,6 +242,7 @@ export const useReportStore = defineStore('report', () => {
   // Actions (Vuex mutations and actions both become plain functions)
   function destroy() {
     results.value = {}
+    idf.value = null
   }
   function closeReport() {
     router.push({
@@ -240,6 +250,7 @@ export const useReportStore = defineStore('report', () => {
     })
 
     results.value = {}
+    idf.value = null
   }
   function convertResults(onload = false) {
     // Converts all convertible units at the same time for shared report
@@ -304,6 +315,23 @@ export const useReportStore = defineStore('report', () => {
       convertResults(true)
     }
   }
+  // NG-IDF curves for a named place. Many places have none (a 404), and the
+  // rest of the report doesn't depend on them, so any failure just leaves
+  // the section out.
+  async function fetchIdf(id) {
+    idf.value = null
+    if (!id || config.public.mockApi) return
+    try {
+      const fetched = await $fetch(`${config.public.apiUrl}/idf/${id}`)
+      if (isPlainObject(fetched?.data)) {
+        idf.value = fetched
+      }
+    } catch (error) {
+      if (error?.statusCode != 404) {
+        console.error('Failed to fetch NG-IDF curves', error)
+      }
+    }
+  }
   async function fetchPlaces() {
     // If we've already fetched this, don't do that again.
     if (places.value) {
@@ -339,6 +367,7 @@ export const useReportStore = defineStore('report', () => {
     places,
     placesError,
     results,
+    idf,
     units,
     latLng,
     placeId,
@@ -358,6 +387,7 @@ export const useReportStore = defineStore('report', () => {
     isThawingIndexPresent,
     isPermafrostPresent,
     isWetDaysPerYearPresent,
+    isIdfPresent,
     hasAnyData,
     destroy,
     closeReport,
@@ -367,6 +397,7 @@ export const useReportStore = defineStore('report', () => {
     setMetric,
     setImperial,
     apiFetch,
+    fetchIdf,
     fetchPlaces,
   }
 })
