@@ -154,7 +154,7 @@ test('Dataset page without a place', async ({ page }) => {
 
 test('Data sources lists every dataset page', async ({ page }) => {
   await gotoHydrated(page, url + '/data-sources')
-  await expect(page.locator('.source-list dt a[href^="/data/"]')).toHaveCount(7)
+  await expect(page.locator('.source-list dt a[href^="/data/"]')).toHaveCount(8)
 })
 
 test('Lens pages link each dataset to its page', async ({ page }) => {

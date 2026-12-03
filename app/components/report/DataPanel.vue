@@ -22,7 +22,7 @@
         v-for="download in downloads || info.downloads"
         :key="download.endpoint"
       >
-        <a :href="csvUrl(download.endpoint)"
+        <a :href="csvUrl(download.endpoint, download)"
           >{{ download.label || 'Download CSV' }}&nbsp;<span aria-hidden="true"
             >&darr;</span
           ></a
@@ -49,8 +49,8 @@ import { cellAreaText, cellWidthText, findDataset } from '~/data/datasets'
 const props = defineProps({
   // The dataset's slug in app/data/datasets.js.
   dataset: String,
-  // [{ endpoint, label }]: replaces the dataset's own downloads, e.g. to
-  // leave out an index this place has no data for.
+  // [{ endpoint, label, byCommunity }]: replaces the dataset's own
+  // downloads, e.g. to leave out an index this place has no data for.
   downloads: Array,
 })
 

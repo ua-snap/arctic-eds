@@ -151,10 +151,10 @@
       <h2 id="get-title" class="title is-3">Get the data</h2>
 
       <h3 class="title is-5 mb-2">Download</h3>
-      <template v-if="point">
+      <template v-if="canDownload">
         <ul class="dataset-list has-text-weight-semibold">
           <li v-for="download in dataset.downloads" :key="download.endpoint">
-            <a :href="csvUrl(download.endpoint)"
+            <a :href="csvUrl(download.endpoint, download)"
               >{{ download.label || 'Download CSV' }} for
               {{ placeLabel }}&nbsp;<span aria-hidden="true">&darr;</span></a
             >
@@ -162,6 +162,11 @@
         </ul>
         <p class="mt-2">{{ dataset.note }}</p>
       </template>
+      <p v-else-if="dataset.byCommunity">
+        <NuxtLink to="/">Get a report</NuxtLink> for an Alaska community to
+        download its values as a CSV. This dataset covers named communities
+        only, not every point.
+      </p>
       <p v-else>
         <NuxtLink to="/">Get a report</NuxtLink> for a place to download its
         values as a CSV.
@@ -254,6 +259,10 @@ const reportLink = computed(() => {
 })
 
 const csvUrl = useCsvUrl()
+// A dataset served by community needs one; the rest need only a point.
+const canDownload = computed(() =>
+  dataset.value.byCommunity ? !!placeId.value : !!point.value
+)
 
 const cellText = computed(() => cellWidthText(dataset.value.cell))
 const areaText = computed(() => cellAreaText(dataset.value.cell))

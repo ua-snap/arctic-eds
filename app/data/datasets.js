@@ -12,6 +12,7 @@ import {
   mizukami2022,
   mizukami2022Data,
   walsh2018,
+  yan2018,
 } from '~/data/references'
 
 const catalog =
@@ -150,6 +151,52 @@ export const datasets = [
       },
     ],
     references: [bieniek2022],
+    layers: [],
+  },
+  {
+    slug: 'ng-idf',
+    section: 'ng-idf',
+    // Served by community, not by point: the curves were run for named
+    // Alaska places only, so a report at a bare point has no NG-IDF section
+    // and this page offers no download without a community.
+    byCommunity: true,
+    title: 'Next-generation IDF curves: rain plus snowmelt',
+    authors: 'Method: Yan, Sun, Wigmosta et al. (2018)',
+    summary:
+      'Depth of rain plus snowmelt reaching the ground, and of precipitation alone, for durations from 1 to 72 hours at 2- to 500-year return periods, for Alaska communities, historically and under warming.',
+    cell: { label: '4 km', meters: 4000 },
+    downloads: [{ endpoint: 'idf', byCommunity: true }],
+    note: 'Depth by variable, duration, dataset and return period, with confidence intervals and ensemble ranges · CSV, metric units',
+    facts: [
+      ['Model', 'DHSVM 3.2, run with the NG-IDF app (H. Yan, PNNL)'],
+      [
+        'Forcing',
+        'WRF 4 km (ERA5 historical; pseudo-global-warming medium and high); WRF driven by CESM2-LE members 2, 4, 7, 9',
+      ],
+      ['Fit', 'Gumbel by L-moments to water-year annual maxima'],
+      ['Uncertainty', '90% confidence interval; ensemble member range'],
+      ['Coverage', '1–72 hours; 2- to 500-year return periods'],
+      ['Status', 'Provisional'],
+    ],
+    cautions: [
+      'These curves are provisional. Values may change as the curation is reviewed; check back before using them in a final design.',
+      'Conventional IDF curves count only precipitation. Where snowmelt drives the largest events, rain plus snowmelt can exceed precipitation, so a culvert or drainage design based on precipitation alone may be too small.',
+      'Each curve is fit to about 30 water years of annual maxima. The 200- and 500-year depths extrapolate far past that record; use the shaded ranges, which widen at the long return periods.',
+      'The WRF medium and high scenarios re-run the historical weather in a warmer climate. They show how today’s storms change with warming, not changes in how often storms arrive or where they track.',
+      'The CESM2-LE curves come from four ensemble members. Their range shows some of the natural variability, not the full uncertainty.',
+      'Curves are available for named communities only, not for every point in Alaska.',
+    ],
+    sources: [
+      {
+        label: 'NG-IDF web application (PNNL)',
+        href: 'https://github.com/hydro-yan/NG_IDF_AWS',
+      },
+      {
+        label: 'SNAP NG-IDF curation',
+        href: 'https://github.com/ua-snap/ng-idf_curation',
+      },
+    ],
+    references: [yan2018],
     layers: [],
   },
   {
