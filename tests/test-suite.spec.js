@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { freezingIndex, thawingIndex } from './fixtures/degree-days.js'
 
 const url = 'http://localhost:3000'
 
@@ -406,8 +407,21 @@ const resilienceReportUrl = url + '/report/64.8378/-147.7164'
 const systemProblemText =
   'something’s wrong on our end and the app isn’t working right now'
 
-const fulfillReport = (page, body, options = {}) =>
-  page.route('**/eds/all/**', route =>
+// The design index section fetches the annual degree-day series itself.
+// Answering those requests from a fixture keeps these tests off the live API.
+const fulfillDegreeDays = page =>
+  page.route('**/degree_days/**', route =>
+    route.fulfill({
+      status: 200,
+      json: route.request().url().includes('freezing_index')
+        ? freezingIndex
+        : thawingIndex,
+    })
+  )
+
+const fulfillReport = async (page, body, options = {}) => {
+  await fulfillDegreeDays(page)
+  await page.route('**/eds/all/**', route =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -415,6 +429,7 @@ const fulfillReport = (page, body, options = {}) =>
       ...options,
     })
   )
+}
 
 test('Malformed JSON shows an error instead of breaking the app', async ({
   page,
@@ -515,4 +530,262 @@ test('Community list failure hides the autocomplete', async ({ page }) => {
   const input = page.locator('.place-search .input')
   await expect(input).toBeVisible()
   await expect(input).toHaveAttribute('placeholder', 'Latitude, longitude')
+})
+
+test.describe('Design freezing and thawing index', () => {
+  const section = page => page.locator('section#design-index')
+  const result = (page, index) =>
+    section(page).locator(`.design-index-results tr[data-index="${index}"]`)
+  const projected = (page, index) =>
+    result(page, index).locator('.projected-value')
+  const baseline = (page, index) =>
+    result(page, index).locator('.baseline-value')
+  const change = (page, index) => result(page, index).locator('.percent-change')
+  const yearsUsed = (page, index) =>
+    section(page).locator(`.design-index-years[data-index="${index}"]`)
+  const showNumbers = page =>
+    section(page).locator('summary', { hasText: 'Show the numbers' }).click()
+  const strip = (page, index, row) =>
+    section(page).locator(
+      `.design-index-chart[data-index="${index}"] [data-strip="${row}"]`
+    )
+  const tocLink = page => page.locator('.report-toc a[href="#design-index"]')
+
+  const openSection = async page => {
+    await fulfillReport(page, reportFixture)
+    await gotoHydrated(page, resilienceReportUrl)
+    await expect(projected(page, 'freezing')).toHaveText('4,800')
+  }
+
+  test('Defaults compute both indices against the baseline', async ({
+    page,
+  }) => {
+    await openSection(page)
+
+    await expect(section(page).locator('h2')).toHaveText(
+      'Design freezing & thawing index'
+    )
+    await expect(tocLink(page)).toBeVisible()
+    // The new section follows the degree-days section.
+    await expect(
+      page.locator('.report-toc li:has(a[href="#temperature-indices"]) + li a')
+    ).toHaveAttribute('href', '#design-index')
+
+    // Inputs default to RCP 4.5, 2030-2059, N = 3.
+    await expect(
+      section(page).getByRole('radio', { name: 'RCP 4.5' })
+    ).toBeChecked()
+    await expect(section(page).getByLabel('Start year')).toHaveValue('2030')
+    await expect(section(page).getByLabel('End year')).toHaveValue('2059')
+    await expect(
+      section(page).getByLabel('Number of most extreme years')
+    ).toHaveValue('3')
+
+    // Freezing, RCP 4.5: 5000, 4800, 4600 -> 4800. Baseline 1980-2009:
+    // 6000, 5000, 4000 -> 5000 (the 9000 planted in 2012 is outside it).
+    // Change: -4%.
+    await expect(baseline(page, 'freezing')).toHaveText('5,000')
+    await expect(change(page, 'freezing')).toHaveText('−4%')
+
+    // Thawing, RCP 4.5: 3000 x 3 -> 3000. The 1980-2009 baseline is all
+    // zero (the 500 planted in 2015 is outside it), so the change is a dash.
+    await expect(projected(page, 'thawing')).toHaveText('3,000')
+    await expect(baseline(page, 'thawing')).toHaveText('0')
+    await expect(change(page, 'thawing')).toHaveText('—')
+
+    // The finding sentence names the inputs and both results.
+    const lede = section(page).locator('.lede')
+    await expect(lede).toContainText('RCP 4.5')
+    await expect(lede).toContainText('2030–2059')
+    await expect(lede).toContainText('4,800')
+    await expect(lede).toContainText('−4%')
+    await expect(lede).toContainText('3,000')
+    await expect(section(page)).toContainText('1980–2009')
+
+    // The controls don't print.
+    await expect(section(page).locator('.chart-controls')).toHaveClass(
+      /no-print/
+    )
+  })
+
+  test('The chart shows the pool and the baseline, top N marked', async ({
+    page,
+  }) => {
+    await openSection(page)
+
+    // 9 models x 30 years under RCP 4.5, and 30 baseline years.
+    await expect(strip(page, 'freezing', 'pool').locator('circle')).toHaveCount(
+      270
+    )
+    await expect(
+      strip(page, 'freezing', 'baseline').locator('circle')
+    ).toHaveCount(30)
+    await expect(
+      strip(page, 'freezing', 'pool').locator('circle.is-top')
+    ).toHaveCount(3)
+    await expect(
+      strip(page, 'freezing', 'baseline').locator('circle.is-top')
+    ).toHaveCount(3)
+    await expect(strip(page, 'freezing', 'pool')).toContainText('4,800')
+  })
+
+  test('Scenario changes projections but not the baseline', async ({
+    page,
+  }) => {
+    await openSection(page)
+    await section(page).getByRole('radio', { name: 'RCP 8.5' }).click()
+
+    // Freezing, RCP 8.5: 8000, 1000, 1000 -> 3333.
+    await expect(projected(page, 'freezing')).toHaveText('3,333')
+    await expect(baseline(page, 'freezing')).toHaveText('5,000')
+    await expect(section(page).locator('.lede')).toContainText('RCP 8.5')
+  })
+
+  test('N changes projections and the baseline', async ({ page }) => {
+    await openSection(page)
+    await section(page)
+      .getByLabel('Number of most extreme years')
+      .selectOption('4')
+
+    // Freezing, RCP 4.5: adds CCSM4 2059 (4500), so the end year is
+    // inclusive -> 4725. Baseline: adds a background 3000 -> 4500.
+    await expect(projected(page, 'freezing')).toHaveText('4,725')
+    await expect(baseline(page, 'freezing')).toHaveText('4,500')
+    await expect(
+      strip(page, 'freezing', 'pool').locator('circle.is-top')
+    ).toHaveCount(4)
+  })
+
+  test('Years used lists the model-years behind each result', async ({
+    page,
+  }) => {
+    await openSection(page)
+    await section(page).getByRole('radio', { name: 'RCP 8.5' }).click()
+    await showNumbers(page)
+
+    // Ties at 1000 break by year, then model name.
+    const rows = yearsUsed(page, 'freezing').locator('tbody.projected-years tr')
+    await expect(rows).toHaveCount(3)
+    await expect(rows.nth(0)).toContainText('CCSM4')
+    await expect(rows.nth(0)).toContainText('2040')
+    await expect(rows.nth(0)).toContainText('8,000')
+    await expect(rows.nth(1)).toContainText('ACCESS1-3')
+    await expect(rows.nth(1)).toContainText('2030')
+    await expect(rows.nth(2)).toContainText('CCSM4')
+    await expect(rows.nth(2)).toContainText('2030')
+
+    const baselineRows = yearsUsed(page, 'freezing').locator(
+      'tbody.baseline-years tr'
+    )
+    await expect(baselineRows).toHaveCount(3)
+    await expect(baselineRows.nth(0)).toContainText('2000')
+    await expect(baselineRows.nth(0)).toContainText('6,000')
+  })
+
+  test('Metric units convert values but not the percent change', async ({
+    page,
+  }) => {
+    await openSection(page)
+    await page.getByRole('radio', { name: 'Metric' }).click()
+
+    // 4800 x 5/9 = 2667, 5000 x 5/9 = 2778.
+    await expect(projected(page, 'freezing')).toHaveText('2,667')
+    await expect(baseline(page, 'freezing')).toHaveText('2,778')
+    await expect(change(page, 'freezing')).toHaveText('−4%')
+    await expect(section(page).locator('.lede')).toContainText('2,667 °C·days')
+  })
+
+  test('End year follows a later start year', async ({ page }) => {
+    await openSection(page)
+    await section(page).getByLabel('Start year').selectOption('2070')
+
+    await expect(section(page).getByLabel('End year')).toHaveValue('2070')
+    await expect(
+      section(page).getByLabel('End year').locator('option[value="2069"]')
+    ).toHaveCount(0)
+    await expect(projected(page, 'freezing')).toHaveText('1,000')
+  })
+
+  test('A pool smaller than N averages what is there', async ({ page }) => {
+    await openSection(page)
+    await section(page).getByLabel('End year').selectOption('2030')
+    await section(page)
+      .getByLabel('Number of most extreme years')
+      .selectOption('10')
+
+    // One year x 9 models = 9 model-years, all 1000.
+    await expect(projected(page, 'freezing')).toHaveText('1,000')
+    await expect(section(page)).toContainText('only 9 model-years')
+  })
+
+  test('Calculator links for design indices are gone', async ({ page }) => {
+    await openSection(page)
+
+    await expect(page.locator('a[href*="design_freezing_index"]')).toHaveCount(
+      0
+    )
+    await expect(page.locator('a[href*="design_thawing_index"]')).toHaveCount(0)
+    await expect(
+      page.locator('section#temperature-indices a[href*="Berggren"]')
+    ).toHaveCount(1)
+    await expect(
+      page.locator('section#temperature a[href*="Berggren"]')
+    ).toHaveCount(1)
+  })
+
+  test('A late failure from a previous place is ignored', async ({ page }) => {
+    await fulfillReport(page, reportFixture)
+    // The first place's degree-day requests hang until released, then fail.
+    let releaseFirstPlace
+    const firstPlaceReleased = new Promise(
+      resolve => (releaseFirstPlace = resolve)
+    )
+    await page.route('**/degree_days/**', async route => {
+      if (route.request().url().includes('/64.8378/')) {
+        await firstPlaceReleased
+        await route.fulfill({ status: 500, body: 'Internal Server Error' })
+      } else {
+        await route.fallback()
+      }
+    })
+    await gotoHydrated(page, resilienceReportUrl)
+    await expect(section(page)).toBeVisible()
+
+    // Move to another place inside the app, so the first request is still
+    // in flight.
+    await page.evaluate(async () => {
+      const router = window.useNuxtApp().$router
+      await router.push('/')
+      await router.push('/report/61.2181/-149.9003')
+    })
+    await expect(projected(page, 'freezing')).toHaveText('4,800')
+    await expect(tocLink(page)).toBeVisible()
+
+    releaseFirstPlace()
+    // Give the stale responses time to land.
+    await page.waitForTimeout(1000)
+    await expect(tocLink(page)).toBeVisible()
+    await expect(section(page)).not.toContainText('couldn’t be loaded')
+  })
+
+  test('Degree-day failure only affects this section', async ({ page }) => {
+    await fulfillReport(page, reportFixture)
+    await page.route('**/degree_days/**', route =>
+      route.fulfill({ status: 500, body: 'Internal Server Error' })
+    )
+    await gotoHydrated(page, resilienceReportUrl)
+
+    await expect(section(page)).toContainText('couldn’t be loaded')
+    const retry = section(page).getByRole('button', { name: 'Try again' })
+    await expect(retry).toBeVisible()
+    await expect(tocLink(page)).toHaveCount(0)
+    await expect(page.locator('section#temperature-indices')).toBeVisible()
+    await expect(page.locator('h3#freezing-index')).toBeVisible()
+
+    await page.unroute('**/degree_days/**')
+    await fulfillDegreeDays(page)
+    await retry.click()
+    await expect(projected(page, 'freezing')).toHaveText('4,800')
+    await expect(tocLink(page)).toBeVisible()
+  })
 })
