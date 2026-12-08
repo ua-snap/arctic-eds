@@ -64,14 +64,6 @@
         note="Annual values per model, 1980–2099 · one CSV per index, ~73 kB each, °F·days"
         :calculations="[
           {
-            label: 'Design freezing index',
-            href: 'https://ua-snap.github.io/ardac/lab/?path=design_freezing_index%2Fdesign_freezing_index_module.ipynb',
-          },
-          {
-            label: 'Design thawing index',
-            href: 'https://ua-snap.github.io/ardac/lab?path=design_thawing_index%2Fdesign_thawing_index_module.ipynb',
-          },
-          {
             label: 'Frost depth (Modified Berggren)',
             href: 'https://ua-snap.github.io/ardac/lab?path=frost_depth%2FModified+Berggren+Frost+Depth.ipynb',
           },
