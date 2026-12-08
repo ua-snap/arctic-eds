@@ -110,12 +110,10 @@ import { scaleLinear } from 'd3-scale'
 import { formatNumber, niceTicks, palette, tickDigits } from '~/utils/chart'
 
 const props = defineProps({
-  // Accessible name for the chart.
   title: String,
   // [{ key, label: [line, ...], values: [{ value, top }], mean, meanLabel }]
   // `top` marks the values the mean was taken from.
   rows: Array,
-  // Fill for the marked values.
   accent: { type: String, default: palette.cool },
 })
 

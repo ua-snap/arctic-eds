@@ -58,7 +58,7 @@
           {{ result.name }}
         </h3>
         <PoolStrip
-          :title="`${result.name}, ${unit.dd}: ${inputsText}, against the 1980–2009 baseline`"
+          :title="`${result.name}, ${unit.dd}: ${inputsText}, against the ${baselineText} baseline`"
           :rows="result.strips"
           :accent="result.accent"
         />
@@ -70,12 +70,12 @@
       <p class="chart-note">
         {{ unit.dd }}. Each dot is one year: in the upper strip, one model-year
         from 9 models under {{ scenarioLabel }}, {{ periodText }}; in the lower
-        strip, one year of the Daymet baseline, 1980–2009. The {{ n }} largest
-        in each strip are drawn larger with a dark ring, and the tick marks
-        their mean, which is the design index. Picking the most extreme years
-        from 9 models&rsquo; pooled years tends to give a more extreme value
-        than picking from a single 30-year baseline, even without climate
-        change, so part of the difference comes from the method.
+        strip, one year of the Daymet baseline, {{ baselineText }}. The
+        {{ n }} largest in each strip are drawn larger with a dark ring, and the
+        tick marks their mean, which is the design index. Picking the most
+        extreme years from 9 models&rsquo; pooled years tends to give a more
+        extreme value than picking from a single 30-year baseline, even without
+        climate change, so part of the difference comes from the method.
       </p>
 
       <details class="chart-table">
@@ -95,7 +95,7 @@
               <tr>
                 <th scope="col">Index</th>
                 <th scope="col">Projected</th>
-                <th scope="col">Baseline 1980–2009</th>
+                <th scope="col">Baseline {{ baselineText }}</th>
                 <th scope="col">Change</th>
               </tr>
             </thead>
@@ -169,7 +169,7 @@
         :made="[
           ['Models', '9 GCMs, pooled within the chosen scenario'],
           ['Scenarios', 'RCP 4.5, 8.5'],
-          ['Baseline', 'Daymet, 1980–2009'],
+          ['Baseline', `Daymet, ${baselineText}`],
           [
             'Method',
             'Mean of the N largest annual values in the period; the end year is included',
@@ -197,6 +197,8 @@ import PoolStrip from '~/components/charts/PoolStrip'
 import { formatNumber, formatSigned, palette } from '~/utils/chart'
 import { mizukami2022, mizukami2022Data } from '~/data/references'
 import {
+  BASELINE_END,
+  BASELINE_START,
   baselineRows,
   designIndex,
   percentChange,
@@ -214,6 +216,8 @@ const scenarioOptions = [
 ]
 const FIRST_YEAR = 2018
 const LAST_YEAR = 2099
+
+const baselineText = `${BASELINE_START}–${BASELINE_END}`
 
 const unit = useUnitLabels()
 const { state, load } = useDesignIndex()
@@ -235,7 +239,6 @@ const startYears = range(FIRST_YEAR, LAST_YEAR)
 const endYears = computed(() => range(startYear.value, LAST_YEAR))
 const counts = range(1, 10)
 
-// The end year can't come before the start year.
 watch(startYear, start => {
   if (endYear.value < start) {
     endYear.value = start
@@ -270,7 +273,6 @@ const indices = [
   { key: 'thawing', name: 'Design thawing index', accent: palette.warm },
 ]
 
-// A strip's dots, with the rows the design index was taken from marked.
 function strip(key, label, rows, result) {
   const used = new Set(result.used)
   return {
@@ -304,7 +306,7 @@ const results = computed(() => {
       changeText: change === null ? '—' : formatSigned(change) + '%',
       strips: [
         strip('pool', [scenarioLabel.value, periodText.value], pool, projected),
-        strip('baseline', ['Baseline', '1980–2009'], base, baseline),
+        strip('baseline', ['Baseline', baselineText], base, baseline),
       ],
     }
   })
@@ -313,8 +315,6 @@ const results = computed(() => {
 const poolSize = computed(() => results.value[0]?.poolSize ?? 0)
 const smallPool = computed(() => poolSize.value < n.value)
 
-// "Under RCP 4.5, 2030–2059, the mean of the 3 most extreme years gives a
-// design freezing index of 4,800 °F·days (−4% from 1980–2009) and …"
 const lede = computed(() => {
   if (state.error) {
     return 'The design indices for this place couldn’t be calculated.'
@@ -326,7 +326,7 @@ const lede = computed(() => {
     const change =
       result.change === null
         ? 'no percent change, since the baseline is 0'
-        : `${formatSigned(result.change)}% from 1980–2009`
+        : `${formatSigned(result.change)}% from ${baselineText}`
     return `a ${result.name.toLowerCase()} of ${display(
       result.projected.value
     )} ${unit.value.dd} (${change})`

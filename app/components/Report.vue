@@ -158,7 +158,6 @@ const isDegreeDaysPresent = computed(
     isThawingIndexPresent.value
 )
 
-// The design index needs both the freezing and the thawing index.
 const isDesignIndexPresent = computed(
   () => isFreezingIndexPresent.value && isThawingIndexPresent.value
 )
