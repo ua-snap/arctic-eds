@@ -734,6 +734,12 @@ test.describe('Design freezing and thawing index', () => {
   })
 
   test('A late failure from a previous place is ignored', async ({ page }) => {
+    const designIndexErrors = []
+    page.on('console', message => {
+      if (message.text().includes('Failed to load design index data')) {
+        designIndexErrors.push(message.text())
+      }
+    })
     await fulfillReport(page, reportFixture)
     // The first place's degree-day requests hang until released, then fail.
     let releaseFirstPlace
@@ -761,9 +767,17 @@ test.describe('Design freezing and thawing index', () => {
     await expect(projected(page, 'freezing')).toHaveText('4,800')
     await expect(tocLink(page)).toBeVisible()
 
+    const staleResponses = ['freezing_index', 'thawing_index'].map(index =>
+      page.waitForResponse(
+        response =>
+          response.url().includes(index) && response.url().includes('/64.8378/')
+      )
+    )
     releaseFirstPlace()
-    // Give the stale responses time to land.
-    await page.waitForTimeout(1000)
+    await Promise.all(staleResponses)
+    // Let the rejected fetches settle before checking nothing reacted.
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+    expect(designIndexErrors).toEqual([])
     await expect(tocLink(page)).toBeVisible()
     await expect(section(page)).not.toContainText('couldn’t be loaded')
   })
