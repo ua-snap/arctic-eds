@@ -38,6 +38,15 @@
         </template>
       </NuxtErrorBoundary>
       <NuxtErrorBoundary
+        v-if="isDesignIndexPresent"
+        @error="onSectionError('design-index', $event)"
+      >
+        <DesignIndexReport @failed="onDesignIndexFailed" />
+        <template #error>
+          <SectionError :title="label('design-index')" />
+        </template>
+      </NuxtErrorBoundary>
+      <NuxtErrorBoundary
         v-if="isPrecipitationFrequencyPresent"
         @error="onSectionError('precipitation-frequency', $event)"
       >
@@ -115,6 +124,7 @@ import ReportSummary from '~/components/report/ReportSummary'
 import ReportLens from '~/components/ReportLens'
 import TemperatureReport from '~/components/reports/Temperature'
 import DegreeDaysReport from '~/components/reports/DegreeDays'
+import DesignIndexReport from '~/components/reports/DesignIndex'
 import PrecipitationFrequency from '~/components/reports/PrecipitationFrequency'
 import PermafrostReport from '~/components/reports/Permafrost'
 import PrecipitationReport from '~/components/reports/Precipitation'
@@ -149,6 +159,11 @@ const isDegreeDaysPresent = computed(
     isThawingIndexPresent.value
 )
 
+// The design index needs both the freezing and the thawing index.
+const isDesignIndexPresent = computed(
+  () => isFreezingIndexPresent.value && isThawingIndexPresent.value
+)
+
 // The summary leads with air temperature, the degree days and precipitation.
 const isSummaryPresent = computed(
   () =>
@@ -173,6 +188,11 @@ const sections = computed(() => [
     id: 'temperature-indices',
     label: 'Freezing & thawing index, heating degree days',
     present: isDegreeDaysPresent.value,
+  },
+  {
+    id: 'design-index',
+    label: 'Design freezing & thawing index',
+    present: isDesignIndexPresent.value,
   },
   {
     id: 'precipitation-frequency',
@@ -206,6 +226,16 @@ const failedSections = reactive(new Set())
 function onSectionError(id, error) {
   console.error(`Report section "${id}" failed to render`, error)
   failedSections.add(id)
+}
+
+// The design index loads its own data, and reports when that fails or
+// recovers on a retry.
+function onDesignIndexFailed(failed) {
+  if (failed) {
+    failedSections.add('design-index')
+  } else {
+    failedSections.delete('design-index')
+  }
 }
 
 const label = id => sections.value.find(s => s.id == id)?.label
