@@ -3,8 +3,7 @@ import { storeToRefs } from 'pinia'
 import { isPlainObject, reportError } from '~/stores/report'
 
 // The degree-day endpoints return { model: { scenario: { "year": { dd } } } }
-// in °F·days. The daymet series is the modeled baseline; every other model is
-// a downscaled GCM.
+// in °F·days.
 const BASELINE_MODEL = 'daymet'
 const BASELINE_SCENARIO = 'modeled_baseline'
 
@@ -75,7 +74,6 @@ export function useDesignIndex() {
   const { latLng } = storeToRefs(store)
 
   const state = shallowReactive({
-    pending: false,
     error: null,
     freezing: null,
     thawing: null,
@@ -105,7 +103,6 @@ export function useDesignIndex() {
     }
     const request = ++latestRequest
     const isStale = () => request !== latestRequest
-    state.pending = true
     state.error = null
     try {
       const [freezing, thawing] = await Promise.all([
@@ -119,10 +116,6 @@ export function useDesignIndex() {
       if (isStale()) return
       console.error('Failed to load design index data', error)
       state.error = error
-    } finally {
-      if (!isStale()) {
-        state.pending = false
-      }
     }
   }
 
