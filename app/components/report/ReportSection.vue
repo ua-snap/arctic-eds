@@ -1,12 +1,12 @@
 <template>
   <!--
-    One report section: a heading, a one-sentence finding, the chart in a
-    card, and the data panel alongside.
+    One report section: a heading, a one-sentence finding, the chart, and
+    the data panel alongside.
   -->
   <section :id="id" class="report-section" :aria-labelledby="`${id}-title`">
     <div class="report-section-main">
       <h2 :id="`${id}-title`" class="title is-3 mb-3">{{ title }}</h2>
-      <p class="lede"><slot name="lede" /></p>
+      <p class="lede is-size-4"><slot name="lede" /></p>
       <div class="chart-card">
         <slot />
       </div>

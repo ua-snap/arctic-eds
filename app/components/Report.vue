@@ -84,7 +84,7 @@
       </NuxtErrorBoundary>
 
       <aside class="report-about" aria-labelledby="about-these-data">
-        <h2 id="about-these-data" class="eyebrow">About these data</h2>
+        <h2 id="about-these-data" class="title is-5 mb-3">About these data</h2>
         <p>
           Every value is for the grid cell containing this point, and grid cells
           range from 481&nbsp;m to 12&nbsp;km across, so they summarize an area
@@ -271,18 +271,17 @@ onMounted(() => {
 <style lang="scss">
 // The report page. Kept here rather than in the global stylesheet so it only
 // loads with the report.
-$line: #e3dfd8;
-$ink: #312e30;
-$muted: #6b6866;
+// The site's neutrals (main.scss), as Sass names for this file.
+$line: var(--rule);
+$ink: var(--ink);
 $primary: #3d5d7c;
-$accent: #f0a830;
-$selected: #2b2f36;
-$control-border: #cfcac2;
-$hover: #f4f2ee;
+$selected: var(--ink);
+$control-border: var(--rule-strong);
+$hover: var(--shade);
 
 .report-layout {
   display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
+  grid-template-columns: 16rem minmax(0, 1fr);
   grid-template-areas:
     '. head'
     'nav body';
@@ -306,15 +305,6 @@ $hover: #f4f2ee;
   min-width: 0;
 }
 
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: $muted;
-  margin-bottom: 0.5rem;
-}
-
 // Header
 
 .report-header {
@@ -324,15 +314,6 @@ $hover: #f4f2ee;
   gap: 1rem 1.5rem;
   padding: 0.5rem 0 1.5rem;
   border-bottom: 1px solid $line;
-
-  .title {
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-  .eyebrow {
-    color: $ink;
-    margin-bottom: 0.25rem;
-  }
 }
 .report-locator {
   flex: none;
@@ -342,10 +323,6 @@ $hover: #f4f2ee;
 .report-title {
   flex: 1 1 18rem;
   min-width: 0;
-}
-.report-meta {
-  color: $muted;
-  font-size: 1.05rem;
 }
 .report-tools {
   display: flex;
@@ -360,7 +337,6 @@ $hover: #f4f2ee;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.8rem;
   color: $primary;
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -374,31 +350,28 @@ $hover: #f4f2ee;
   align-items: center;
   gap: 0.5rem;
 }
-.segmented-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
+  max-width: 100%;
+  // The 1px gaps show the border color between options, so the dividers
+  // stay right when the options wrap onto a second row on a phone.
+  gap: 1px;
   border: 1px solid $control-border;
   border-radius: 6px;
   overflow: hidden;
-  background: #fff;
+  background: $control-border;
 }
 .segmented-option {
+  flex: 1 1 auto;
   padding: 0.35rem 0.8rem;
   border: 0;
-  background: none;
+  background: #fff;
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
   color: $ink;
+  white-space: nowrap;
   cursor: pointer;
 
-  & + & {
-    border-left: 1px solid $control-border;
-  }
   &:hover {
     background: $hover;
   }
@@ -413,27 +386,21 @@ $hover: #f4f2ee;
 .report-nav .toc-list {
   margin-bottom: 2rem;
 
-  li + li {
-    margin-top: 2px;
-  }
+  // The current section is marked with a bar and semibold text (set in
+  // ReportToc), not a fill.
   a {
     display: block;
     width: 100%;
-    padding: 0.45rem 0.75rem;
-    border-radius: 3px;
-    background: #fff;
-    font-size: 0.95rem;
-    line-height: 1.35;
+    padding: 0.35rem 0.75rem;
+    border-left: 3px solid $line;
     color: $ink;
     text-decoration: none;
   }
   a:hover {
-    background: $hover;
+    text-decoration: underline;
   }
   a.is-active {
-    background: $primary;
-    color: #fff;
-    box-shadow: inset 4px 0 0 $accent;
+    border-left-color: $ink;
   }
 }
 
@@ -441,7 +408,7 @@ $hover: #f4f2ee;
 
 .report-section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 19rem;
+  grid-template-columns: minmax(0, 1fr) 23rem;
   gap: 2.5rem;
   padding: 2.5rem 0;
   scroll-margin-top: 1rem;
@@ -449,21 +416,14 @@ $hover: #f4f2ee;
   & + & {
     border-top: 1px solid $line;
   }
-  .title {
-    font-weight: 700;
-  }
 }
 .lede {
   max-width: 40em;
   margin-bottom: 1.25rem;
-  font-size: 1.2rem;
-  line-height: 1.5;
 }
+// The chart sits on the page; the section's rules and spacing frame it.
 .chart-card {
-  padding: 1.25rem 1.5rem 1rem;
-  border: 1px solid $line;
-  border-radius: 10px;
-  background: #fff;
+  padding: 0;
 }
 .chart-controls {
   display: flex;
@@ -476,8 +436,6 @@ $hover: #f4f2ee;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 600;
 
   select {
     padding: 0.3rem 0.5rem;
@@ -485,29 +443,26 @@ $hover: #f4f2ee;
     border-radius: 6px;
     background: #fff;
     font: inherit;
-    font-weight: 400;
     color: $ink;
   }
 }
 .chart-heading {
-  margin: 0.25rem 0;
-  font-size: 0.95rem;
-  font-weight: 600;
+  margin-top: 0.25rem;
 }
 .chart-group + .chart-group {
   margin-top: 1rem;
 }
+// Chart text inherits the page's body size; each chart sizes its margins
+// from its labels (textWidth in utils/chart.js).
 svg.chart {
   display: block;
   overflow: visible;
-  font-size: 12px;
 }
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
   margin-bottom: 0.75rem;
-  font-size: 0.8rem;
 
   .swatch {
     display: inline-block;
@@ -516,12 +471,16 @@ svg.chart {
     margin-right: 0.35rem;
     border-radius: 2px;
     vertical-align: middle;
+
+    // An area rather than a line: the frozen band.
+    &.is-area {
+      height: 0.75rem;
+      border: 1px solid var(--rule-strong);
+    }
   }
 }
 .chart-note {
   margin-top: 0.75rem;
-  font-size: 0.8rem;
-  color: $muted;
 }
 .chart-table {
   margin-top: 0.75rem;
@@ -529,38 +488,28 @@ svg.chart {
   border-top: 1px solid $line;
 
   summary {
-    font-size: 0.85rem;
-    font-weight: 600;
     color: $primary;
     cursor: pointer;
   }
   .table-container {
     margin-top: 1rem;
   }
-  table {
-    font-size: 0.85rem;
-  }
   caption {
     text-align: left;
-    font-size: 0.9rem !important;
   }
   .range {
     display: block;
     margin-top: 0.2rem;
-    font-size: 0.75rem;
-    color: $muted;
   }
 }
 
 // Data panel
 
+// Separated from the chart by one rule rather than a card.
 .data-panel {
   align-self: start;
-  padding: 1.5rem 1.25rem;
-  border: 1px solid $line;
-  border-radius: 10px;
-  background: #fff;
-  font-size: 0.85rem;
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  border-left: 1px solid $line;
 
   hr {
     height: 1px;
@@ -569,61 +518,34 @@ svg.chart {
   }
 }
 .panel-heading {
-  margin: 1.25rem 0 0.6rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: $ink;
+  margin-top: 1.25rem;
 
   &:first-child,
   hr + & {
     margin-top: 0;
   }
 }
-.download-button {
-  justify-content: space-between;
-  font-weight: 500;
-  text-decoration: none;
-
-  & + & {
-    margin-top: 0.5rem;
+// Plain links: seven solid buttons down the page would outweigh the charts.
+.download-links {
+  li + li {
+    margin-top: 0.35rem;
   }
 }
 .panel-note {
   margin-top: 0.5rem;
-  font-size: 0.78rem;
-  color: $muted;
 }
 .calc-links {
   li + li {
     margin-top: 0.4rem;
   }
   a {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 4px;
-    background: #f2f3f3;
-    font-weight: 500;
-    color: $ink;
-    text-decoration: none;
-
-    &:hover {
-      background: #e8eaea;
-    }
+    color: $primary;
   }
 }
 .made {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: 7rem minmax(0, 1fr);
   gap: 0.45rem 0.75rem;
-
-  dt {
-    font-weight: 500;
-    color: $muted;
-  }
 }
 .sources {
   li + li {
@@ -645,15 +567,20 @@ svg.chart {
   max-width: 44rem;
   padding: 2.5rem 0 0;
   border-top: 1px solid $line;
-  color: $muted;
 }
 
-// Narrower screens: the data panel goes under its chart, then the contents
-// list moves above the report as a row of links.
-@media screen and (max-width: 1215px) {
+// Narrower screens: the data panel goes under its chart below 1408px (three
+// columns of body-size text need that much), then the contents list moves
+// above the report as a row of links below 1024px.
+@media screen and (max-width: 1407px) {
   .report-section {
-    grid-template-columns: minmax(0, 1fr) 16rem;
-    gap: 1.75rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  // Under the chart, the panel's rule moves to its top.
+  .data-panel {
+    padding: 1.5rem 0 0;
+    border-left: 0;
+    border-top: 1px solid $line;
   }
 }
 @media screen and (max-width: 1023px) {
@@ -669,31 +596,30 @@ svg.chart {
     .toc-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.25rem 1.25rem;
       margin-bottom: 1rem;
 
       li + li {
         margin-top: 0;
       }
+      // In a row, the current section is underlined instead of barred.
       a {
         width: auto;
+        padding: 0.25rem 0;
+        border-left: 0;
+      }
+      a.is-active {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.3em;
       }
     }
-  }
-  .report-section {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media screen and (max-width: 768px) {
   .report-tools {
     align-items: flex-start;
     margin-top: 0;
-  }
-  .chart-card {
-    padding: 1rem;
-  }
-  .lede {
-    font-size: 1.1rem;
   }
 }
 

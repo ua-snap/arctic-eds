@@ -10,12 +10,14 @@
   }
 }
 
-ul.module-link {
-  list-style: none;
-  li::before {
-    font-weight: 600;
-    content: '\21AA';
-  }
+// The neutrals as custom properties, for component styles. They match the
+// Bulma settings in bulma-subset.scss.
+:root {
+  --ink: #1d2329;
+  --muted: #59626b;
+  --rule: #dfe3e7;
+  --rule-strong: #c5ccd3;
+  --shade: #f3f5f7;
 }
 
 // Accessibility (WCAG 2.1 AA)
@@ -56,9 +58,8 @@ a:where([href]) {
   left: 0;
   z-index: 1000;
   padding: 0.75rem 1.25rem;
-  font-weight: 600;
   color: #fff !important;
-  background-color: #312e30;
+  background-color: var(--ink);
   transform: translateY(-100%);
 
   &:focus {
@@ -75,11 +76,12 @@ a:where([href]) {
   max-width: 100%;
 }
 
-// Bulma's default placeholder is 30% opaque text, about 1.8:1 contrast. This
-// grey is 5:1 on white, so the example hints stay readable (WCAG 1.4.3).
+// Bulma's default placeholder is 30% opaque text, about 1.8:1 contrast. The
+// muted grey is 6.2:1 on white, so the example hints stay readable (WCAG
+// 1.4.3).
 .input::placeholder,
 .textarea::placeholder {
-  color: #6b6b6b;
+  color: var(--muted);
   opacity: 1;
 }
 

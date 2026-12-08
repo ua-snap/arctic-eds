@@ -133,7 +133,7 @@ export const useMapStore = defineStore('map', () => {
       div.innerHTML = ''
       legendItems.forEach(legendItem => {
         div.innerHTML +=
-          '<div class="is-flex is-align-items-center is-size-6 my-1">' +
+          '<div class="is-flex is-align-items-center is-size-5 my-1">' +
           '<span class="icon mr-2 legend-swatch" style="background-color: ' +
           legendItem['color'] +
           ';"></span>' +

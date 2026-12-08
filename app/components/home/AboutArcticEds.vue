@@ -1,13 +1,10 @@
 <template>
   <section class="container is-max-desktop" aria-labelledby="about-title">
-    <h2
-      id="about-title"
-      class="title is-2 is-size-3-mobile has-text-weight-light has-text-centered mb-6"
-    >
-      Arctic-EDS Functionality
+    <h2 id="about-title" class="title is-3 is-size-4-mobile mb-5">
+      What&rsquo;s in a report
     </h2>
 
-    <div class="content is-size-5 mx-auto mb-6">
+    <div class="content is-size-5 mb-6">
       <ul>
         <li>
           Arctic-EDS gathers the best available model projections for Alaska and
@@ -30,27 +27,20 @@
       </ul>
     </div>
 
-    <div class="has-text-centered">
-      <h3
-        class="is-size-7 is-uppercase has-text-weight-semibold has-text-grey mb-4"
-      >
-        Key ideas you’ll meet
-      </h3>
-      <ul class="buttons is-centered">
-        <li v-for="concept in concepts" :key="concept.term">
-          <DefinitionTip
-            :term="concept.term"
-            :definition="concept.definition"
-          />
-        </li>
-      </ul>
-    </div>
+    <h3 class="title is-5 mb-4">Terms used in reports</h3>
+    <dl class="terms">
+      <div v-for="concept in concepts" :key="concept.term">
+        <dt class="has-text-weight-semibold">{{ concept.term }}</dt>
+        <dd>{{ concept.definition }}</dd>
+      </div>
+    </dl>
+    <p class="mt-4">
+      More terms are in the <NuxtLink to="/glossary">glossary</NuxtLink>.
+    </p>
   </section>
 </template>
 
 <script setup>
-import DefinitionTip from '~/components/DefinitionTip'
-
 // The terms people meet in a report, each with a short definition. The
 // longer versions of some live on the glossary page.
 const concepts = [
@@ -96,3 +86,20 @@ const concepts = [
   },
 ]
 </script>
+
+<style lang="scss" scoped>
+// Definitions shown in full, two to a row on wider screens.
+.terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 3rem;
+
+  dd {
+    margin-top: 0.15rem;
+  }
+
+  @media screen and (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

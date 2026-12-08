@@ -1,11 +1,13 @@
 <template>
   <nav class="report-toc no-print" aria-label="On this page">
-    <p class="eyebrow">On this page</p>
+    <p class="title is-5 mb-3">On this page</p>
     <ul class="toc-list">
       <li v-for="entry in entries" :key="entry.id">
         <a
           :href="`#${entry.id}`"
-          :class="{ 'is-active': entry.id === activeId }"
+          :class="{
+            'is-active has-text-weight-semibold': entry.id === activeId,
+          }"
           :aria-current="entry.id === activeId ? 'location' : null"
           >{{ entry.label }}</a
         >

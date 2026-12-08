@@ -6,7 +6,9 @@
     <template #lede>{{ lede }}</template>
 
     <div v-for="index in indices" :key="index.id" class="chart-group">
-      <h3 :id="index.id" class="chart-heading">{{ index.name }}</h3>
+      <h3 :id="index.id" class="title is-5 mb-2 chart-heading">
+        {{ index.name }}
+      </h3>
       <RangeDotPlot
         :title="`${index.name}, ${unit.dd}: baseline 1980–2009 and three future periods`"
         :rows="index.rows"
@@ -19,7 +21,7 @@
     </p>
 
     <details class="chart-table">
-      <summary>Show the numbers</summary>
+      <summary class="has-text-weight-semibold">Show the numbers</summary>
       <div v-for="index in indices" :key="index.id" class="table-container">
         <table class="table is-narrow is-fullwidth">
           <caption>

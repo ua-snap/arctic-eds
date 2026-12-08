@@ -1,6 +1,8 @@
 <template>
   <div>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link has-text-weight-semibold"
+      >Skip to main content</a
+    >
     <header>
       <HeaderBanner />
       <!-- Every page, the home page included, supplies its own h1. -->

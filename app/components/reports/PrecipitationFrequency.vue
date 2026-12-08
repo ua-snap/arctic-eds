@@ -13,7 +13,7 @@
         :options="eraOptions"
       />
       <label class="chart-select">
-        <span>Duration</span>
+        <span class="has-text-weight-semibold">Duration</span>
         <select v-model="duration">
           <option v-for="d in durations" :key="d.key" :value="d.key">
             {{ d.name }}
@@ -34,8 +34,8 @@
     </p>
 
     <details class="chart-table">
-      <summary>Show the numbers</summary>
-      <p class="is-size-7 mb-3">
+      <summary class="has-text-weight-semibold">Show the numbers</summary>
+      <p class="mb-3">
         Depth in {{ unit.depth }} by duration and annual exceedance probability,
         {{ eraLabel }}, with the 95% confidence interval below each value.
       </p>

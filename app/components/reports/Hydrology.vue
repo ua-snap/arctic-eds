@@ -38,7 +38,7 @@
     </p>
 
     <details class="chart-table">
-      <summary>Show the numbers</summary>
+      <summary class="has-text-weight-semibold">Show the numbers</summary>
       <div class="table-container">
         <table class="table is-narrow is-fullwidth">
           <caption>

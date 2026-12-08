@@ -1,42 +1,41 @@
 <template>
-  <!-- The card beside each report section: download, tools, method, sources. -->
+  <!-- The panel beside each report section: download, tools, method, sources. -->
   <aside class="data-panel" :aria-label="`About the ${topic} data`">
-    <h3 class="panel-heading">Get the data</h3>
-    <a
-      v-for="download in downloads"
-      :key="download.endpoint"
-      class="button is-primary is-fullwidth download-button no-print"
-      :href="csvUrl(download.endpoint)"
-    >
-      <span>{{ download.label || 'Download CSV' }}</span>
-      <span aria-hidden="true">&darr;</span>
-    </a>
+    <h3 class="title is-5 mb-3 panel-heading">Get the data</h3>
+    <ul class="download-links has-text-weight-semibold no-print">
+      <li v-for="download in downloads" :key="download.endpoint">
+        <a :href="csvUrl(download.endpoint)"
+          >{{ download.label || 'Download CSV' }}&nbsp;<span aria-hidden="true"
+            >&darr;</span
+          ></a
+        >
+      </li>
+    </ul>
     <p class="panel-note">{{ note }}</p>
 
     <template v-if="calculations && calculations.length">
-      <h3 class="panel-heading">Use it in a calculation</h3>
+      <h3 class="title is-5 mb-3 panel-heading">Use it in a calculation</h3>
       <ul class="calc-links">
         <li v-for="calc in calculations" :key="calc.href">
-          <a :href="calc.href" target="_blank" rel="noopener">
-            <span>{{ calc.label }}</span>
-            <span aria-hidden="true">&nearr;</span>
-            <span class="is-sr-only">(opens in a new tab)</span>
-          </a>
+          <a :href="calc.href" target="_blank" rel="noopener"
+            >{{ calc.label }}&nbsp;<span aria-hidden="true">&nearr;</span
+            ><span class="is-sr-only"> (opens in a new tab)</span></a
+          >
         </li>
       </ul>
     </template>
 
     <hr />
-    <h3 class="panel-heading">How it was made</h3>
+    <h3 class="title is-5 mb-3 panel-heading">How it was made</h3>
     <dl class="made">
       <template v-for="[term, detail] in made" :key="term">
-        <dt>{{ term }}</dt>
+        <dt class="has-text-weight-semibold">{{ term }}</dt>
         <dd>{{ detail }}</dd>
       </template>
     </dl>
 
     <hr />
-    <h3 class="panel-heading">Sources</h3>
+    <h3 class="title is-5 mb-3 panel-heading">Sources</h3>
     <ul class="sources">
       <li v-for="source in sources" :key="source.href">
         <a :href="source.href"

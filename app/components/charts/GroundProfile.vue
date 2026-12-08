@@ -9,6 +9,13 @@
         <span class="swatch" :style="{ background: s.color }"></span>
         {{ s.label }}
       </li>
+      <li v-if="!frozenFits">
+        <span
+          class="swatch is-area"
+          :style="{ background: palette.frozen }"
+        ></span>
+        Below freezing
+      </li>
     </ul>
     <svg
       ref="svgEl"
@@ -27,6 +34,7 @@
         :fill="palette.frozen"
       />
       <text
+        v-if="frozenFits"
         :x="m.left + 8"
         :y="plotBottom - 10"
         :fill="palette.cool"
@@ -45,9 +53,9 @@
         />
         <text
           :x="xScale(tick)"
-          :y="m.top - 10"
+          :y="m.top - 20"
           text-anchor="middle"
-          :fill="palette.muted"
+          :fill="palette.ink"
         >
           {{ formatNumber(tick, tickDigits(x.ticks)) }}{{ unit }}
         </text>
@@ -67,7 +75,7 @@
           :y="yScale(d.depth)"
           text-anchor="end"
           dominant-baseline="middle"
-          :fill="palette.muted"
+          :fill="palette.ink"
         >
           {{ d.label }}
         </text>
@@ -110,11 +118,7 @@
         />
       </g>
     </svg>
-    <ChartDownload
-      :svg="svgEl"
-      :title="title"
-      :legend="series.map(s => ({ label: s.label, color: s.color }))"
-    />
+    <ChartDownload :svg="svgEl" :title="title" :legend="exportLegend" />
   </div>
 </template>
 
@@ -125,8 +129,10 @@ import { scaleLinear } from 'd3-scale'
 import {
   formatNumber,
   linePath,
+  maxTextWidth,
   niceTicks,
   palette,
+  textWidth,
   tickDigits,
 } from '~/utils/chart'
 
@@ -147,9 +153,15 @@ const box = ref(null)
 const svgEl = ref(null)
 const width = useElementWidth(box)
 
-const m = { top: 30, right: 16, bottom: 8, left: 64 }
-const right = computed(() => width.value - m.right)
-const plotBottom = computed(() => props.height - m.bottom)
+// Temperature ticks sit above the plot; depth labels set the left margin.
+const m = computed(() => ({
+  top: 52,
+  right: 16,
+  bottom: 8,
+  left: 12 + maxTextWidth(props.depths.map(d => d.label)),
+}))
+const right = computed(() => width.value - m.value.right)
+const plotBottom = computed(() => props.height - m.value.bottom)
 
 const x = computed(() => {
   const values = props.series.flatMap(s => s.values).filter(Number.isFinite)
@@ -162,11 +174,35 @@ const x = computed(() => {
 const maxDepth = computed(() => Math.max(...props.depths.map(d => d.depth)))
 
 const xScale = computed(() =>
-  scaleLinear().domain([x.value.min, x.value.max]).range([m.left, right.value])
+  scaleLinear()
+    .domain([x.value.min, x.value.max])
+    .range([m.value.left, right.value])
 )
 const yScale = computed(() =>
-  scaleLinear().domain([0, maxDepth.value]).range([m.top, plotBottom.value])
+  scaleLinear()
+    .domain([0, maxDepth.value])
+    .range([m.value.top, plotBottom.value])
 )
+
+// Label the frozen band in place only when the word fits inside it;
+// otherwise it moves to the legend rather than running over the lines.
+const frozenFits = computed(
+  () =>
+    xScale.value(props.freezing) - m.value.left >= textWidth('Frozen', 600) + 16
+)
+
+const exportLegend = computed(() => [
+  ...props.series.map(s => ({ label: s.label, color: s.color })),
+  ...(frozenFits.value
+    ? []
+    : [
+        {
+          label: 'Below freezing',
+          color: palette.frozen,
+          outline: palette.axis,
+        },
+      ]),
+])
 
 function points(values) {
   return values.map((v, i) => [

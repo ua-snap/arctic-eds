@@ -7,7 +7,7 @@
   <div class="segmented-field">
     <span
       :id="labelId"
-      class="segmented-label"
+      class="segmented-label has-text-weight-semibold"
       :class="{ 'is-sr-only': hideLabel }"
       >{{ label }}</span
     >

@@ -67,7 +67,6 @@ export const topics = [
   {
     slug: 'drainage',
     name: 'Culverts & Drainage',
-    question: 'Is the culvert big enough?',
     intro:
       'Sizing culverts, ditches and storm drains starts with the precipitation exceedance and the spring runoff. See how both are projected to change at your site.',
     questions: [
@@ -93,9 +92,8 @@ export const topics = [
   {
     slug: 'roads',
     name: 'Roads, Rail, Airfields, Trails',
-    question: 'Is the runway safe?',
     intro:
-      'The challenge of designing and maintaining transportation corridors in Alaska requires long-term projections of permafrost thaw and seasonal frost cycles.',
+      'Roads, rail, runways and trails on frozen ground depend on how deep it thaws each summer and how hard it freezes each winter. Reports project permafrost and the freezing and thawing indexes for your site.',
     questions: [
       {
         text: 'Is there permafrost underlying this rail corridor?',
@@ -123,9 +121,8 @@ export const topics = [
   {
     slug: 'foundations',
     name: 'Foundations',
-    question: 'Are the pilings stable?',
     intro:
-      'Construction choices depend not only on current ground stability and drainage, but also on how that is likely to change during the life of a building or installation. Mistakes can be costly.',
+      'A foundation has to suit the ground as it will be over the building’s life, not as it is today. Reports project frost and permafrost conditions out to 2120.',
     questions: [
       {
         text: 'Do basements in this area need to be designed to protect frozen soil?',
@@ -149,9 +146,8 @@ export const topics = [
   {
     slug: 'buildings',
     name: 'Building Design',
-    question: 'Will the roof collapse?',
     intro:
-      'Key challenges of ensuring structural safety and comfort depend on anticipating change over the life of residential, public, and commercial properties.',
+      'Snow load, heating demand and summer cooling all shift over a building’s life. Reports project snowfall, heating degree days and monthly air temperature for your site.',
     questions: [
       {
         text: 'Do we need to install air conditioning?',
@@ -184,9 +180,8 @@ export const topics = [
   {
     slug: 'training-lands',
     name: 'Training Lands',
-    question: 'When can vehicles cross?',
     intro:
-      'Effective cold-weather training and year-round readiness are priorities on military training lands. Both require planning for shifting seasonality and changes to frozen ground.',
+      'Cross-country maneuvers need frozen ground. Cold-weather testing needs cold days. Both windows are moving, and reports show how far.',
     questions: [
       {
         text: 'When in the fall will the ground surface be solidly frozen enough to support maneuvers?',
@@ -216,9 +211,8 @@ export const topics = [
   {
     slug: 'water',
     name: 'Water Supply & Wastewater',
-    question: 'Will the sewage lagoon overflow?',
     intro:
-      'For communities and remote installations, safe drinking water and effective sanitation require planning for shifts in drainage and soil stability.',
+      'Lagoons, wells and intakes depend on when runoff peaks and whether the ground around them stays frozen. Reports project both for your site.',
     questions: [
       {
         text: 'Is peak runoff likely to become greater?',

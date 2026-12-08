@@ -10,33 +10,19 @@
     </nav>
 
     <header class="mb-6">
-      <p
-        class="is-size-7 is-uppercase has-text-weight-semibold has-text-grey mb-2"
-      >
+      <h1 class="title is-1 is-size-2-mobile is-spaced">
         {{ topic.name }}
-      </p>
-      <h1
-        class="title is-1 is-size-2-mobile is-spaced is-family-secondary has-text-weight-extrabold"
-      >
-        {{ topic.question }}
       </h1>
-      <p class="subtitle is-5">{{ topic.intro }}</p>
+      <p class="subtitle is-4">{{ topic.intro }}</p>
     </header>
 
     <!-- The way into the report, through this topic. -->
-    <section
-      id="site-search"
-      class="box mb-6"
-      aria-labelledby="site-search-title"
-    >
-      <h2
-        id="site-search-title"
-        class="title is-4 is-family-secondary has-text-weight-extrabold"
-      >
-        Choose your site, see the parameter shift
+    <section id="site-search" class="mb-6" aria-labelledby="site-search-title">
+      <h2 id="site-search-title" class="title is-4">
+        Get a report for your site
       </h2>
       <PlaceSearch :lens="topic.slug" />
-      <p class="mt-3 has-text-grey">
+      <p class="mt-3">
         Try
         <template v-for="(place, index) in tryPlaces" :key="place.id">
           <NuxtLink
@@ -54,69 +40,41 @@
     </section>
 
     <section class="mb-6" aria-labelledby="questions-title">
-      <h2
-        id="questions-title"
-        class="is-size-7 is-uppercase has-text-weight-semibold has-text-grey mb-4"
-      >
-        Questions your report can answer
+      <h2 id="questions-title" class="title is-4">
+        Questions a report can answer
       </h2>
-      <ul class="columns is-multiline">
-        <li
-          v-for="question in topic.questions"
-          :key="question.text"
-          class="column is-half-tablet"
-        >
-          <p
-            class="title is-4 is-family-secondary has-text-weight-extrabold mb-3"
-          >
-            {{ question.text }}
-          </p>
-          <p class="tags">
-            <span class="is-sr-only">Answered by:</span>
-            <span
-              v-for="key in question.datasets"
-              :key="key"
-              class="tag is-primary is-light is-medium"
-              >{{ datasets[key].name }}</span
-            >
+      <ul class="topic-list">
+        <li v-for="question in topic.questions" :key="question.text">
+          <p class="is-size-5">{{ question.text }}</p>
+          <p>
+            Answered by:
+            {{ question.datasets.map(key => datasets[key].name).join(', ') }}
           </p>
         </li>
       </ul>
     </section>
 
     <section class="mb-6" aria-labelledby="datasets-title">
-      <h2
-        id="datasets-title"
-        class="is-size-7 is-uppercase has-text-weight-semibold has-text-grey mb-4"
-      >
-        The data in play
-      </h2>
-      <div class="columns is-multiline">
-        <article
-          v-for="key in topic.datasets"
-          :key="key"
-          class="column is-half-tablet is-one-third-desktop"
-        >
-          <h3 class="title is-4 is-family-secondary has-text-weight-extrabold">
+      <h2 id="datasets-title" class="title is-4">Datasets</h2>
+      <dl class="topic-list">
+        <div v-for="key in topic.datasets" :key="key">
+          <dt class="is-size-5 has-text-weight-semibold">
             {{ datasets[key].name }}
-          </h3>
-          <p class="mb-2">{{ datasets[key].what }}</p>
-          <p class="is-size-7 has-text-grey">{{ datasets[key].detail }}</p>
-        </article>
-      </div>
-      <p class="has-text-grey">
+          </dt>
+          <dd>{{ datasets[key].what }}</dd>
+          <dd class="mt-1">
+            {{ datasets[key].detail }}
+          </dd>
+        </div>
+      </dl>
+      <p class="mt-4">
         Every report also includes the other datasets.
         <NuxtLink to="/data-sources">See all data sources</NuxtLink>.
       </p>
     </section>
 
     <section aria-labelledby="other-topics-title">
-      <h2
-        id="other-topics-title"
-        class="is-size-7 is-uppercase has-text-weight-semibold has-text-grey mb-4"
-      >
-        Other kinds of work
-      </h2>
+      <h2 id="other-topics-title" class="title is-4">Other kinds of work</h2>
       <ul class="is-flex is-flex-wrap-wrap">
         <li
           v-for="other in otherTopics"
@@ -151,3 +109,17 @@ useHead(() => ({
   title: `${topic.value.name} · Arctic-EDS`,
 }))
 </script>
+
+<style lang="scss" scoped>
+// Questions and datasets as a single column of entries split by rules,
+// kept to a readable width.
+.topic-list {
+  max-width: 50em;
+
+  > li,
+  > div {
+    padding: 1rem 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+</style>

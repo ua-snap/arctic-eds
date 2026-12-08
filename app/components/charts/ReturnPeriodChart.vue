@@ -7,8 +7,8 @@
     <svg
       ref="svgEl"
       :width="width"
-      :height="height"
-      :viewBox="`0 0 ${width} ${height}`"
+      :height="fullHeight"
+      :viewBox="`0 0 ${width} ${fullHeight}`"
       role="img"
       :aria-label="title"
       class="chart"
@@ -26,10 +26,9 @@
           :y="yScale(tick)"
           text-anchor="end"
           dominant-baseline="middle"
-          :fill="palette.muted"
+          :fill="palette.ink"
         >
-          {{ formatNumber(tick, tickDigits(y.ticks))
-          }}{{ i === y.ticks.length - 1 ? ` ${unit}` : '' }}
+          {{ tickLabels[i] }}
         </text>
       </g>
 
@@ -37,12 +36,15 @@
         :x1="xScale(marker)"
         :x2="xScale(marker)"
         :y1="m.top"
-        :y2="height - m.bottom"
+        :y2="fullHeight - m.bottom"
         :stroke="palette.muted"
         stroke-dasharray="3 3"
       />
-      <text :x="xScale(marker) + 5" :y="m.top + 10" :fill="palette.muted">
-        {{ marker }}-yr ({{ formatNumber(100 / marker) }}% AEP)
+      <text :x="xScale(marker) + 6" :y="m.top + 18" :fill="palette.ink">
+        {{ marker }}-yr
+        <template v-if="!narrow">
+          ({{ formatNumber(100 / marker) }}% AEP)
+        </template>
       </text>
 
       <path
@@ -71,33 +73,58 @@
         />
       </g>
 
-      <text
-        v-for="label in endLabels"
-        :key="label.text"
-        :x="right + 10"
-        :y="label.y"
-        dominant-baseline="middle"
-        :fill="palette.ink"
-        font-weight="600"
-      >
-        {{ label.text }}
-      </text>
+      <!-- Wide: each label at its line's end. Narrow: a key above the plot,
+           highest line first. -->
+      <template v-if="narrow">
+        <g v-for="(label, i) in stackedLabels" :key="label.text">
+          <line
+            :x1="0"
+            :x2="20"
+            :y1="keyY(i)"
+            :y2="keyY(i)"
+            :stroke="label.color"
+            stroke-width="2"
+          />
+          <text
+            :x="28"
+            :y="keyY(i)"
+            dominant-baseline="middle"
+            :fill="palette.ink"
+            font-weight="600"
+          >
+            {{ label.text }}
+          </text>
+        </g>
+      </template>
+      <template v-else>
+        <text
+          v-for="label in endLabels"
+          :key="label.text"
+          :x="right + 10"
+          :y="label.y"
+          dominant-baseline="middle"
+          :fill="palette.ink"
+          font-weight="600"
+        >
+          {{ label.text }}
+        </text>
+      </template>
 
       <text
-        v-for="period in periods"
+        v-for="period in periodLabels"
         :key="`x-${period}`"
         :x="xScale(period)"
-        :y="height - m.bottom + 16"
+        :y="fullHeight - m.bottom + 24"
         text-anchor="middle"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
         {{ period }}
       </text>
       <text
         :x="(m.left + right) / 2"
-        :y="height - 4"
+        :y="fullHeight - 6"
         text-anchor="middle"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
         Return period, years (log scale)
       </text>
@@ -114,9 +141,12 @@ import {
   bandPath,
   formatNumber,
   linePath,
+  maxTextWidth,
   niceTicks,
   palette,
   spreadLabels,
+  TEXT_LINE,
+  textWidth,
   tickDigits,
 } from '~/utils/chart'
 
@@ -140,13 +170,50 @@ const box = ref(null)
 const svgEl = ref(null)
 const width = useElementWidth(box)
 
+// The unit goes after the top tick only.
+const tickLabels = computed(() =>
+  y.value.ticks.map(
+    (tick, i) =>
+      formatNumber(tick, tickDigits(y.value.ticks)) +
+      (i === y.value.ticks.length - 1 ? ` ${props.unit}` : '')
+  )
+)
+
+// Margins fit the labels: ticks on the left, the model labels on the right,
+// and two lines below (period numbers, then the axis title).
+const narrow = computed(() => width.value < 480)
+
+// On a phone the model labels go in a key above the plot; the key adds to
+// the chart's height rather than taking from the plot.
+const keyY = i => 4 + i * TEXT_LINE + TEXT_LINE / 2
+const keyHeight = computed(() =>
+  narrow.value ? props.series.length * TEXT_LINE + 12 : 0
+)
+const fullHeight = computed(() => props.height + keyHeight.value)
+
 const m = computed(() => ({
-  top: 8,
-  right: width.value < 480 ? 104 : 150,
-  bottom: 40,
-  left: 52,
+  top: 12 + keyHeight.value,
+  right: narrow.value ? 16 : 14 + maxTextWidth(endTexts.value, 600),
+  bottom: 60,
+  left: 10 + maxTextWidth(tickLabels.value),
 }))
 const right = computed(() => width.value - m.value.right)
+
+// Period labels, left to right, leaving out any that would touch the one
+// before it or run off the right edge on a narrow chart.
+const periodLabels = computed(() => {
+  const kept = []
+  let lastEdge = -Infinity
+  for (const period of props.periods) {
+    const half = textWidth(period) / 2
+    const x = xScale.value(period)
+    if (x - half >= lastEdge + 8 && x + half <= width.value) {
+      kept.push(period)
+      lastEdge = x + half
+    }
+  }
+  return kept
+})
 
 const y = computed(() => {
   if (props.domain) return niceTicks(...props.domain, 6)
@@ -162,25 +229,41 @@ const xScale = computed(() =>
 const yScale = computed(() =>
   scaleLinear()
     .domain([y.value.min, y.value.max])
-    .range([props.height - m.value.bottom, m.value.top])
+    .range([fullHeight.value - m.value.bottom, m.value.top])
 )
 
 function points(values) {
   return values.map((v, i) => [xScale.value(props.periods[i]), yScale.value(v)])
 }
 
+const endTexts = computed(() =>
+  props.series.map(
+    s =>
+      `${s.label} ${formatNumber(s.values[s.values.length - 1], 1)} ${
+        props.unit
+      }`
+  )
+)
+
+const stackedLabels = computed(() =>
+  props.series
+    .map((s, i) => ({
+      text: endTexts.value[i],
+      color: s.color,
+      last: s.values[s.values.length - 1],
+    }))
+    .sort((a, b) => b.last - a.last)
+)
+
 const endLabels = computed(() =>
   spreadLabels(
-    props.series.map(s => {
-      const last = s.values[s.values.length - 1]
-      return {
-        text: `${s.label} ${formatNumber(last, 1)} ${props.unit}`,
-        y: yScale.value(last),
-      }
-    }),
-    16,
+    props.series.map((s, i) => ({
+      text: endTexts.value[i],
+      y: yScale.value(s.values[s.values.length - 1]),
+    })),
+    TEXT_LINE,
     m.value.top,
-    props.height - m.value.bottom
+    fullHeight.value - m.value.bottom
   )
 )
 </script>

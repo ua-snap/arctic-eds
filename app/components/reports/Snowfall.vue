@@ -2,7 +2,9 @@
   <ReportSection id="snowfall" title="Snowfall">
     <template #lede>{{ lede }}</template>
 
-    <h3 class="chart-heading">Annual snowfall water equivalent</h3>
+    <h3 class="title is-5 mb-2 chart-heading">
+      Annual snowfall water equivalent
+    </h3>
     <RangeDotPlot
       :title="`Annual snowfall water equivalent, ${unit.depth}: 1910–2009 and 2010–2099`"
       :rows="rows"
@@ -14,7 +16,7 @@
     </p>
 
     <details class="chart-table">
-      <summary>Show the numbers</summary>
+      <summary class="has-text-weight-semibold">Show the numbers</summary>
       <div class="table-container">
         <table class="table is-narrow is-fullwidth">
           <caption>

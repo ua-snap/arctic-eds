@@ -2,13 +2,15 @@
 // above it, its legend when the page draws one outside the SVG, and a source
 // line below, so it still makes sense once it's pasted into another document.
 
-import { palette } from '~/utils/chart'
+import { palette, TEXT_LINE, TEXT_SIZE } from '~/utils/chart'
 
 const FONT = "'IBM Plex Sans', Helvetica, Arial, sans-serif"
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const PAD = 24
-const TITLE_SIZE = 15
-const TITLE_LINE = 20
+// Bulma's .title.is-4: one step up from the chart's body-size text.
+const TITLE_SIZE = 24
+const TITLE_LINE = 31
+const LEGEND_ROW = 32
 
 function el(name, attrs = {}, text) {
   const node = document.createElementNS(SVG_NS, name)
@@ -42,23 +44,23 @@ function wrap(text, width, font) {
 // past `width`. Returns [{ label, color, x, row }].
 function layoutLegend(legend, width) {
   const context = document.createElement('canvas').getContext('2d')
-  context.font = `12px ${FONT}`
+  context.font = `${TEXT_SIZE}px ${FONT}`
   let x = 0
   let row = 0
   return legend.map(item => {
-    const itemWidth = 18 + context.measureText(item.label).width
+    const itemWidth = 24 + context.measureText(item.label).width
     if (x > 0 && x + itemWidth > width) {
       x = 0
       row += 1
     }
     const placed = { ...item, x, row }
-    x += itemWidth + 20
+    x += itemWidth + 24
     return placed
   })
 }
 
 // Builds a standalone SVG: white background, title, optional legend, the
-// chart, and a source line. `legend` is [{ label, color }].
+// chart, and a source line. `legend` is [{ label, color, outline? }].
 function compose(svg, { title, source, legend = [] }) {
   const width = Number(svg.getAttribute('width'))
   const height = Number(svg.getAttribute('height'))
@@ -77,10 +79,10 @@ function compose(svg, { title, source, legend = [] }) {
   const legendRows = legendItems.length
     ? legendItems[legendItems.length - 1].row + 1
     : 0
-  const chartTop = legendTop + (legendRows ? legendRows * 22 + 6 : 6)
-  const sourceLines = wrap(source, chartWidth, `11px ${FONT}`)
-  const sourceTop = chartTop + chartHeight + 20
-  const fullHeight = sourceTop + (sourceLines.length - 1) * 15 + PAD
+  const chartTop = legendTop + (legendRows ? legendRows * LEGEND_ROW + 6 : 6)
+  const sourceLines = wrap(source, chartWidth, `${TEXT_SIZE}px ${FONT}`)
+  const sourceTop = chartTop + chartHeight + 28
+  const fullHeight = sourceTop + (sourceLines.length - 1) * TEXT_LINE + PAD
 
   const out = el('svg', {
     xmlns: SVG_NS,
@@ -88,7 +90,7 @@ function compose(svg, { title, source, legend = [] }) {
     height: fullHeight,
     viewBox: `0 0 ${fullWidth} ${fullHeight}`,
     'font-family': FONT,
-    'font-size': 12,
+    'font-size': TEXT_SIZE,
   })
   out.append(el('rect', { width: '100%', height: '100%', fill: '#fff' }))
 
@@ -105,21 +107,23 @@ function compose(svg, { title, source, legend = [] }) {
   out.append(heading)
 
   for (const item of legendItems) {
-    const y = legendTop + item.row * 22
+    const y = legendTop + item.row * LEGEND_ROW
     out.append(
       el('rect', {
         x: PAD + item.x,
-        y: y + 4,
-        width: 12,
-        height: 12,
+        y: y + 7,
+        width: 16,
+        height: 16,
         rx: 2,
         fill: item.color,
+        // Pale area fills (the frozen band) need an edge to show on white.
+        stroke: item.outline ?? 'none',
       })
     )
     out.append(
       el(
         'text',
-        { x: PAD + item.x + 18, y: y + 14, fill: palette.ink },
+        { x: PAD + item.x + 24, y: y + 21, fill: palette.ink },
         item.label
       )
     )
@@ -139,11 +143,10 @@ function compose(svg, { title, source, legend = [] }) {
   const footer = el('text', {
     x: PAD,
     y: sourceTop,
-    'font-size': 11,
-    fill: palette.muted,
+    fill: palette.ink,
   })
   sourceLines.forEach((text, i) => {
-    footer.append(el('tspan', { x: PAD, dy: i ? 15 : 0 }, text))
+    footer.append(el('tspan', { x: PAD, dy: i ? TEXT_LINE : 0 }, text))
   })
   out.append(footer)
   return { node: out, width: fullWidth, height: fullHeight }

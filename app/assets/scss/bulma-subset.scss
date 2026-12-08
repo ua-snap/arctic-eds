@@ -14,17 +14,20 @@
 // of being declared before an @import. Everything that @uses Bulma's
 // utilities afterwards sees the same configured values.
 //
-// - $family-secondary is Barlow, for headlines (.is-family-secondary).
-// - $grey-dark is the text color, $grey muted text (5.3:1 on the page) and
-//   $white-ter the home page's shaded band.
-// - $primary is a slate blue: white text on it is 6.9:1, and its light
-//   version (.is-primary.is-light) is the pale slate of tags and notes.
-// - "accent" is an amber for the few things that should stand out: the
-//   search button, the Sample label and the report's current-section marker
-//   (.is-accent). Bulma draws its text in a dark amber, 5.1:1. It is kept
-//   out of charts, where orange means warmer.
-// - $link is a mid blue, 6.7:1 on white and 6:1 on the home page's darkest
-//   band, instead of Bulma's electric blue.
+// The palette is cool neutrals on white, like a printed data sheet. Color is
+// kept for the data: in charts, red-orange means warmer and blue cooler, so
+// the interface itself uses only ink, greys and one blue.
+//
+// - $family-secondary is Barlow, for the wordmark (.is-family-secondary).
+// - $grey-dark is the ink, 15.9:1 on white; $grey muted text, 6.2:1; and
+//   $white-ter a pale shade for hover and selected rows.
+// - $primary is a slate blue for buttons: white text on it is 6.9:1.
+// - $link is a mid blue, 6.7:1 on white, instead of Bulma's electric blue.
+//
+// Nothing on the site is smaller than Bulma's is-size-5 (1.25rem). Body text
+// is set to $size-5 below, and $size-small and $size-normal, which Bulma uses
+// for buttons, inputs, help text, tags and breadcrumbs, are raised to the
+// same 1.25rem. Don't use is-size-6, is-size-7, title is-6 or is-small.
 @use 'bulma/sass/utilities' with (
   $family-sans-serif: (
     'IBM Plex Sans',
@@ -34,25 +37,19 @@
     'Barlow',
     sans-serif,
   ),
-  $grey-dark: #312e30,
-  $grey: #6b6866,
-  $white-ter: #f4f2ee,
+  $grey-dark: #1d2329,
+  $grey: #59626b,
+  $white-ter: #f3f5f7,
   $primary: #3d5d7c,
   $link: #275d9b,
-  // A (color, text color) pair; without the dark text color Bulma would
-  // put white text on it, at 2:1.
-  $custom-colors:
-    (
-      'accent': (
-        #f0a830,
-        #312e30,
-      ),
-    )
+  $size-small: 1.25rem,
+  $size-normal: 1.25rem
 );
 
 @use 'bulma/sass/base/minireset';
 @use 'bulma/sass/base/generic' with (
-  $body-background-color: #faf9f7
+  $body-background-color: #ffffff,
+  $body-font-size: utilities.$size-5
 );
 @use 'bulma/sass/base/animations';
 

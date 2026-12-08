@@ -2,7 +2,7 @@
   <ReportSection id="annual-precipitation" title="Precipitation">
     <template #lede>{{ lede }}</template>
 
-    <h3 class="chart-heading">Total annual precipitation</h3>
+    <h3 class="title is-5 mb-2 chart-heading">Total annual precipitation</h3>
     <RangeDotPlot
       :title="`Total annual precipitation, ${unit.depth}: baseline 1901–2015 and three future periods`"
       :rows="rows"
@@ -14,7 +14,7 @@
     </p>
 
     <details class="chart-table">
-      <summary>Show the numbers</summary>
+      <summary class="has-text-weight-semibold">Show the numbers</summary>
       <div class="table-container">
         <table class="table is-narrow is-fullwidth">
           <caption>

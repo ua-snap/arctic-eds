@@ -1,13 +1,11 @@
 <template>
   <!-- Saves the chart above it as SVG (vector, editable) or JPEG. -->
   <p class="chart-download">
-    <span class="chart-download-label">Download chart:</span>
-    <button type="button" class="button is-small is-text" @click="saveSvg">
-      SVG
-    </button>
+    <span>Download chart:</span>
+    <button type="button" class="button is-text" @click="saveSvg">SVG</button>
     <button
       type="button"
-      class="button is-small is-text"
+      class="button is-text"
       :class="{ 'is-loading': busy }"
       :disabled="busy"
       @click="saveJpeg"
@@ -79,14 +77,10 @@ async function saveJpeg() {
   justify-content: flex-end;
   gap: 0.25rem;
   margin-top: 0.25rem;
-  font-size: 0.8rem;
 
   .button {
     height: auto;
     padding: 0.15rem 0.4rem;
   }
-}
-.chart-download-label {
-  color: #6b6866;
 }
 </style>

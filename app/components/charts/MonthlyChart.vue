@@ -1,15 +1,41 @@
 <template>
-  <!-- Twelve months of one or more series, labeled at their December end. -->
+  <!--
+    Twelve months of one or more series, labeled at their December end, or
+    in a key above the plot on a phone.
+  -->
   <div ref="box">
     <svg
       ref="svgEl"
       :width="width"
-      :height="height"
-      :viewBox="`0 0 ${width} ${height}`"
+      :height="fullHeight"
+      :viewBox="`0 0 ${width} ${fullHeight}`"
       role="img"
       :aria-label="title"
       class="chart"
     >
+      <g v-if="keyed">
+        <g v-for="(s, i) in series" :key="s.label">
+          <line
+            :x1="0"
+            :x2="20"
+            :y1="keyY(i)"
+            :y2="keyY(i)"
+            :stroke="s.color"
+            :stroke-width="s.strong ? 2 : 1.5"
+            :stroke-dasharray="s.dashed ? '5 3' : null"
+          />
+          <text
+            :x="28"
+            :y="keyY(i)"
+            dominant-baseline="middle"
+            :fill="palette.ink"
+            :font-weight="s.strong ? 600 : 400"
+          >
+            {{ s.label }}
+          </text>
+        </g>
+      </g>
+
       <g v-for="(tick, i) in y.ticks" :key="tick">
         <line
           :x1="m.left"
@@ -23,10 +49,9 @@
           :y="yScale(tick)"
           text-anchor="end"
           dominant-baseline="middle"
-          :fill="palette.muted"
+          :fill="palette.ink"
         >
-          {{ formatNumber(tick, tickDigits(y.ticks))
-          }}{{ i === y.ticks.length - 1 ? unit : '' }}
+          {{ tickLabels[i] }}
         </text>
       </g>
 
@@ -41,8 +66,8 @@
         />
         <text
           :x="m.left + 4"
-          :y="yScale(reference.value) - 5"
-          :fill="palette.muted"
+          :y="yScale(reference.value) - 6"
+          :fill="palette.ink"
         >
           {{ reference.label }}
         </text>
@@ -67,7 +92,7 @@
       />
 
       <text
-        v-for="label in endLabels"
+        v-for="label in keyed ? [] : endLabels"
         :key="label.text"
         :x="right + 8"
         :y="label.y"
@@ -82,9 +107,9 @@
         v-for="(month, i) in months"
         :key="month"
         :x="xScale(i)"
-        :y="height - 6"
+        :y="fullHeight - 8"
         text-anchor="middle"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
         {{ narrow ? month[0] : month }}
       </text>
@@ -101,9 +126,12 @@ import {
   bandPath,
   formatNumber,
   linePath,
+  maxTextWidth,
   niceTicks,
   palette,
   spreadLabels,
+  TEXT_LINE,
+  textWidth,
   tickDigits,
 } from '~/utils/chart'
 
@@ -143,16 +171,42 @@ const box = ref(null)
 const svgEl = ref(null)
 const width = useElementWidth(box)
 
-// Room on the right for the series labels.
+// The unit goes after the top tick only.
+const tickLabels = computed(() =>
+  y.value.ticks.map(
+    (tick, i) =>
+      formatNumber(tick, tickDigits(y.value.ticks)) +
+      (i === y.value.ticks.length - 1 ? props.unit : '')
+  )
+)
+
+// On a phone, labels at the line ends would take a third of the width, so
+// they become a key above the plot.
+const keyed = computed(() => width.value < 480)
+const keyY = i => 4 + i * TEXT_LINE + TEXT_LINE / 2
+// The key adds to the chart's height rather than taking from the plot.
+const fullHeight = computed(
+  () => props.height + (keyed.value ? props.series.length * TEXT_LINE + 12 : 0)
+)
+
+// Margins fit the labels: tick labels on the left, series labels on the
+// right (or the key on top), a line of month names below.
 const m = computed(() => ({
-  top: 12,
-  right: width.value < 480 ? 72 : 96,
-  bottom: 26,
-  left: 44,
+  top: keyed.value ? 12 + props.series.length * TEXT_LINE + 12 : 12,
+  right: keyed.value
+    ? 12
+    : 12 +
+      Math.max(
+        ...props.series.map(s => textWidth(s.label, s.strong ? 600 : 400))
+      ),
+  bottom: 34,
+  left: 10 + maxTextWidth(tickLabels.value),
 }))
 const right = computed(() => width.value - m.value.right)
 // Single-letter months when three letters wouldn't fit.
-const narrow = computed(() => (right.value - m.value.left) / 11 < 32)
+const narrow = computed(
+  () => (right.value - m.value.left) / 11 < textWidth('May') + 10
+)
 
 const y = computed(() => {
   if (props.domain) return niceTicks(...props.domain, 6)
@@ -169,7 +223,7 @@ const xScale = computed(() =>
 const yScale = computed(() =>
   scaleLinear()
     .domain([y.value.min, y.value.max])
-    .range([props.height - m.value.bottom, m.value.top])
+    .range([fullHeight.value - m.value.bottom, m.value.top])
 )
 
 function points(values) {
@@ -186,9 +240,9 @@ const endLabels = computed(() =>
       strong: s.strong,
       y: yScale.value(s.values[11]),
     })),
-    16,
+    TEXT_LINE,
     m.value.top,
-    props.height - m.value.bottom
+    fullHeight.value - m.value.bottom
   )
 )
 </script>

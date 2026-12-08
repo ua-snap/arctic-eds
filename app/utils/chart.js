@@ -4,15 +4,16 @@
 import { scaleLinear } from 'd3-scale'
 import { area, line } from 'd3-shape'
 
-// Chart colors. Text uses the site's text greys. Lines and dots that carry
-// data are at least 3:1 against white; bars and bands behind them are
-// lighter, and every value is also labeled or tabled.
+// Chart colors. Chart text is always ink; muted is for dashed reference
+// lines, not words. Lines and dots that carry data are at least 3:1 against
+// white; bars and bands behind them are lighter, and every value is also
+// labeled or tabled.
 export const palette = {
-  ink: '#312e30',
-  muted: '#6b6866',
-  grid: '#ebe8e3',
-  axis: '#cfcac2',
-  historical: '#7b7773',
+  ink: '#1d2329',
+  muted: '#59626b',
+  grid: '#e8ebee',
+  axis: '#c5ccd3',
+  historical: '#6f777f',
   warm: '#c0502a',
   warmBand: '#f6e1d6',
   cool: '#2f6aa6',
@@ -20,11 +21,33 @@ export const palette = {
   frozen: '#edf2f7',
   // Baseline, then three future eras, light to dark.
   eras: [
-    { bar: '#d6d3cf', dot: '#858180' },
+    { bar: '#d5d9dd', dot: '#7f878f' },
     { bar: '#c8daec', dot: '#5b97cc' },
     { bar: '#a9c0da', dot: '#2f6aa6' },
     { bar: '#9aabc1', dot: '#1b3f6b' },
   ],
+}
+
+// Chart text is the site's body size, Bulma's is-size-5 (1.25rem), so it
+// reads like the page around it (see docs/anti-slop-checklist.md). The SVG inherits it from the page;
+// these are the same numbers for layout and for downloaded files.
+export const TEXT_SIZE = 20
+// Distance between two stacked labels.
+export const TEXT_LINE = 26
+
+// The width of `text` in the chart font, for sizing margins around labels.
+// Charts render in the browser; the fallback only covers a server render.
+let measureContext
+export function textWidth(text, weight = 400) {
+  if (typeof document === 'undefined') return String(text).length * 11
+  measureContext ??= document.createElement('canvas').getContext('2d')
+  measureContext.font = `${weight} ${TEXT_SIZE}px 'IBM Plex Sans', sans-serif`
+  return Math.ceil(measureContext.measureText(String(text)).width)
+}
+
+// The widest of several labels.
+export function maxTextWidth(texts, weight = 400) {
+  return Math.max(0, ...texts.map(t => textWidth(t, weight)))
 }
 
 // Round ticks covering [min, max] in about `count` steps, from D3's nice

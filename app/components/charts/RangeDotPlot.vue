@@ -3,6 +3,10 @@
     One row per period: a bar from the lowest to the highest value, a dot at
     the mean, and the mean written out. A dashed line marks the first row's
     mean (the baseline) through every row.
+
+    Wide: the label sits left of the bar and the value right of it. Narrow:
+    the label and value share a line above a full-width bar, so the bars
+    aren't squeezed between two columns of text.
   -->
   <div ref="box">
     <svg
@@ -34,34 +38,45 @@
 
       <g v-for="(row, i) in rows" :key="row.label">
         <text
+          v-if="narrow"
+          :x="0"
+          :y="rowTop(i) + TEXT_LINE - 5"
+          :fill="palette.ink"
+        >
+          {{ row.label }}:
+          <tspan font-weight="600">{{ row.valueLabel }}</tspan>
+        </text>
+        <text
+          v-else
           :x="labelWidth - 12"
-          :y="rowY(i)"
+          :y="barY(i)"
           text-anchor="end"
           dominant-baseline="middle"
-          :fill="i === 0 ? palette.muted : palette.ink"
+          :fill="palette.ink"
         >
           {{ row.label }}
         </text>
         <line
           :x1="xScale(row.min)"
           :x2="xScale(row.max)"
-          :y1="rowY(i)"
-          :y2="rowY(i)"
+          :y1="barY(i)"
+          :y2="barY(i)"
           :stroke="colors(i).bar"
           stroke-width="6"
           stroke-linecap="round"
         />
         <circle
           :cx="xScale(row.mean)"
-          :cy="rowY(i)"
+          :cy="barY(i)"
           r="5"
           :fill="colors(i).dot"
           stroke="#fff"
           stroke-width="1.5"
         />
         <text
+          v-if="!narrow"
           :x="xScale(row.max) + 10"
-          :y="rowY(i)"
+          :y="barY(i)"
           dominant-baseline="middle"
           :fill="palette.ink"
         >
@@ -70,12 +85,12 @@
       </g>
 
       <text
-        v-for="tick in x.ticks"
+        v-for="tick in tickLabels"
         :key="`label-${tick}`"
         :x="xScale(tick)"
-        :y="axisY + 10"
+        :y="axisY + 22"
         text-anchor="middle"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
         {{ formatNumber(tick, tickDigits(x.ticks)) }}
       </text>
@@ -88,7 +103,15 @@
 import { computed, ref } from 'vue'
 import ChartDownload from '~/components/charts/ChartDownload'
 import { scaleLinear } from 'd3-scale'
-import { formatNumber, niceTicks, palette, tickDigits } from '~/utils/chart'
+import {
+  formatNumber,
+  maxTextWidth,
+  niceTicks,
+  palette,
+  TEXT_LINE,
+  textWidth,
+  tickDigits,
+} from '~/utils/chart'
 
 const props = defineProps({
   // Accessible name for the chart.
@@ -103,20 +126,28 @@ const box = ref(null)
 const svgEl = ref(null)
 const width = useElementWidth(box)
 
-const rowHeight = 26
 const top = 4
-const labelWidth = computed(() => (width.value < 480 ? 104 : 136))
-// Room for the longest value label to the right of the highest bar.
-const rightMargin = computed(() => (width.value < 480 ? 96 : 120))
-const axisY = computed(() => top + props.rows.length * rowHeight + 4)
-const height = computed(() => axisY.value + 18)
+const narrow = computed(() => width.value < 480)
+
+// Narrow rows hold a line of text above the bar.
+const rowHeight = computed(() => (narrow.value ? TEXT_LINE + 22 : 38))
+// Wide: room for the labels on the left and the longest value on the right.
+// Narrow: just enough for the dots at the ends.
+const labelWidth = computed(() =>
+  narrow.value ? 8 : 12 + maxTextWidth(props.rows.map(r => r.label))
+)
+const rightMargin = computed(() =>
+  narrow.value ? 8 : 14 + maxTextWidth(props.rows.map(r => r.valueLabel))
+)
+const axisY = computed(() => top + props.rows.length * rowHeight.value + 4)
+const height = computed(() => axisY.value + 30)
 
 const x = computed(() => {
   const [lo, hi] = props.domain ?? [
     Math.min(0, ...props.rows.map(r => r.min)),
     Math.max(...props.rows.map(r => r.max)),
   ]
-  return niceTicks(lo, hi, width.value < 480 ? 3 : 4)
+  return niceTicks(lo, hi, narrow.value ? 3 : 4)
 })
 const xScale = computed(() =>
   scaleLinear()
@@ -124,8 +155,31 @@ const xScale = computed(() =>
     .range([labelWidth.value, width.value - rightMargin.value])
 )
 
-function rowY(i) {
-  return top + rowHeight * i + rowHeight / 2
+// Tick labels, left to right, leaving out any that would touch the one
+// before it or run off the right edge.
+const tickLabels = computed(() => {
+  const kept = []
+  let lastEdge = -Infinity
+  for (const tick of x.value.ticks) {
+    const half = textWidth(formatNumber(tick, tickDigits(x.value.ticks))) / 2
+    const at = xScale.value(tick)
+    if (at - half >= lastEdge + 8 && at + half <= width.value) {
+      kept.push(tick)
+      lastEdge = at + half
+    }
+  }
+  return kept
+})
+
+function rowTop(i) {
+  return top + rowHeight.value * i
+}
+
+// The bar's centre line: mid-row when wide, under the text line when narrow.
+function barY(i) {
+  return narrow.value
+    ? rowTop(i) + TEXT_LINE + 10
+    : rowTop(i) + rowHeight.value / 2
 }
 
 function colors(i) {

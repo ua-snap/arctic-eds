@@ -5,11 +5,10 @@
       :viewBox="`0 0 ${outline.width} ${outline.height}`"
       aria-hidden="true"
     >
-      <path :d="outline.path" fill="#e6e1d8" />
+      <path :d="outline.path" fill="#dfe3e7" />
       <circle :cx="dot[0]" :cy="dot[1]" r="4" :fill="palette.warm" />
     </svg>
     <div class="report-title">
-      <p class="eyebrow">Report</p>
       <h1 class="title is-1 mb-2">{{ name }}</h1>
       <p class="report-meta">{{ meta }}</p>
     </div>

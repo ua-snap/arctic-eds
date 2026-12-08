@@ -1,24 +1,15 @@
 <template>
   <!-- Shown when the report was opened from a topic page (?for=<slug>). -->
-  <aside
-    v-if="topic"
-    class="notification is-primary is-light my-5"
-    aria-label="Start here"
-  >
-    <p class="is-size-5 mb-2">
+  <aside v-if="topic" class="report-lens" aria-label="Start here">
+    <p>
       For <strong>{{ topic.name.toLowerCase() }}</strong
-      >, start with:
+      >, start with
+      <template v-for="(key, index) in topic.datasets" :key="key">
+        <a :href="`#${datasets[key].section}`">{{ datasets[key].name }}</a
+        >{{ separator(index) }}
+      </template>
     </p>
-    <ul class="is-flex is-flex-wrap-wrap mb-3">
-      <li v-for="key in topic.datasets" :key="key" class="mr-5">
-        <a
-          class="is-size-5 has-text-weight-semibold"
-          :href="`#${datasets[key].section}`"
-          >{{ datasets[key].name }}</a
-        >
-      </li>
-    </ul>
-    <p class="is-size-7">
+    <p class="mt-1">
       <NuxtLink :to="`/for/${topic.slug}`"
         >More {{ topic.name.toLowerCase() }} questions</NuxtLink
       >
@@ -32,4 +23,21 @@ import { datasets, findTopic } from '~/data/topics'
 
 const route = useRoute()
 const topic = computed(() => findTopic(route.query.for))
+
+// Commas between the links, "and" before the last, a period after it.
+function separator(index) {
+  const count = topic.value.datasets.length
+  if (index === count - 1) return '.'
+  if (index === count - 2) return ' and '
+  return ', '
+}
 </script>
+
+<style lang="scss" scoped>
+// A note in the margin of the report, marked with a rule, not a tinted box.
+.report-lens {
+  margin: 1.5rem 0 0.5rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--ink);
+}
+</style>

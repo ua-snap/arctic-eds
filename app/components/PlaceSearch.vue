@@ -50,7 +50,7 @@
               :key="option.key"
               :value="option"
               :text-value="option.label"
-              class="dropdown-item"
+              class="dropdown-item is-size-5"
             >
               <div class="search-item has-text-weight-semibold">
                 {{ option.label }}
@@ -59,15 +59,15 @@
                 >
               </div>
             </ComboboxItem>
-            <ComboboxEmpty class="dropdown-item is-disabled">
+            <ComboboxEmpty class="dropdown-item is-disabled is-size-5">
               {{ emptyText }}
             </ComboboxEmpty>
           </ComboboxViewport>
         </ComboboxContent>
       </ComboboxRoot>
       <div class="control">
-        <button class="button is-accent is-large is-fullwidth" type="submit">
-          Show the shift
+        <button class="button is-primary is-large is-fullwidth" type="submit">
+          Get report
         </button>
       </div>
     </div>
@@ -75,11 +75,11 @@
       >Type a place name and use the up and down arrow keys to choose one, or
       type a latitude and longitude and press Enter.</span
     >
-    <p v-if="placesError" class="help is-size-6" role="alert">
+    <p v-if="placesError" class="help" role="alert">
       Something&rsquo;s wrong and the community list cannot be loaded. Enter a
       latitude and longitude, or try again later.
     </p>
-    <p :id="messageId" class="help is-danger is-size-6" aria-live="polite">
+    <p :id="messageId" class="help is-danger" aria-live="polite">
       {{ message }}
     </p>
     <div class="is-sr-only" role="status" aria-live="polite">

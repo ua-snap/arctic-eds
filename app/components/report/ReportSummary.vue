@@ -5,13 +5,10 @@
     block for Fairbanks (assets/images/sample-report.png).
   -->
   <section id="summary" class="report-summary" aria-labelledby="summary-title">
-    <p class="eyebrow">Summary</p>
-    <h2
-      id="summary-title"
-      class="title is-4 is-size-5-mobile mb-4 has-text-weight-normal"
-    >
+    <h2 id="summary-title" class="title is-3 mb-2">Summary</h2>
+    <p class="summary-period is-size-5">
       Mid-century (2040&ndash;2069) vs. 1980&ndash;2009 baseline
-    </h2>
+    </p>
 
     <table class="shift-table">
       <caption class="is-sr-only">
@@ -21,23 +18,31 @@
       <thead>
         <tr>
           <th scope="col"><span class="is-sr-only">Parameter</span></th>
-          <th scope="col">Mean shift</th>
-          <th scope="col" aria-hidden="true">
+          <th scope="col" class="has-text-weight-semibold">Mean shift</th>
+          <th scope="col" class="has-text-weight-normal" aria-hidden="true">
             <span class="scale-heading"
               ><span>&minus;{{ scale }}%</span><span>no change</span
               ><span>+{{ scale }}%</span></span
             >
           </th>
-          <th scope="col">Range across models</th>
+          <th scope="col" class="has-text-weight-semibold">
+            Range across models
+          </th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="row.name">
-          <th scope="row">
-            <a :href="`#${row.section}`" class="name">{{ row.name }}</a>
+          <th scope="row" class="has-text-weight-normal">
+            <a
+              :href="`#${row.section}`"
+              class="name is-size-5 has-text-weight-semibold"
+              >{{ row.name }}</a
+            >
             <span class="use">{{ row.use }}</span>
           </th>
-          <td class="value">{{ row.shift }}</td>
+          <td class="value is-size-5 has-text-weight-semibold">
+            {{ row.shift }}
+          </td>
           <td class="range-cell" aria-hidden="true">
             <div v-if="row.bar" class="range">
               <span class="range-track"></span>
@@ -261,36 +266,24 @@ function position(row, change) {
 </script>
 
 <style lang="scss" scoped>
-$muted: #5c5a58;
-$bar: #4d4d4d;
-$rule: #ebe8e3;
+$bar: #4a5159;
+$rule: var(--rule);
 
+// Set off from the sections by spacing and the table's own rules, not a card.
 .report-summary {
-  margin: 2rem 0 0.5rem;
-  padding: 1.75rem 2.25rem 1rem;
-  border: 1px solid #dcd8d2;
-  border-radius: 10px;
-  background: #fff;
+  margin: 0;
+  padding: 2.5rem 0 1rem;
   scroll-margin-top: 1rem;
+}
+.summary-period {
+  margin-bottom: 1.25rem;
 }
 
 .shift-table {
   width: 100%;
   border-collapse: collapse;
-  // The site-wide table rules set data cells in a monospace face; this table
-  // reads as prose.
-  font-family: inherit;
-  line-height: 1.4;
-
-  th,
-  td {
-    font-family: inherit;
-  }
   thead th {
     padding: 0 1.5rem 0.4rem 0;
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: $muted;
     text-align: left;
   }
   tbody th,
@@ -302,11 +295,8 @@ $rule: #ebe8e3;
   }
   tbody th {
     width: 30%;
-    font-weight: 400;
   }
   .name {
-    font-size: 1.25rem;
-    font-weight: 600;
     color: inherit;
     text-decoration: none;
 
@@ -316,19 +306,13 @@ $rule: #ebe8e3;
   }
   .use {
     display: block;
-    font-size: 0.75rem;
-    color: $muted;
   }
   .value {
     width: 18%;
-    font-size: 1.25rem;
-    font-weight: 600;
     white-space: nowrap;
   }
   .note {
     width: 16%;
-    font-size: 0.75rem;
-    color: $muted;
   }
   // Shown on phones, where the column headings are hidden.
   .note-label {
@@ -344,9 +328,6 @@ $rule: #ebe8e3;
 .row-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 0.7rem;
-  line-height: 1;
-  color: $muted;
 }
 
 .range {
@@ -361,14 +342,14 @@ $rule: #ebe8e3;
     right: 0;
     top: 12px;
     height: 2px;
-    background: #e4e1dc;
+    background: var(--rule);
   }
   .range-zero {
     left: 50%;
     top: 2px;
     width: 2px;
     height: 22px;
-    background: #8a847c;
+    background: #7f878f;
   }
   .range-bar {
     top: 7px;
@@ -390,14 +371,12 @@ $rule: #ebe8e3;
 .summary-footer {
   padding-top: 0.9rem;
   border-top: 1px solid $rule;
-  font-size: 0.8rem;
-  color: $muted;
 }
 
 // Phones: stack each row, keep the bar full width under the value.
 @media (max-width: 768px) {
   .report-summary {
-    padding: 1.25rem 1rem 0.75rem;
+    padding: 1.5rem 0 0.75rem;
   }
   .shift-table {
     thead {

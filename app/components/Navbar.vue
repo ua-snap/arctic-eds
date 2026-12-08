@@ -31,19 +31,19 @@
         <div class="navbar-end">
           <NuxtLink
             to="/about"
-            class="navbar-item is-tab is-size-5 is-family-secondary has-text-weight-extrabold"
+            class="navbar-item is-tab has-text-weight-semibold"
             active-class="is-active"
             >About</NuxtLink
           >
           <NuxtLink
             to="/guidance"
-            class="navbar-item is-tab is-size-5 is-family-secondary has-text-weight-extrabold"
+            class="navbar-item is-tab has-text-weight-semibold"
             active-class="is-active"
             >Guidance</NuxtLink
           >
           <NuxtLink
             to="/data-sources"
-            class="navbar-item is-tab is-size-5 is-family-secondary has-text-weight-extrabold"
+            class="navbar-item is-tab has-text-weight-semibold"
             active-class="is-active"
             >Data sources</NuxtLink
           >
