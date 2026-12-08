@@ -92,7 +92,7 @@ const RESULT_SECTIONS = [
   'wet_days_per_year',
 ]
 
-function isPlainObject(value) {
+export function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
