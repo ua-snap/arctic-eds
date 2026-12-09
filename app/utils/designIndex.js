@@ -219,8 +219,10 @@ export function designIndexCsv(
   result,
   { index, scenario, period, n, unit, convert }
 ) {
-  const round = v => (v === null ? '' : Math.round(convert(v)))
-  const pct = v => (v === null ? '' : Math.round(v))
+  // Rounded as the page rounds them (half away from zero), so the file
+  // matches what's on screen.
+  const round = v => (v === null ? '' : Number(convert(v).toFixed(0)))
+  const pct = v => (v === null ? '' : Number(v.toFixed(0)))
   const years = used =>
     used.map(v => `${v.year}: ${Math.round(convert(v.dd))}`).join('; ')
   const excluded = result.models.filter(m => m.value === null)

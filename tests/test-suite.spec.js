@@ -749,6 +749,10 @@ test.describe('Design freezing and thawing index', () => {
   test('End year follows a later start year', async ({ page }) => {
     await openSection(page)
     await section(page).getByLabel('Period').selectOption('custom')
+    // Custom starts from the preset that was showing, with the same result.
+    await expect(section(page).getByLabel('Start year')).toHaveValue('2030')
+    await expect(section(page).getByLabel('End year')).toHaveValue('2059')
+    await expect(projected(page, 'freezing')).toHaveText('1,500')
     await section(page).getByLabel('Start year').selectOption('2070')
 
     await expect(section(page).getByLabel('End year')).toHaveValue('2070')
