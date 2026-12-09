@@ -341,17 +341,7 @@ test('results do not depend on key order, and switching scenario back is identic
   assert.deepEqual(designIndexResult(series, inputs), before)
 })
 
-test('a preset gives the same result as the same custom period', () => {
-  const series = stepped()
-  for (const [start, end] of PERIOD_PRESETS) {
-    const a = designIndexResult(series, { ...inputs, start, end })
-    const b = designIndexResult(series, {
-      ...inputs,
-      start: Number(String(start)),
-      end: Number(String(end)),
-    })
-    assert.deepEqual(a, b)
-  }
+test('the period presets are the four 30-year periods', () => {
   assert.deepEqual(PERIOD_PRESETS, [
     [2030, 2059],
     [2040, 2069],
@@ -431,4 +421,30 @@ test('the CSV has metadata lines and one row per model, excluded models included
   )
   assert.ok(rows.some(row => row.startsWith('Ensemble median,')))
   assert.ok(rows.some(row => row.startsWith('Historical (Daymet),')))
+})
+
+test('the CSV rounds a negative half change as the page does', () => {
+  // N = 2: Daymet's top two baseline years average 1,012.5 against model
+  // design indices of 1,000, a change of -12.5, which the page shows as −13.
+  const series = build({
+    baseline: 1000,
+    plantDaymet: [
+      [1990, 1013],
+      [1991, 1012],
+    ],
+  })
+  const result = designIndexResult(series, { ...inputs, n: 2 })
+  assert.equal(result.change.absolute, -12.5)
+  const csv = designIndexCsv(result, {
+    index: 'Design freezing index',
+    scenario: 'RCP 4.5',
+    period: '2030–2059',
+    n: 2,
+    unit: '°F·days',
+    convert: v => v,
+  })
+  const median = csv
+    .split('\n')
+    .find(line => line.startsWith('Ensemble median,'))
+  assert.equal(median.split(',')[2], '-13')
 })
