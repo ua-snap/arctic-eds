@@ -152,6 +152,7 @@
       <text
         v-for="tick in x.ticks"
         :key="`label-${tick}`"
+        class="tick-label"
         :x="xScale(tick)"
         :y="axisY + 10"
         text-anchor="middle"
@@ -251,7 +252,7 @@ function textWidth(text, weight = 400) {
 }
 
 const rowHeight = 24
-const bandRowHeight = 16
+const bandRowHeight = 18
 const labelWidth = computed(() =>
   Math.max(104, ...props.rows.map(r => textWidth(r.model) + 12))
 )
