@@ -1,7 +1,5 @@
 <template>
   <ReportSection id="design-index" title="Design freezing & thawing index">
-    <template #lede>{{ lede }}</template>
-
     <div class="chart-controls no-print">
       <SegmentedControl
         v-model="scenario"
@@ -10,30 +8,51 @@
         :options="scenarioOptions"
       />
       <label class="chart-select">
-        <span>Start year</span>
-        <select v-model.number="startYear">
-          <option v-for="year in startYears" :key="year" :value="year">
-            {{ year }}
+        <span>Period</span>
+        <select v-model="periodKey" class="design-index-period">
+          <option
+            v-for="option in periodOptions"
+            :key="option.value"
+            :value="option.value"
+          >
+            {{ option.label }}
           </option>
         </select>
       </label>
+      <template v-if="periodKey === 'custom'">
+        <label class="chart-select">
+          <span>Start year</span>
+          <select v-model.number="customStart" class="design-index-start">
+            <option v-for="year in startYears" :key="year" :value="year">
+              {{ year }}
+            </option>
+          </select>
+        </label>
+        <label class="chart-select">
+          <span>End year</span>
+          <select v-model.number="customEnd" class="design-index-end">
+            <option v-for="year in endYears" :key="year" :value="year">
+              {{ year }}
+            </option>
+          </select>
+        </label>
+      </template>
       <label class="chart-select">
-        <span>End year</span>
-        <select v-model.number="endYear">
-          <option v-for="year in endYears" :key="year" :value="year">
-            {{ year }}
-          </option>
-        </select>
-      </label>
-      <label class="chart-select">
-        <span>Number of most extreme years</span>
-        <select v-model.number="n">
+        <span>Extreme years averaged</span>
+        <select v-model.number="n" class="design-index-n">
           <option v-for="count in counts" :key="count" :value="count">
             {{ count }}
           </option>
         </select>
       </label>
     </div>
+    <p v-if="periodLength !== 30" class="chart-note design-index-period-note">
+      This period has {{ periodLength }}
+      {{ periodLength === 1 ? 'year' : 'years' }}. Averaging the {{ n }} most
+      extreme of them covers a different share of the period than {{ n }} of 30
+      years does, so the result isn&rsquo;t directly comparable with a 30-year
+      period.
+    </p>
 
     <div v-if="state.error" class="design-index-error" role="status">
       <p>
@@ -48,86 +67,203 @@
     </p>
 
     <template v-else>
-      <div
-        v-for="result in results"
-        :key="result.key"
-        class="chart-group design-index-chart"
-        :data-index="result.key"
-      >
-        <h3 :id="`design-${result.key}-index`" class="chart-heading">
-          {{ result.name }}
-        </h3>
-        <PoolStrip
-          :title="`${result.name}, ${unit.dd}: ${inputsText}, against the ${baselineText} baseline`"
-          :rows="result.strips"
-          :accent="result.accent"
-        />
+      <div class="design-index-figures">
+        <div
+          v-for="view in views"
+          :key="view.key"
+          class="design-index-figure"
+          :data-index="view.key"
+        >
+          <h3 :id="`design-${view.key}-index`" class="chart-heading">
+            {{ view.name }}
+          </h3>
+          <p class="design-index-value">
+            <template v-if="view.result.projected !== null">
+              <span class="projected-value">{{
+                display(view.result.projected)
+              }}</span>
+              {{ unit.dd }}
+              <span class="design-index-value-label">ensemble median</span>
+            </template>
+            <span v-else class="projected-value is-unavailable">
+              Not available: {{ reasonText(view.result.projectedReason) }}
+            </span>
+          </p>
+          <p class="design-index-comparison">
+            Historical baseline
+            <span class="baseline-value">{{
+              view.result.historical.value === null
+                ? '—'
+                : display(view.result.historical.value)
+            }}</span>
+            <span class="design-index-sep" aria-hidden="true">·</span>
+            Change
+            <span class="change-value">{{ view.changeText }}</span>
+          </p>
+          <p v-if="view.nearZero" class="chart-note design-index-near-zero">
+            No percent change: the historical value is under
+            {{ display(NEAR_ZERO_HISTORICAL) }} {{ unit.dd }}.
+          </p>
+          <ModelDotPlot
+            :title="`${view.name}, ${unit.dd}: ${inputsText}`"
+            :subtitle="view.subtitle"
+            :axis-label="`${view.name} (${unit.dd})`"
+            :rows="view.rows"
+            :historical="view.historicalRef"
+            :median="view.medianRef"
+            :domain="view.domain"
+            :accent="view.accent"
+            :csv="view.csv"
+          />
+        </div>
       </div>
-      <p v-if="smallPool" class="chart-note">
-        This period has only {{ poolSize }} model-years, fewer than the
-        {{ n }} asked for, so each result averages all of them.
+
+      <p v-if="exclusionText" class="design-index-exclusions" role="status">
+        {{ exclusionText }}
       </p>
-      <p class="chart-note">
-        {{ unit.dd }}. Each dot is one year: in the upper strip, one model-year
-        from 9 models under {{ scenarioLabel }}, {{ periodText }}; in the lower
-        strip, one year of the Daymet baseline, {{ baselineText }}. The
-        {{ n }} largest in each strip are drawn larger with a dark ring, and the
-        tick marks their mean, which is the design index. Picking the most
-        extreme years from 9 models&rsquo; pooled years tends to give a more
-        extreme value than picking from a single 30-year baseline, even without
-        climate change, so part of the difference comes from the method.
+      <p class="chart-note design-index-caveat">
+        The spread of the dots shows how far the models disagree; it is not a
+        confidence interval. Each change is measured from Daymet, and part of it
+        is each model&rsquo;s own offset from Daymet over
+        {{ baselineText }}: {{ offsetSummary }} The model data are bias-adjusted
+        to Daymet, but their most extreme years needn&rsquo;t match
+        Daymet&rsquo;s. The offset differs between scenarios, since each
+        scenario&rsquo;s model runs have their own historical years.
       </p>
 
       <details class="chart-table">
         <summary>Show the numbers</summary>
-        <div class="table-container">
-          <table class="table is-narrow is-fullwidth design-index-results">
+        <div
+          v-for="view in views"
+          :key="view.key"
+          class="table-container design-index-results"
+          :data-index="view.key"
+        >
+          <table class="table is-narrow is-fullwidth">
             <caption>
-              Design indices,
+              {{
+                view.name
+              }},
               {{
                 unit.dd
-              }},
+              }}:
               {{
                 inputsText
               }}
             </caption>
             <thead>
               <tr>
-                <th scope="col">Index</th>
-                <th scope="col">Projected</th>
-                <th scope="col">Baseline {{ baselineText }}</th>
+                <th scope="col">Climate model</th>
+                <th scope="col">Design index</th>
                 <th scope="col">Change</th>
+                <th scope="col">Change (%)</th>
+                <th scope="col">Own {{ baselineText }} offset from Daymet</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody class="model-rows">
               <tr
-                v-for="result in results"
-                :key="result.key"
-                :data-index="result.key"
+                v-for="model in view.result.models"
+                :key="model.model"
+                :data-model="model.model"
               >
-                <th scope="row">{{ result.name }}</th>
+                <th scope="row">{{ model.model }}</th>
+                <template v-if="model.value !== null">
+                  <td>{{ display(model.value) }}</td>
+                  <td>{{ signed(model.change.absolute) }}</td>
+                  <td>{{ percent(model.change.percent) }}</td>
+                  <td>{{ offsetCell(model.offset) }}</td>
+                </template>
+                <td v-else colspan="4">{{ reasonText(model.reason) }}</td>
+              </tr>
+            </tbody>
+            <tbody class="ensemble-rows">
+              <tr class="ensemble-median">
+                <th scope="row">
+                  Ensemble median ({{ view.result.ensemble.count }} of
+                  {{ view.result.ensemble.of }} models)
+                </th>
                 <td class="projected-value">
-                  {{ display(result.projected.value) }}
+                  {{ maybe(view.result.ensemble.median) }}
                 </td>
+                <td>{{ signed(view.result.change.absolute) }}</td>
+                <td class="percent-change">
+                  {{ percent(view.result.change.percent) }}
+                </td>
+                <td>{{ offsetCell(view.result.offset) }}</td>
+              </tr>
+              <tr>
+                <th scope="row">Ensemble mean</th>
+                <td>{{ maybe(view.result.ensemble.mean) }}</td>
+                <td colspan="3"></td>
+              </tr>
+              <tr>
+                <th scope="row">Ensemble minimum</th>
+                <td>{{ maybe(view.result.ensemble.min) }}</td>
+                <td colspan="3"></td>
+              </tr>
+              <tr>
+                <th scope="row">Ensemble maximum</th>
+                <td>{{ maybe(view.result.ensemble.max) }}</td>
+                <td colspan="3"></td>
+              </tr>
+              <tr class="historical-row">
+                <th scope="row">
+                  Historical baseline (Daymet {{ baselineText }})
+                </th>
                 <td class="baseline-value">
-                  {{ display(result.baseline.value) }}
+                  {{ maybe(view.result.historical.value) }}
                 </td>
-                <td class="percent-change">{{ result.changeText }}</td>
+                <td colspan="3"></td>
               </tr>
             </tbody>
           </table>
         </div>
+      </details>
+
+      <details class="chart-table design-index-distributions">
+        <summary>Annual index distributions</summary>
+        <div class="chart-controls design-index-highlight no-print">
+          <label class="chart-select">
+            <span>Highlight model</span>
+            <select v-model="highlight">
+              <option value="">None</option>
+              <option v-for="model in modelList" :key="model" :value="model">
+                {{ model }}
+              </option>
+            </select>
+          </label>
+        </div>
         <div
-          v-for="result in results"
-          :key="result.key"
+          v-for="view in views"
+          :key="view.key"
+          class="chart-group"
+          :data-index="view.key"
+        >
+          <h3 class="chart-heading">Annual {{ view.annualName }}</h3>
+          <ExceedanceChart
+            :title="`Annual ${view.annualName}, ${unit.dd}: ${scenarioLabel}, ${periodText}, and Daymet ${baselineText}`"
+            :subtitle="view.subtitle"
+            :axis-label="`Annual ${view.annualName} (${unit.dd})`"
+            :series="view.distribution"
+            :highlight="highlight"
+            :accent="view.accent"
+          />
+        </div>
+        <div
+          v-for="view in views"
+          :key="view.key"
           class="table-container design-index-years"
-          :data-index="result.key"
+          :data-index="view.key"
         >
           <table class="table is-narrow is-fullwidth">
             <caption>
               {{
-                result.name
-              }}: years used,
+                view.name
+              }}: the
+              {{
+                n
+              }}
+              most extreme years,
               {{
                 unit.dd
               }}
@@ -135,28 +271,86 @@
             <thead>
               <tr>
                 <th scope="col">Source</th>
-                <th scope="col">Year</th>
-                <th scope="col">Value</th>
+                <th scope="col">Years and values</th>
               </tr>
             </thead>
-            <tbody class="projected-years">
+            <tbody>
               <tr
-                v-for="row in result.projected.used"
-                :key="`${row.model}-${row.year}`"
+                v-for="model in view.result.models"
+                :key="model.model"
+                :data-model="model.model"
               >
-                <th scope="row">{{ row.model }}, {{ scenarioLabel }}</th>
-                <td>{{ row.year }}</td>
-                <td>{{ display(row.dd) }}</td>
+                <th scope="row">{{ model.model }}, {{ scenarioLabel }}</th>
+                <td>
+                  {{
+                    model.value === null
+                      ? reasonText(model.reason)
+                      : yearsText(model.used)
+                  }}
+                </td>
               </tr>
-            </tbody>
-            <tbody class="baseline-years">
-              <tr v-for="row in result.baseline.used" :key="row.year">
-                <th scope="row">Daymet baseline</th>
-                <td>{{ row.year }}</td>
-                <td>{{ display(row.dd) }}</td>
+              <tr class="historical-row">
+                <th scope="row">Daymet, {{ baselineText }}</th>
+                <td>
+                  {{
+                    view.result.historical.value === null
+                      ? reasonText(view.result.historical.reason)
+                      : yearsText(view.result.historical.used)
+                  }}
+                </td>
               </tr>
             </tbody>
           </table>
+        </div>
+      </details>
+
+      <details class="chart-table design-index-method">
+        <summary>Calculation methodology</summary>
+        <div class="design-index-method-text">
+          <p>
+            The freezing index is the sum of daily degrees below freezing over a
+            calendar year (January&ndash;December); the thawing index is the sum
+            of daily degrees above freezing. Each is one value per year, in
+            degree days, so a year&rsquo;s freezing index takes in the end of
+            one winter and the start of the next.
+          </p>
+          <p>
+            A design index summarizes the most severe years in a period: the
+            mean of the {{ n }} largest annual values. Engineering practice
+            often uses the 3 coldest winters, or warmest summers, in the latest
+            30 years of record.
+          </p>
+          <p>
+            For each of the 9 climate models, the {{ n }} largest annual values
+            in the chosen scenario and period are averaged to give that
+            model&rsquo;s design index. The value shown for the period is the
+            median of those model design indices. Picking the extreme years
+            within each model, rather than from all models&rsquo; years
+            together, means every model counts once and the projected value is
+            picked the same way as the historical one: {{ n }} years from one
+            record. A model is used only when it has a value for every year of
+            the period.
+          </p>
+          <p>
+            The historical baseline is the mean of the {{ n }} largest annual
+            values from Daymet, an observation-based gridded dataset, for
+            {{ baselineText }}. The model data are bias-adjusted to Daymet.
+          </p>
+          <p>
+            The number of extreme years and the length of the period work
+            together: averaging {{ n }} of 30 years describes rarer conditions
+            than averaging {{ n }} of 10. Comparing periods of different
+            lengths, or different numbers of extreme years, compares different
+            things.
+          </p>
+          <p>
+            The spread of the model design indices shows how much the models
+            disagree. It is not a confidence interval and does not cover every
+            source of uncertainty. The ensemble median summarizes the models; it
+            is not a prescribed design value, and it is not a conservative
+            bound. Nine models under two emissions scenarios sample only part of
+            the range of possible future climates.
+          </p>
         </div>
       </details>
     </template>
@@ -167,12 +361,15 @@
         :downloads="downloads"
         note="Annual values per model, 1950–2099, and Daymet, 1980–2017 · one CSV per index, °F·days"
         :made="[
-          ['Models', '9 GCMs, pooled within the chosen scenario'],
+          [
+            'Models',
+            '9 GCMs, one design index per model, summarized by the ensemble median',
+          ],
           ['Scenarios', 'RCP 4.5, 8.5'],
           ['Baseline', `Daymet, ${baselineText}`],
           [
             'Method',
-            'Mean of the N largest annual values in the period; the end year is included',
+            'Mean of each model’s N largest annual values in the period; the end year is included',
           ],
         ]"
         :sources="[
@@ -193,18 +390,22 @@ import { computed, ref, watch } from 'vue'
 import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import SegmentedControl from '~/components/report/SegmentedControl'
-import PoolStrip from '~/components/charts/PoolStrip'
+import ModelDotPlot from '~/components/charts/ModelDotPlot'
+import ExceedanceChart from '~/components/charts/ExceedanceChart'
 import { formatNumber, formatSigned, palette } from '~/utils/chart'
 import { mizukami2022, mizukami2022Data } from '~/data/references'
+import { useDesignIndex } from '~/composables/useDesignIndex'
 import {
   BASELINE_END,
   BASELINE_START,
-  baselineRows,
-  designIndex,
-  percentChange,
-  projectedRows,
-  useDesignIndex,
-} from '~/composables/useDesignIndex'
+  NEAR_ZERO_HISTORICAL,
+  PERIOD_PRESETS,
+  designIndexCsv,
+  designIndexResult,
+  modelNames,
+  reasonText,
+  stableDomain,
+} from '~/utils/designIndex'
 
 // Tells the report whether the data failed to load, so it can drop this
 // section from the contents list.
@@ -216,6 +417,7 @@ const scenarioOptions = [
 ]
 const FIRST_YEAR = 2018
 const LAST_YEAR = 2099
+const MAX_N = 10
 
 const baselineText = `${BASELINE_START}–${BASELINE_END}`
 
@@ -227,22 +429,52 @@ watch(
   failed => emit('failed', failed)
 )
 
-const scenario = ref('rcp45')
-const startYear = ref(2030)
-const endYear = ref(2059)
-const n = ref(3)
-
 const range = (start, end) =>
   Array.from({ length: end - start + 1 }, (_, i) => start + i)
 
-const startYears = range(FIRST_YEAR, LAST_YEAR)
-const endYears = computed(() => range(startYear.value, LAST_YEAR))
-const counts = range(1, 10)
+const scenario = ref('rcp45')
+const periodKey = ref('2030-2059')
+const customStart = ref(2030)
+const customEnd = ref(2059)
+const n = ref(3)
+const highlight = ref('')
 
-watch(startYear, start => {
-  if (endYear.value < start) {
-    endYear.value = start
+const periodOptions = [
+  ...PERIOD_PRESETS.map(([start, end]) => ({
+    value: `${start}-${end}`,
+    label: `${start}–${end}`,
+  })),
+  { value: 'custom', label: 'Custom' },
+]
+
+const period = computed(() => {
+  if (periodKey.value === 'custom') {
+    return { start: customStart.value, end: customEnd.value, custom: true }
   }
+  const [start, end] = periodKey.value.split('-').map(Number)
+  return { start, end, custom: false }
+})
+
+// Switching to a custom period starts from the preset that was showing.
+watch(periodKey, (key, previous) => {
+  if (key === 'custom' && previous !== 'custom') {
+    const [start, end] = previous.split('-').map(Number)
+    customStart.value = start
+    customEnd.value = end
+  }
+})
+
+const startYears = range(FIRST_YEAR, LAST_YEAR)
+const endYears = computed(() => range(customStart.value, LAST_YEAR))
+watch(customStart, start => {
+  if (customEnd.value < start) customEnd.value = start
+})
+
+const periodLength = computed(() => period.value.end - period.value.start + 1)
+const counts = computed(() => range(1, Math.min(MAX_N, periodLength.value)))
+// A shorter period can't average more years than it has.
+watch(periodLength, length => {
+  if (n.value > length) n.value = length
 })
 
 const ready = computed(() => Boolean(state.freezing && state.thawing))
@@ -251,91 +483,250 @@ const scenarioLabel = computed(
   () => scenarioOptions.find(option => option.value === scenario.value).label
 )
 const periodText = computed(() =>
-  startYear.value === endYear.value
-    ? String(startYear.value)
-    : `${startYear.value}–${endYear.value}`
+  period.value.start === period.value.end
+    ? String(period.value.start)
+    : `${period.value.start}–${period.value.end}`
 )
 const inputsText = computed(
   () =>
-    `${scenarioLabel.value}, ${periodText.value}, mean of the ${n.value} most extreme years`
+    `${scenarioLabel.value}, ${periodText.value}, mean of the ${n.value} most extreme years per model`
 )
 
-// °F·days from the API; °C·days are 5/9 of them.
+// °F·days from the API; °C·days are 5/9 of them. Differences convert the same
+// way, and percentages don't change.
 function convert(value) {
   return unit.value.metric ? (value * 5) / 9 : value
 }
 function display(value) {
-  return value === null ? '—' : formatNumber(Math.round(convert(value)))
+  return formatNumber(Math.round(convert(value)))
+}
+function maybe(value) {
+  return value === null ? '—' : display(value)
+}
+function signed(value) {
+  return value === null ? '—' : formatSigned(convert(value))
+}
+function percent(value) {
+  return value === null ? '—' : formatSigned(value) + '%'
+}
+function changeText(change) {
+  if (change.absolute === null) return '—'
+  const pct = change.percent === null ? '' : ` (${percent(change.percent)})`
+  return signed(change.absolute) + pct
+}
+function offsetCell(offset) {
+  return offset.absolute === null ? '—' : changeText(offset)
+}
+function yearsText(used) {
+  return used.map(v => `${v.year}: ${display(v.dd)}`).join(', ')
 }
 
 const indices = [
-  { key: 'freezing', name: 'Design freezing index', accent: palette.cool },
-  { key: 'thawing', name: 'Design thawing index', accent: palette.warm },
+  {
+    key: 'freezing',
+    name: 'Design freezing index',
+    annualName: 'freezing index',
+    accent: palette.cool,
+  },
+  {
+    key: 'thawing',
+    name: 'Design thawing index',
+    annualName: 'thawing index',
+    accent: palette.warm,
+  },
 ]
 
-function strip(key, label, rows, result) {
-  const used = new Set(result.used)
-  return {
-    key,
-    label,
-    values: rows.map(row => ({ value: convert(row.dd), top: used.has(row) })),
-    mean: convert(result.value),
-    meanLabel: display(result.value),
-  }
+const modelList = computed(() =>
+  ready.value ? modelNames(state.freezing) : []
+)
+
+function dotRows(result) {
+  return result.models.map(model => {
+    if (model.value === null) {
+      return {
+        model: model.model,
+        value: null,
+        note: reasonText(model.reason),
+        tooltip: {
+          lines: [['Design index', reasonText(model.reason)]],
+          years: [],
+        },
+      }
+    }
+    return {
+      model: model.model,
+      value: convert(model.value),
+      note: '',
+      tooltip: {
+        lines: [
+          ['Design index', `${display(model.value)} ${unit.value.dd}`],
+          ['Historical baseline', maybe(result.historical.value)],
+          ['Change', changeText(model.change)],
+          [`Own ${baselineText} offset from Daymet`, offsetCell(model.offset)],
+        ],
+        years: model.used.map(v => [String(v.year), display(v.dd)]),
+      },
+    }
+  })
 }
 
-const results = computed(() => {
+// Every year of each complete series, with its extreme years marked.
+function distribution(series, result) {
+  const yearsOf = (years, start, end, used) => {
+    const top = new Set(used.map(v => v.year))
+    return range(start, end).map(year => ({
+      year,
+      value: convert(years[String(year)].dd),
+      top: top.has(year),
+    }))
+  }
+  const curves = result.models
+    .filter(model => model.value !== null)
+    .map(model => ({
+      key: model.model,
+      label: model.model,
+      kind: 'model',
+      values: yearsOf(
+        series[model.model][scenario.value],
+        period.value.start,
+        period.value.end,
+        model.used
+      ),
+    }))
+  if (result.historical.value !== null) {
+    curves.push({
+      key: 'daymet',
+      label: `Daymet ${baselineText}`,
+      kind: 'historical',
+      values: yearsOf(
+        series.daymet.modeled_baseline,
+        BASELINE_START,
+        BASELINE_END,
+        result.historical.used
+      ),
+    })
+  }
+  return curves
+}
+
+const views = computed(() => {
   if (!ready.value) return []
+  const inputs = {
+    scenario: scenario.value,
+    start: period.value.start,
+    end: period.value.end,
+    n: n.value,
+  }
   return indices.map(index => {
-    const pool = projectedRows(
-      state[index.key],
-      scenario.value,
-      startYear.value,
-      endYear.value
+    const series = state[index.key]
+    const result = designIndexResult(series, inputs)
+    const domain = stableDomain(
+      series,
+      n.value,
+      period.value.custom ? inputs : undefined
     )
-    const base = baselineRows(state[index.key])
-    const projected = designIndex(pool, n.value)
-    const baseline = designIndex(base, n.value)
-    const change = percentChange(projected.value, baseline.value)
+    const historicalLabel =
+      result.historical.value === null
+        ? 'Historical baseline not available'
+        : `Historical baseline ${display(result.historical.value)}`
+    const medianLabel =
+      result.projected === null
+        ? 'Ensemble median not available'
+        : `Ensemble median ${display(result.projected)}`
+    const csvMeta = {
+      index: index.name,
+      scenario: scenarioLabel.value,
+      period: periodText.value,
+      n: n.value,
+      unit: unit.value.dd,
+      convert,
+    }
     return {
       ...index,
-      projected,
-      baseline,
-      poolSize: pool.length,
-      change,
-      changeText: change === null ? '—' : formatSigned(change) + '%',
-      strips: [
-        strip('pool', [scenarioLabel.value, periodText.value], pool, projected),
-        strip('baseline', ['Baseline', baselineText], base, baseline),
-      ],
+      result,
+      changeText: changeText(result.change),
+      nearZero:
+        result.historical.value !== null &&
+        result.projected !== null &&
+        result.change.percent === null,
+      rows: dotRows(result),
+      historicalRef: {
+        value:
+          result.historical.value === null
+            ? null
+            : convert(result.historical.value),
+        label: historicalLabel,
+      },
+      medianRef: {
+        value: result.projected === null ? null : convert(result.projected),
+        label: medianLabel,
+      },
+      domain: domain && domain.map(convert),
+      subtitle:
+        `${inputsText.value} · ${historicalLabel} (Daymet ${baselineText}) ` +
+        `· ${medianLabel} (${result.ensemble.count} of ${result.ensemble.of} models) · ${unit.value.dd}`,
+      csv: () => designIndexCsv(result, csvMeta),
+      distribution: distribution(series, result),
     }
   })
 })
 
-const poolSize = computed(() => results.value[0]?.poolSize ?? 0)
-const smallPool = computed(() => poolSize.value < n.value)
-
-const lede = computed(() => {
-  if (state.error) {
-    return 'The design indices for this place couldn’t be calculated.'
+// For these data every model should cover the whole period, so a shortfall
+// is shown and logged rather than just counted.
+const excluded = computed(() => {
+  const names = new Map()
+  for (const view of views.value) {
+    for (const model of view.result.models) {
+      if (model.value === null && model.reason === 'incomplete') {
+        names.set(model.model, [...(names.get(model.model) ?? []), view.name])
+      }
+    }
   }
-  if (!ready.value) {
-    return 'Calculating the design freezing and thawing indices…'
-  }
-  const clauses = results.value.map(result => {
-    const change =
-      result.change === null
-        ? 'no percent change, since the baseline is 0'
-        : `${formatSigned(result.change)}% from ${baselineText}`
-    return `a ${result.name.toLowerCase()} of ${display(
-      result.projected.value
-    )} ${unit.value.dd} (${change})`
-  })
-  return (
-    `Under ${scenarioLabel.value}, ${periodText.value}, the mean of the ` +
-    `${n.value} most extreme ${n.value === 1 ? 'year gives' : 'years gives'} ` +
-    `${clauses.join(' and ')}.`
+  return names
+})
+const exclusionText = computed(() => {
+  if (excluded.value.size === 0) return ''
+  const total = modelList.value.length
+  const parts = [...excluded.value].map(
+    ([model, names]) =>
+      `${model} (${names.map(name => name.toLowerCase()).join(' and ')})`
   )
+  return (
+    `${total - excluded.value.size} of ${total} models used: ` +
+    `${parts.join(', ')} ${
+      parts.length === 1 ? 'has' : 'have'
+    } no data for part of ${
+      periodText.value
+    }. This is unexpected for these data.`
+  )
+})
+watch(exclusionText, text => {
+  if (text) console.warn(`Design index: ${text}`)
+})
+
+function rangeText(values) {
+  const lo = Math.min(...values)
+  const hi = Math.max(...values)
+  return lo === hi ? percent(lo) : `${percent(lo)} to ${percent(hi)}`
+}
+
+const offsetSummary = computed(() => {
+  const clauses = views.value
+    .filter(view => view.result.offset.percent !== null)
+    .map(view => {
+      const pcts = view.result.models
+        .map(model => model.offset.percent)
+        .filter(value => value !== null)
+      return (
+        `the models’ ${view.name.toLowerCase()} is a median ` +
+        `${percent(view.result.offset.percent)} from Daymet’s ` +
+        `(individual models ${rangeText(pcts)})`
+      )
+    })
+  if (clauses.length === 0) {
+    return 'here the historical values are too small for a percentage.'
+  }
+  return `under ${scenarioLabel.value}, ${clauses.join(', and ')}.`
 })
 
 const downloads = [
