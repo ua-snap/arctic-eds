@@ -2,71 +2,8 @@ import { onScopeDispose, shallowReactive, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { isPlainObject, reportError } from '~/stores/report'
 
-// The degree-day endpoints return { model: { scenario: { "year": { dd } } } }
-// in °F·days.
-const BASELINE_MODEL = 'daymet'
-const BASELINE_SCENARIO = 'modeled_baseline'
-
-export const BASELINE_START = 1980
-export const BASELINE_END = 2009
-
-function rowsFrom(model, years, start, end) {
-  const rows = []
-  if (!isPlainObject(years)) {
-    return rows
-  }
-  for (const [year, value] of Object.entries(years)) {
-    const y = Number(year)
-    if (y >= start && y <= end && typeof value?.dd === 'number') {
-      rows.push({ model, year: y, dd: value.dd })
-    }
-  }
-  return rows
-}
-
-export function projectedRows(series, scenario, start, end) {
-  const rows = []
-  for (const [model, scenarios] of Object.entries(series ?? {})) {
-    if (model === BASELINE_MODEL) {
-      continue
-    }
-    rows.push(...rowsFrom(model, scenarios?.[scenario], start, end))
-  }
-  return rows
-}
-
-export function baselineRows(series) {
-  return rowsFrom(
-    BASELINE_MODEL,
-    series?.[BASELINE_MODEL]?.[BASELINE_SCENARIO],
-    BASELINE_START,
-    BASELINE_END
-  )
-}
-
-function byMostExtreme(a, b) {
-  if (a.dd !== b.dd) return b.dd - a.dd
-  if (a.year !== b.year) return a.year - b.year
-  if (a.model < b.model) return -1
-  if (a.model > b.model) return 1
-  return 0
-}
-
-export function designIndex(rows, n) {
-  const used = [...rows].sort(byMostExtreme).slice(0, n)
-  if (used.length === 0) {
-    return { value: null, used }
-  }
-  const value = used.reduce((sum, row) => sum + row.dd, 0) / used.length
-  return { value, used }
-}
-
-export function percentChange(projected, baseline) {
-  if (projected === null || baseline === null || baseline === 0) {
-    return null
-  }
-  return ((projected - baseline) / baseline) * 100
-}
+// Loads the annual freezing and thawing index series for the report's place.
+// The calculations live in ~/utils/designIndex.
 
 export function useDesignIndex() {
   const config = useRuntimeConfig()
