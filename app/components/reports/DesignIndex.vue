@@ -133,12 +133,11 @@
       </p>
       <p class="chart-note design-index-caveat">
         The spread of the dots shows how far the models disagree; it is not a
-        confidence interval. Each change is measured from Daymet, and part of it
-        is each model&rsquo;s own offset from Daymet over
-        {{ baselineText }}: {{ offsetSummary }} The model data are bias-adjusted
-        to Daymet, but their most extreme years needn&rsquo;t match
-        Daymet&rsquo;s. The offset differs between scenarios, since each
-        scenario&rsquo;s model runs have their own historical years.
+        confidence interval. Each change is the projection minus Daymet&rsquo;s
+        {{ baselineText }} value. {{ offsetSummary }} The model data are
+        bias-adjusted to Daymet, but their most extreme years needn&rsquo;t
+        match Daymet&rsquo;s, and each scenario&rsquo;s model runs have their
+        own historical years.
       </p>
 
       <details class="chart-table">
@@ -723,15 +722,24 @@ const offsetSummary = computed(() => {
         .map(model => model.offset.percent)
         .filter(value => value !== null)
       return (
-        `the models’ ${view.name.toLowerCase()} is a median ` +
-        `${percent(view.result.offset.percent)} from Daymet’s ` +
-        `(individual models ${rangeText(pcts)})`
+        `their ${view.name.toLowerCase()} by a median ` +
+        `${percent(view.result.offset.percent)} ` +
+        `(${rangeText(pcts)} across models)`
       )
     })
   if (clauses.length === 0) {
-    return 'here the historical values are too small for a percentage.'
+    return (
+      `Each model’s own ${baselineText} value also differs from Daymet’s, ` +
+      'so part of each change comes from the model’s starting point rather ' +
+      'than projected climate change.'
+    )
   }
-  return `under ${scenarioLabel.value}, ${clauses.join(', and ')}.`
+  return (
+    `Under ${scenarioLabel.value}, the models’ own ${baselineText} values ` +
+    `differ from Daymet’s: ${clauses.join(', and ')}. That much of each ` +
+    'change comes from the model’s starting point rather than projected ' +
+    'climate change.'
+  )
 })
 
 const downloads = [
