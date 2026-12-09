@@ -1,5 +1,15 @@
 import { test, expect } from '@playwright/test'
-import { freezingIndex, thawingIndex } from './fixtures/degree-days.js'
+import fs from 'node:fs'
+import {
+  LONG_MODEL,
+  MODELS,
+  freezingIndex,
+  freezingIndexIncomplete,
+  freezingIndexLongName,
+  freezingIndexNearEqual,
+  freezingIndexNoHistorical,
+  thawingIndex,
+} from './fixtures/degree-days.js'
 
 const url = 'http://localhost:3000'
 
@@ -534,30 +544,40 @@ test('Community list failure hides the autocomplete', async ({ page }) => {
 
 test.describe('Design freezing and thawing index', () => {
   const section = page => page.locator('section#design-index')
-  const result = (page, index) =>
-    section(page).locator(`.design-index-results tr[data-index="${index}"]`)
+  const figure = (page, index) =>
+    section(page).locator(`.design-index-figure[data-index="${index}"]`)
   const projected = (page, index) =>
-    result(page, index).locator('.projected-value')
+    figure(page, index).locator('.projected-value')
   const baseline = (page, index) =>
-    result(page, index).locator('.baseline-value')
-  const change = (page, index) => result(page, index).locator('.percent-change')
-  const yearsUsed = (page, index) =>
-    section(page).locator(`.design-index-years[data-index="${index}"]`)
+    figure(page, index).locator('.baseline-value')
+  const change = (page, index) => figure(page, index).locator('.change-value')
+  const plot = (page, index) => figure(page, index).locator('svg.chart')
+  const modelRows = (page, index) => plot(page, index).locator('[data-model]')
+  const tickLabels = async (page, index) =>
+    plot(page, index).locator('text.tick-label').allTextContents()
+  const results = (page, index) =>
+    section(page).locator(`.design-index-results[data-index="${index}"]`)
   const showNumbers = page =>
     section(page).locator('summary', { hasText: 'Show the numbers' }).click()
-  const strip = (page, index, row) =>
-    section(page).locator(
-      `.design-index-chart[data-index="${index}"] [data-strip="${row}"]`
-    )
   const tocLink = page => page.locator('.report-toc a[href="#design-index"]')
 
-  const openSection = async page => {
+  // Answers the degree-day requests with the given freezing series (and the
+  // standard thawing one); routes added later take precedence.
+  const openSection = async (page, freezing = freezingIndex) => {
     await fulfillReport(page, reportFixture)
+    await page.route('**/degree_days/**', route =>
+      route.fulfill({
+        status: 200,
+        json: route.request().url().includes('freezing_index')
+          ? freezing
+          : thawingIndex,
+      })
+    )
     await gotoHydrated(page, resilienceReportUrl)
-    await expect(projected(page, 'freezing')).toHaveText('4,800')
+    await expect(figure(page, 'freezing')).toBeVisible()
   }
 
-  test('Defaults compute both indices against the baseline', async ({
+  test('Summaries show the ensemble median against the baseline', async ({
     page,
   }) => {
     await openSection(page)
@@ -566,120 +586,173 @@ test.describe('Design freezing and thawing index', () => {
       'Design freezing & thawing index'
     )
     await expect(tocLink(page)).toBeVisible()
-    // The new section follows the degree-days section.
+    // The section follows the degree-days section.
     await expect(
       page.locator('.report-toc li:has(a[href="#temperature-indices"]) + li a')
     ).toHaveAttribute('href', '#design-index')
 
-    // Inputs default to RCP 4.5, 2030-2059, N = 3.
+    // Inputs default to RCP 4.5, 2030-2059, 3 extreme years.
     await expect(
       section(page).getByRole('radio', { name: 'RCP 4.5' })
     ).toBeChecked()
-    await expect(section(page).getByLabel('Start year')).toHaveValue('2030')
-    await expect(section(page).getByLabel('End year')).toHaveValue('2059')
+    await expect(section(page).getByLabel('Period')).toHaveValue('2030-2059')
     await expect(
-      section(page).getByLabel('Number of most extreme years')
+      section(page).getByLabel('Extreme years averaged')
     ).toHaveValue('3')
+    // A 30-year period needs no note about its length.
+    await expect(
+      section(page).locator('.design-index-period-note')
+    ).toHaveCount(0)
 
-    // Freezing, RCP 4.5: 5000, 4800, 4600 -> 4800. Baseline 1980-2009:
-    // 6000, 5000, 4000 -> 5000 (the 9000 planted in 2012 is outside it).
-    // Change: -4%.
-    await expect(baseline(page, 'freezing')).toHaveText('5,000')
-    await expect(change(page, 'freezing')).toHaveText('−4%')
+    // Freezing: model design indices 1,100 ... 1,900, median 1,500. Daymet
+    // 1980-2009: 1,300, 1,200, 1,100 -> 1,200 (the 9,000 in 2012 is outside
+    // the baseline). Change +300, +25%.
+    await expect(projected(page, 'freezing')).toHaveText('1,500')
+    await expect(baseline(page, 'freezing')).toHaveText('1,200')
+    await expect(change(page, 'freezing')).toHaveText('+300 (+25%)')
 
-    // Thawing, RCP 4.5: 3000 x 3 -> 3000. The 1980-2009 baseline is all
-    // zero (the 500 planted in 2015 is outside it), so the change is a dash.
-    await expect(projected(page, 'thawing')).toHaveText('3,000')
+    // Thawing: every model 2,000 against a zero baseline, so there's an
+    // absolute change but no percent.
+    await expect(projected(page, 'thawing')).toHaveText('2,000')
     await expect(baseline(page, 'thawing')).toHaveText('0')
-    await expect(change(page, 'thawing')).toHaveText('—')
+    await expect(change(page, 'thawing')).toHaveText('+2,000')
+    await expect(
+      figure(page, 'thawing').locator('.design-index-near-zero')
+    ).toBeVisible()
 
-    // The finding sentence names the inputs and both results.
-    const lede = section(page).locator('.lede')
-    await expect(lede).toContainText('RCP 4.5')
-    await expect(lede).toContainText('2030–2059')
-    await expect(lede).toContainText('4,800')
-    await expect(lede).toContainText('−4%')
-    await expect(lede).toContainText('3,000')
-    await expect(section(page)).toContainText('1980–2009')
-
-    // The controls don't print.
-    await expect(section(page).locator('.chart-controls')).toHaveClass(
+    // Every model counts, so nothing is flagged.
+    await expect(section(page).locator('.design-index-exclusions')).toHaveCount(
+      0
+    )
+    await expect(section(page).locator('.chart-controls').first()).toHaveClass(
       /no-print/
     )
   })
 
-  test('The chart shows the pool and the baseline, top N marked', async ({
-    page,
-  }) => {
+  test('Each plot has a row per model in a fixed order', async ({ page }) => {
     await openSection(page)
 
-    // 9 models x 30 years under RCP 4.5, and 30 baseline years.
-    await expect(strip(page, 'freezing', 'pool').locator('circle')).toHaveCount(
-      270
+    for (const index of ['freezing', 'thawing']) {
+      await expect(modelRows(page, index)).toHaveCount(9)
+      expect(
+        await modelRows(page, index).evaluateAll(rows =>
+          rows.map(row => row.dataset.model)
+        )
+      ).toEqual(MODELS)
+    }
+    await expect(
+      plot(page, 'freezing').locator('.reference-historical')
+    ).toContainText('1,200')
+    await expect(
+      plot(page, 'freezing').locator('.reference-median')
+    ).toContainText('1,500')
+
+    const before = await tickLabels(page, 'freezing')
+    await section(page).getByRole('radio', { name: 'RCP 8.5' }).click()
+    // RCP 8.5: model design indices 2,100 ... 2,900, median 2,500.
+    await expect(projected(page, 'freezing')).toHaveText('2,500')
+    await expect(baseline(page, 'freezing')).toHaveText('1,200')
+    expect(
+      await modelRows(page, 'freezing').evaluateAll(rows =>
+        rows.map(row => row.dataset.model)
+      )
+    ).toEqual(MODELS)
+    // The axis stays put when only the scenario changes.
+    expect(await tickLabels(page, 'freezing')).toEqual(before)
+  })
+
+  test('A model missing data is named and left out of the median', async ({
+    page,
+  }) => {
+    const warnings = []
+    page.on('console', message => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+    await openSection(page, freezingIndexIncomplete)
+
+    const row = modelRows(page, 'freezing').and(
+      page.locator('[data-model="CCSM4"]')
     )
-    await expect(
-      strip(page, 'freezing', 'baseline').locator('circle')
-    ).toHaveCount(30)
-    await expect(
-      strip(page, 'freezing', 'pool').locator('circle.is-top')
-    ).toHaveCount(3)
-    await expect(
-      strip(page, 'freezing', 'baseline').locator('circle.is-top')
-    ).toHaveCount(3)
-    await expect(strip(page, 'freezing', 'pool')).toContainText('4,800')
-  })
+    await expect(row).toContainText('no data for this period')
+    await expect(row.locator('.model-point')).toHaveCount(0)
 
-  test('Scenario changes projections but not the baseline', async ({
-    page,
-  }) => {
-    await openSection(page)
-    await section(page).getByRole('radio', { name: 'RCP 8.5' }).click()
+    // The other 8: (1,500 + 1,600) / 2.
+    await expect(projected(page, 'freezing')).toHaveText('1,550')
+    const note = section(page).locator('.design-index-exclusions')
+    await expect(note).toContainText('8 of 9 models')
+    await expect(note).toContainText('CCSM4')
+    expect(warnings.some(text => text.includes('CCSM4'))).toBe(true)
 
-    // Freezing, RCP 8.5: 8000, 1000, 1000 -> 3333.
-    await expect(projected(page, 'freezing')).toHaveText('3,333')
-    await expect(baseline(page, 'freezing')).toHaveText('5,000')
-    await expect(section(page).locator('.lede')).toContainText('RCP 8.5')
-  })
-
-  test('N changes projections and the baseline', async ({ page }) => {
-    await openSection(page)
-    await section(page)
-      .getByLabel('Number of most extreme years')
-      .selectOption('4')
-
-    // Freezing, RCP 4.5: adds CCSM4 2059 (4500), so the end year is
-    // inclusive -> 4725. Baseline: adds a background 3000 -> 4500.
-    await expect(projected(page, 'freezing')).toHaveText('4,725')
-    await expect(baseline(page, 'freezing')).toHaveText('4,500')
-    await expect(
-      strip(page, 'freezing', 'pool').locator('circle.is-top')
-    ).toHaveCount(4)
-  })
-
-  test('Years used lists the model-years behind each result', async ({
-    page,
-  }) => {
-    await openSection(page)
-    await section(page).getByRole('radio', { name: 'RCP 8.5' }).click()
     await showNumbers(page)
+    await expect(results(page, 'freezing')).toContainText('(8 of 9 models)')
+  })
 
-    // Ties at 1000 break by year, then model name.
-    const rows = yearsUsed(page, 'freezing').locator('tbody.projected-years tr')
-    await expect(rows).toHaveCount(3)
-    await expect(rows.nth(0)).toContainText('CCSM4')
-    await expect(rows.nth(0)).toContainText('2040')
-    await expect(rows.nth(0)).toContainText('8,000')
-    await expect(rows.nth(1)).toContainText('ACCESS1-3')
-    await expect(rows.nth(1)).toContainText('2030')
-    await expect(rows.nth(2)).toContainText('CCSM4')
-    await expect(rows.nth(2)).toContainText('2030')
+  test('Reference labels stay apart when the values coincide', async ({
+    page,
+  }) => {
+    await openSection(page, freezingIndexNearEqual)
 
-    const baselineRows = yearsUsed(page, 'freezing').locator(
-      'tbody.baseline-years tr'
+    const historical = plot(page, 'freezing').locator(
+      '.reference-historical text'
     )
-    await expect(baselineRows).toHaveCount(3)
-    await expect(baselineRows.nth(0)).toContainText('2000')
-    await expect(baselineRows.nth(0)).toContainText('6,000')
+    const median = plot(page, 'freezing').locator('.reference-median text')
+    await expect(historical).toBeVisible()
+    await expect(median).toBeVisible()
+    const a = await historical.boundingBox()
+    const b = await median.boundingBox()
+    const overlap =
+      a.x < b.x + b.width &&
+      b.x < a.x + a.width &&
+      a.y < b.y + b.height &&
+      b.y < a.y + a.height
+    expect(overlap).toBe(false)
+  })
+
+  test('Without a historical value nothing is drawn for it', async ({
+    page,
+  }) => {
+    await openSection(page, freezingIndexNoHistorical)
+
+    await expect(baseline(page, 'freezing')).toHaveText('—')
+    await expect(change(page, 'freezing')).toHaveText('—')
+    await expect(
+      plot(page, 'freezing').locator('.reference-historical')
+    ).toHaveCount(0)
+    await expect(
+      plot(page, 'freezing').locator('.reference-median')
+    ).toHaveCount(1)
+    await expect(plot(page, 'freezing')).toHaveAttribute(
+      'aria-label',
+      /Historical baseline not available/
+    )
+  })
+
+  test('A short custom period limits the extreme years', async ({ page }) => {
+    await openSection(page)
+    await section(page).getByLabel('Extreme years averaged').selectOption('10')
+    await section(page).getByLabel('Period').selectOption('custom')
+    await section(page).getByLabel('Start year').selectOption('2040')
+    await section(page).getByLabel('End year').selectOption('2044')
+
+    const n = section(page).getByLabel('Extreme years averaged')
+    await expect(n).toHaveValue('5')
+    await expect(n.locator('option')).toHaveCount(5)
+    await expect(
+      section(page).locator('.design-index-period-note')
+    ).toContainText('This period has 5 years')
+    // 2040-2044 holds none of the RCP 4.5 plants: every model is 1,000.
+    await expect(projected(page, 'freezing')).toHaveText('1,000')
+  })
+
+  test('End year follows a later start year', async ({ page }) => {
+    await openSection(page)
+    await section(page).getByLabel('Period').selectOption('custom')
+    await section(page).getByLabel('Start year').selectOption('2070')
+
+    await expect(section(page).getByLabel('End year')).toHaveValue('2070')
+    await expect(
+      section(page).getByLabel('End year').locator('option[value="2069"]')
+    ).toHaveCount(0)
   })
 
   test('Metric units convert values but not the percent change', async ({
@@ -688,34 +761,126 @@ test.describe('Design freezing and thawing index', () => {
     await openSection(page)
     await page.getByRole('radio', { name: 'Metric' }).click()
 
-    // 4800 x 5/9 = 2667, 5000 x 5/9 = 2778.
-    await expect(projected(page, 'freezing')).toHaveText('2,667')
-    await expect(baseline(page, 'freezing')).toHaveText('2,778')
-    await expect(change(page, 'freezing')).toHaveText('−4%')
-    await expect(section(page).locator('.lede')).toContainText('2,667 °C·days')
+    // 1,500 x 5/9 = 833, 1,200 x 5/9 = 667, 300 x 5/9 = 167.
+    await expect(projected(page, 'freezing')).toHaveText('833')
+    await expect(baseline(page, 'freezing')).toHaveText('667')
+    await expect(change(page, 'freezing')).toHaveText('+167 (+25%)')
+    await expect(figure(page, 'freezing')).toContainText('°C·days')
   })
 
-  test('End year follows a later start year', async ({ page }) => {
+  test('The keyboard and pointer show a model tooltip', async ({ page }) => {
     await openSection(page)
-    await section(page).getByLabel('Start year').selectOption('2070')
+    const tooltip = figure(page, 'freezing').locator('.dot-tooltip')
 
-    await expect(section(page).getByLabel('End year')).toHaveValue('2070')
+    await plot(page, 'freezing').focus()
+    await page.keyboard.press('ArrowDown')
+    // The second model, CanESM2: 1,200 in 2031, 2045 and 2059; no change
+    // from the 1,200 baseline.
+    await expect(tooltip).toBeVisible()
+    await expect(tooltip).toContainText('CanESM2')
+    await expect(tooltip).toContainText('1,200 °F·days')
+    await expect(tooltip).toContainText('Change 0 (0%)')
+    for (const year of ['2031', '2045', '2059']) {
+      await expect(tooltip).toContainText(year)
+    }
     await expect(
-      section(page).getByLabel('End year').locator('option[value="2069"]')
-    ).toHaveCount(0)
-    await expect(projected(page, 'freezing')).toHaveText('1,000')
+      figure(page, 'freezing').locator('[aria-live="polite"]')
+    ).toContainText('CanESM2')
+
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
+
+    await plot(page, 'freezing')
+      .locator('[data-model="MRI-CGCM3"] .model-point')
+      .hover()
+    await expect(tooltip).toBeVisible()
+    await expect(tooltip).toContainText('MRI-CGCM3')
+    await expect(tooltip).toContainText('1,900 °F·days')
   })
 
-  test('A pool smaller than N averages what is there', async ({ page }) => {
+  test('Downloads carry the context and the numbers', async ({ page }) => {
     await openSection(page)
-    await section(page).getByLabel('End year').selectOption('2030')
-    await section(page)
-      .getByLabel('Number of most extreme years')
-      .selectOption('10')
+    const downloads = figure(page, 'freezing').locator('.chart-download')
+    const read = async name => {
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        downloads.getByRole('button', { name }).click(),
+      ])
+      return fs.readFileSync(await download.path(), 'utf8')
+    }
 
-    // One year x 9 models = 9 model-years, all 1000.
-    await expect(projected(page, 'freezing')).toHaveText('1,000')
-    await expect(section(page)).toContainText('only 9 model-years')
+    const svg = await read('SVG')
+    expect(svg).toContain('Design freezing index')
+    expect(svg).toContain('RCP 4.5, 2030–2059')
+    expect(svg).toContain('3 most extreme years')
+    expect(svg).toContain('1980–2009')
+    expect(svg).toContain('Historical baseline 1,200')
+    expect(svg).toContain('Ensemble median 1,500')
+    for (const model of MODELS) expect(svg).toContain(model)
+    // The tooltip is HTML outside the chart, so it never ends up in a file.
+    expect(svg).not.toContain('dot-tooltip')
+
+    const csv = await read('CSV')
+    expect(csv).toMatch(/^# /)
+    expect(csv).toContain('Models included: 9 of 9')
+    const header = csv.split('\n').find(line => line.startsWith('model,'))
+    expect(header).toBeTruthy()
+    for (const model of MODELS) expect(csv).toContain(`\n${model},`)
+  })
+
+  test('The detail sections start closed', async ({ page }) => {
+    await openSection(page)
+    const distributions = section(page).locator(
+      'details.design-index-distributions'
+    )
+    const method = section(page).locator('details.design-index-method')
+    await expect(distributions).not.toHaveAttribute('open')
+    await expect(method).not.toHaveAttribute('open')
+
+    await showNumbers(page)
+    const table = results(page, 'freezing')
+    await expect(table.locator('tbody.model-rows tr')).toHaveCount(9)
+    for (const label of [
+      'Ensemble median (9 of 9 models)',
+      'Ensemble mean',
+      'Ensemble minimum',
+      'Ensemble maximum',
+      'Historical baseline',
+    ]) {
+      await expect(table).toContainText(label)
+    }
+    await expect(table.locator('.ensemble-median')).toContainText('1,500')
+
+    await distributions.locator('summary').click()
+    const charts = distributions.locator('svg.chart')
+    await expect(charts).toHaveCount(2)
+    await expect(charts.first().locator('path.is-highlighted')).toHaveCount(0)
+    await distributions.getByLabel('Highlight model').selectOption('MIROC5')
+    await expect(
+      charts.first().locator('path.is-highlighted[data-series="MIROC5"]')
+    ).toHaveCount(1)
+    // Every series' extreme years are marked: 9 models and Daymet, 3 each.
+    await expect(charts.first().locator('.top-mark')).toHaveCount(30)
+
+    await method.locator('summary').click()
+    await expect(method).toContainText('calendar year')
+  })
+
+  test('A narrow screen stacks the plots without side-scrolling', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await openSection(page, freezingIndexLongName)
+
+    const freezingBox = await plot(page, 'freezing').boundingBox()
+    const thawingBox = await plot(page, 'thawing').boundingBox()
+    expect(thawingBox.y).toBeGreaterThan(freezingBox.y + freezingBox.height)
+    // The long model name is drawn in full.
+    await expect(plot(page, 'freezing')).toContainText(LONG_MODEL)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
   })
 
   test('Calculator links for design indices are gone', async ({ page }) => {
@@ -764,7 +929,7 @@ test.describe('Design freezing and thawing index', () => {
       await router.push('/')
       await router.push('/report/61.2181/-149.9003')
     })
-    await expect(projected(page, 'freezing')).toHaveText('4,800')
+    await expect(projected(page, 'freezing')).toHaveText('1,500')
     await expect(tocLink(page)).toBeVisible()
 
     const staleResponses = ['freezing_index', 'thawing_index'].map(index =>
@@ -799,7 +964,7 @@ test.describe('Design freezing and thawing index', () => {
     await page.unroute('**/degree_days/**')
     await fulfillDegreeDays(page)
     await retry.click()
-    await expect(projected(page, 'freezing')).toHaveText('4,800')
+    await expect(projected(page, 'freezing')).toHaveText('1,500')
     await expect(tocLink(page)).toBeVisible()
   })
 })
