@@ -570,9 +570,13 @@ svg.chart {
   font-variant-numeric: tabular-nums;
 
   .baseline-value,
-  .change-value {
+  .change-value,
+  .range-value {
     font-weight: 600;
   }
+}
+.design-index-range {
+  margin-bottom: 0.15rem;
 }
 .design-index-sep {
   margin: 0 0.4rem;

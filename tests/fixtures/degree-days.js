@@ -25,15 +25,9 @@ const range = (start, end) =>
 const series = (years, dd) =>
   Object.fromEntries(years.map(year => [String(year), { dd }]))
 
-function build({
-  models = MODELS,
-  background,
-  baseline,
-  planted,
-  plantedBaseline,
-}) {
+function build({ background, baseline, planted, plantedBaseline }) {
   const data = {}
-  for (const model of models) {
+  for (const model of MODELS) {
     data[model] = {
       rcp45: series(range(1950, 2099), background),
       rcp85: series(range(1950, 2099), background),
@@ -64,9 +58,8 @@ const freezingPlants = MODELS.flatMap((model, i) => [
   [model, 'rcp85', 2042, 2100 + 100 * i],
 ])
 
-const freezing = ({ models, plantedBaseline }) =>
+const freezing = ({ plantedBaseline }) =>
   build({
-    models,
     background: 1000,
     baseline: 1000,
     planted: [
@@ -103,12 +96,6 @@ export const freezingIndexNearEqual = freezing({
 // Daymet is missing a baseline year, so there's no historical value.
 export const freezingIndexNoHistorical = structuredClone(freezingIndex)
 delete freezingIndexNoHistorical.daymet.modeled_baseline['1995']
-
-// A tenth, made-up model with a long name, to check labels aren't cut off.
-export const LONG_MODEL = 'An-Unusually-Long-Model-Name-ESM2'
-export const freezingIndexLongName = freezing({
-  models: [...MODELS, LONG_MODEL],
-})
 
 // Thawing: every model-year is 2,000, and the Daymet baseline is zero, as at
 // a high-elevation cell that never thaws.

@@ -1,11 +1,9 @@
 import { test, expect } from '@playwright/test'
 import fs from 'node:fs'
 import {
-  LONG_MODEL,
   MODELS,
   freezingIndex,
   freezingIndexIncomplete,
-  freezingIndexLongName,
   freezingIndexNearEqual,
   freezingIndexNoHistorical,
   thawingIndex,
@@ -552,7 +550,8 @@ test.describe('Design freezing and thawing index', () => {
     figure(page, index).locator('.baseline-value')
   const change = (page, index) => figure(page, index).locator('.change-value')
   const plot = (page, index) => figure(page, index).locator('svg.chart')
-  const modelRows = (page, index) => plot(page, index).locator('[data-model]')
+  const dots = (page, index) => plot(page, index).locator('.model-point')
+  const range = (page, index) => figure(page, index).locator('.range-value')
   const tickLabels = async (page, index) =>
     plot(page, index).locator('text.tick-label').allTextContents()
   const results = (page, index) =>
@@ -610,6 +609,7 @@ test.describe('Design freezing and thawing index', () => {
     await expect(projected(page, 'freezing')).toHaveText('1,500')
     await expect(baseline(page, 'freezing')).toHaveText('1,200')
     await expect(change(page, 'freezing')).toHaveText('+300 (+25%)')
+    await expect(range(page, 'freezing')).toHaveText('1,100–1,900')
 
     // Thawing: every model 2,000 against a zero baseline, so there's an
     // absolute change but no percent.
@@ -629,34 +629,36 @@ test.describe('Design freezing and thawing index', () => {
     )
   })
 
-  test('Each plot has a row per model in a fixed order', async ({ page }) => {
+  test('Each plot has a dot per model and the range', async ({ page }) => {
     await openSection(page)
 
     for (const index of ['freezing', 'thawing']) {
-      await expect(modelRows(page, index)).toHaveCount(9)
-      expect(
-        await modelRows(page, index).evaluateAll(rows =>
-          rows.map(row => row.dataset.model)
-        )
-      ).toEqual(MODELS)
+      await expect(dots(page, index)).toHaveCount(9)
+      // The models aren't named on the plot.
+      for (const model of MODELS) {
+        await expect(plot(page, index)).not.toContainText(model)
+      }
     }
+    await expect(plot(page, 'freezing').locator('.range-labels')).toHaveText(
+      /1,100\s*1,900/
+    )
     await expect(
       plot(page, 'freezing').locator('.reference-historical')
     ).toContainText('1,200')
     await expect(
       plot(page, 'freezing').locator('.reference-median')
     ).toContainText('1,500')
+    await expect(plot(page, 'freezing')).toHaveAttribute(
+      'aria-label',
+      /Ensemble median 1,500\. Historical baseline 1,200\. 9 models range from 1,100 to 1,900\./
+    )
 
     const before = await tickLabels(page, 'freezing')
     await section(page).getByRole('radio', { name: 'RCP 8.5' }).click()
     // RCP 8.5: model design indices 2,100 ... 2,900, median 2,500.
     await expect(projected(page, 'freezing')).toHaveText('2,500')
+    await expect(range(page, 'freezing')).toHaveText('2,100–2,900')
     await expect(baseline(page, 'freezing')).toHaveText('1,200')
-    expect(
-      await modelRows(page, 'freezing').evaluateAll(rows =>
-        rows.map(row => row.dataset.model)
-      )
-    ).toEqual(MODELS)
     // The axis stays put when only the scenario changes.
     await expect(plot(page, 'freezing').locator('text.tick-label')).toHaveText(
       before
@@ -672,11 +674,11 @@ test.describe('Design freezing and thawing index', () => {
     })
     await openSection(page, freezingIndexIncomplete)
 
-    const row = modelRows(page, 'freezing').and(
-      page.locator('[data-model="CCSM4"]')
+    await expect(dots(page, 'freezing')).toHaveCount(8)
+    await expect(range(page, 'freezing')).toHaveText('1,100–1,900')
+    await expect(figure(page, 'freezing')).toContainText(
+      'Range across 8 models'
     )
-    await expect(row).toContainText('no data for this period')
-    await expect(row.locator('.model-point')).toHaveCount(0)
 
     // The other 8: (1,500 + 1,600) / 2.
     await expect(projected(page, 'freezing')).toHaveText('1,550')
@@ -774,36 +776,6 @@ test.describe('Design freezing and thawing index', () => {
     await expect(figure(page, 'freezing')).toContainText('°C·days')
   })
 
-  test('The keyboard and pointer show a model tooltip', async ({ page }) => {
-    await openSection(page)
-    const tooltip = figure(page, 'freezing').locator('.dot-tooltip')
-
-    await plot(page, 'freezing').focus()
-    await page.keyboard.press('ArrowDown')
-    // The second model, CanESM2: 1,200 in 2031, 2045 and 2059; no change
-    // from the 1,200 baseline.
-    await expect(tooltip).toBeVisible()
-    await expect(tooltip).toContainText('CanESM2')
-    await expect(tooltip).toContainText('1,200 °F·days')
-    await expect(tooltip).toContainText('Change 0 (0%)')
-    for (const year of ['2031', '2045', '2059']) {
-      await expect(tooltip).toContainText(year)
-    }
-    await expect(
-      figure(page, 'freezing').locator('[aria-live="polite"]')
-    ).toContainText('CanESM2')
-
-    await page.keyboard.press('Escape')
-    await expect(tooltip).toBeHidden()
-
-    await plot(page, 'freezing')
-      .locator('[data-model="MRI-CGCM3"] .model-point')
-      .hover()
-    await expect(tooltip).toBeVisible()
-    await expect(tooltip).toContainText('MRI-CGCM3')
-    await expect(tooltip).toContainText('1,900 °F·days')
-  })
-
   test('Downloads carry the context and the numbers', async ({ page }) => {
     await openSection(page)
     const downloads = figure(page, 'freezing').locator('.chart-download')
@@ -822,9 +794,8 @@ test.describe('Design freezing and thawing index', () => {
     expect(svg).toContain('1980–2009')
     expect(svg).toContain('Historical baseline 1,200')
     expect(svg).toContain('Ensemble median 1,500')
-    for (const model of MODELS) expect(svg).toContain(model)
-    // The tooltip is HTML outside the chart, so it never ends up in a file.
-    expect(svg).not.toContain('dot-tooltip')
+    expect(svg).toContain('Models range 1,100–1,900')
+    expect(svg).toContain('One dot per climate model')
 
     const csv = await read('CSV')
     expect(csv).toMatch(/^# /)
@@ -876,13 +847,11 @@ test.describe('Design freezing and thawing index', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 })
-    await openSection(page, freezingIndexLongName)
+    await openSection(page)
 
     const freezingBox = await plot(page, 'freezing').boundingBox()
     const thawingBox = await plot(page, 'thawing').boundingBox()
     expect(thawingBox.y).toBeGreaterThan(freezingBox.y + freezingBox.height)
-    // The long model name is drawn in full.
-    await expect(plot(page, 'freezing')).toContainText(LONG_MODEL)
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth
     )
