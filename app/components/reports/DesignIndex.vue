@@ -89,6 +89,15 @@
               Not available: {{ reasonText(view.result.projectedReason) }}
             </span>
           </p>
+          <p
+            v-if="view.rangeLabels"
+            class="design-index-comparison design-index-range"
+          >
+            Range across {{ view.result.ensemble.count }} models
+            <span class="range-value"
+              >{{ view.rangeLabels.min }}–{{ view.rangeLabels.max }}</span
+            >
+          </p>
           <p class="design-index-comparison">
             Historical baseline
             <span class="baseline-value">{{
@@ -104,11 +113,12 @@
             No percent change: the historical value is under
             {{ display(NEAR_ZERO_HISTORICAL) }} {{ unit.dd }}.
           </p>
-          <ModelDotPlot
+          <EnsembleRangePlot
             :title="`${view.name}, ${unit.dd}: ${inputsText}`"
             :subtitle="view.subtitle"
             :axis-label="`${view.name} (${unit.dd})`"
-            :rows="view.rows"
+            :values="view.values"
+            :range-labels="view.rangeLabels"
             :historical="view.historicalRef"
             :median="view.medianRef"
             :domain="view.domain"
@@ -390,7 +400,7 @@ import { computed, ref, watch } from 'vue'
 import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import SegmentedControl from '~/components/report/SegmentedControl'
-import ModelDotPlot from '~/components/charts/ModelDotPlot'
+import EnsembleRangePlot from '~/components/charts/EnsembleRangePlot'
 import ExceedanceChart from '~/components/charts/ExceedanceChart'
 import { formatNumber, formatSigned, palette } from '~/utils/chart'
 import { mizukami2022, mizukami2022Data } from '~/data/references'
@@ -540,36 +550,6 @@ const modelList = computed(() =>
   ready.value ? modelNames(state.freezing) : []
 )
 
-function dotRows(result) {
-  return result.models.map(model => {
-    if (model.value === null) {
-      return {
-        model: model.model,
-        value: null,
-        note: reasonText(model.reason),
-        tooltip: {
-          lines: [['Design index', reasonText(model.reason)]],
-          years: [],
-        },
-      }
-    }
-    return {
-      model: model.model,
-      value: convert(model.value),
-      note: '',
-      tooltip: {
-        lines: [
-          ['Design index', `${display(model.value)} ${unit.value.dd}`],
-          ['Historical baseline', maybe(result.historical.value)],
-          ['Change', changeText(model.change)],
-          [`Own ${baselineText} offset from Daymet`, offsetCell(model.offset)],
-        ],
-        years: model.used.map(v => [String(v.year), display(v.dd)]),
-      },
-    }
-  })
-}
-
 // Every year of each complete series, with its extreme years marked.
 function distribution(series, result) {
   const yearsOf = (years, start, end, used) => {
@@ -648,6 +628,9 @@ const views = computed(() => {
       result.projected === null
         ? 'Ensemble median not available'
         : `Ensemble median ${display(result.projected)}`
+    const e = result.ensemble
+    const rangeLabels =
+      e.min === null ? null : { min: display(e.min), max: display(e.max) }
     const csvMeta = {
       index: index.name,
       scenario: scenarioLabel.value,
@@ -664,7 +647,10 @@ const views = computed(() => {
         result.historical.value !== null &&
         result.projected !== null &&
         result.change.percent === null,
-      rows: dotRows(result),
+      values: result.models
+        .filter(model => model.value !== null)
+        .map(model => convert(model.value)),
+      rangeLabels,
       historicalRef: {
         value:
           result.historical.value === null
@@ -679,7 +665,11 @@ const views = computed(() => {
       domain: domain && domain.map(convert),
       subtitle:
         `${inputsText.value} · ${historicalLabel} (Daymet ${baselineText}) ` +
-        `· ${medianLabel} (${result.ensemble.count} of ${result.ensemble.of} models) · ${unit.value.dd}`,
+        `· ${medianLabel} (${result.ensemble.count} of ${result.ensemble.of} models)` +
+        (rangeLabels
+          ? ` · Models range ${rangeLabels.min}–${rangeLabels.max}`
+          : '') +
+        ` · ${unit.value.dd}`,
       csv: () => designIndexCsv(result, csvMeta),
       distribution: distribution(series, result),
     }

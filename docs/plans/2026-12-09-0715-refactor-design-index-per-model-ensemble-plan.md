@@ -84,12 +84,14 @@ At Fairbanks under RCP 4.5, 2030–2059, N = 3, pooling reports the design freez
 
 #### Model design index plots
 
-- R13. Each index has a horizontal dot plot. The x axis is the design index, labeled with units. Each y-axis row is a climate model, labeled with the model's real name.
-- R14. Each model is one point at its design index. A dashed vertical line marks the historical design index and a solid one marks the ensemble median. Both are labeled directly with their name and value. A light segment joins each model's point to the historical line.
-- R15. Models appear in the same fixed order in both plots and for every scenario, period and N.
+Revised 2026-12-09 at the user's direction: model names mean little to an engineer, so the main view shows the ensemble, not a row per model. Per-model values stay in "Show the numbers", the CSV and the distributions section.
+
+- R13. Each index has a one-row range plot. The x axis is the design index, labeled with units. Models are not named on the plot.
+- R14. A light bar runs from the lowest to the highest model design index, with both ends labeled. Each included model is an unlabeled dot on the bar, moved above or below it where dots would overlap. A dashed vertical line marks the historical design index and a solid one marks the ensemble median. Both are labeled directly with their name and value. A key under the axis explains the dots and the bar.
+- R15. The summary above each plot gives the range across the included models next to the ensemble median.
 - R16. Within one index and one N, the x axis stays the same across every scenario and preset period. It widens only when a custom period's values fall outside it. Freezing and thawing each have their own axis.
-- R17. The historical line, the ensemble-median line and the model points can be told apart without color: dashed vs. solid, a line vs. a point, and direct labels. Freezing uses the cool blue and thawing the warm color from the existing palette. The two reference labels never overlap, even when their values are close.
-- R18. Hovering over or focusing a model point shows a compact tooltip. It gives the model name, the model's design index, the historical design index, the absolute and percent change, the model's own 1980–2009 offset from Daymet, and the N years selected with their annual values. It works with a keyboard and with touch. The same information is available without interaction (R21).
+- R17. The historical line, the ensemble-median line and the model dots can be told apart without color: dashed vs. solid, a line vs. a point, and direct labels. Freezing uses the cool blue and thawing the warm color from the existing palette. The two reference labels never overlap, even when their values are close.
+- R18. The plot's accessible name gives the median, the historical value and the models' range. There is no per-model tooltip; the per-model values are in the table (R21).
 
 #### Secondary information
 
