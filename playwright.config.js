@@ -5,6 +5,8 @@ import { defineConfig } from '@playwright/test'
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
+  // tests/unit holds Node test-runner files, not browser tests.
+  testIgnore: 'tests/unit/**',
   timeout: 60000,
   expect: {
     timeout: 10000,
