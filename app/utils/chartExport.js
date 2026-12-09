@@ -11,6 +11,9 @@ const PAD = 24
 const TITLE_SIZE = 24
 const TITLE_LINE = 31
 const LEGEND_ROW = 32
+// The subtitle is body-size, like the legend and source line.
+const SUBTITLE_SIZE = TEXT_SIZE
+const SUBTITLE_LINE = TEXT_LINE
 
 function el(name, attrs = {}, text) {
   const node = document.createElementNS(SVG_NS, name)
@@ -59,9 +62,10 @@ function layoutLegend(legend, width) {
   })
 }
 
-// Builds a standalone SVG: white background, title, optional legend, the
-// chart, and a source line. `legend` is [{ label, color, outline? }].
-function compose(svg, { title, source, legend = [] }) {
+// Builds a standalone SVG: white background, title, optional subtitle and
+// legend, the chart, and a source line. `legend` is
+// [{ label, color, outline? }].
+function compose(svg, { title, subtitle, source, legend = [] }) {
   const width = Number(svg.getAttribute('width'))
   const height = Number(svg.getAttribute('height'))
   // Some labels sit outside the viewBox (the page lets them overflow), so
@@ -74,7 +78,13 @@ function compose(svg, { title, source, legend = [] }) {
 
   const fullWidth = chartWidth + 2 * PAD
   const lines = wrap(title, chartWidth, `600 ${TITLE_SIZE}px ${FONT}`)
-  const legendTop = PAD + lines.length * TITLE_LINE + 6
+  const subtitleLines = subtitle
+    ? wrap(subtitle, chartWidth, `${SUBTITLE_SIZE}px ${FONT}`)
+    : []
+  const subtitleTop = PAD + lines.length * TITLE_LINE + 2
+  const legendTop =
+    subtitleTop +
+    (subtitleLines.length ? subtitleLines.length * SUBTITLE_LINE + 4 : 4)
   const legendItems = layoutLegend(legend, chartWidth)
   const legendRows = legendItems.length
     ? legendItems[legendItems.length - 1].row + 1
@@ -105,6 +115,19 @@ function compose(svg, { title, source, legend = [] }) {
     heading.append(el('tspan', { x: PAD, dy: i ? TITLE_LINE : 0 }, text))
   })
   out.append(heading)
+
+  if (subtitleLines.length) {
+    const sub = el('text', {
+      x: PAD,
+      y: subtitleTop + SUBTITLE_SIZE - 2,
+      'font-size': SUBTITLE_SIZE,
+      fill: palette.muted,
+    })
+    subtitleLines.forEach((text, i) => {
+      sub.append(el('tspan', { x: PAD, dy: i ? SUBTITLE_LINE : 0 }, text))
+    })
+    out.append(sub)
+  }
 
   for (const item of legendItems) {
     const y = legendTop + item.row * LEGEND_ROW
@@ -161,6 +184,10 @@ function save(blob, filename) {
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function downloadCsv(text, filename) {
+  save(new Blob([text], { type: 'text/csv;charset=utf-8' }), `${filename}.csv`)
 }
 
 export function downloadSvg(svg, filename, options) {
