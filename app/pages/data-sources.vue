@@ -1,7 +1,7 @@
 <template>
   <div class="container is-max-desktop">
-    <div class="content is-size-5">
-      <h1>Data sources</h1>
+    <h1 class="title is-1 is-size-2-mobile mb-5">Data sources</h1>
+    <div class="content prose">
       <p>
         Every Arctic-EDS report draws on the datasets below. Each report section
         also links to its own sources, academic references and a CSV download.
@@ -15,12 +15,14 @@
       </p>
 
       <h2>Source datasets</h2>
-      <ul>
-        <li v-for="dataset in datasets" :key="dataset.url">
-          <strong>{{ dataset.topic }}:</strong>
-          <a :href="dataset.url">{{ dataset.name }}</a>
-        </li>
-      </ul>
+      <dl class="source-list">
+        <template v-for="group in groups" :key="group.topic">
+          <dt class="has-text-weight-semibold">{{ group.topic }}</dt>
+          <dd v-for="dataset in group.datasets" :key="dataset.url">
+            <a :href="dataset.url">{{ dataset.name }}</a>
+          </dd>
+        </template>
+      </dl>
     </div>
   </div>
 </template>
@@ -82,4 +84,32 @@ const datasets = [
     url: catalog + 'c24a957b-8a56-40bf-bc09-43a567182d36',
   },
 ]
+
+// One heading per topic, in the order above.
+const groups = datasets.reduce((list, dataset) => {
+  const last = list[list.length - 1]
+  if (last?.topic === dataset.topic) last.datasets.push(dataset)
+  else list.push({ topic: dataset.topic, datasets: [dataset] })
+  return list
+}, [])
+
+useHead({ title: 'Data sources · Arctic-EDS' })
 </script>
+
+<style lang="scss" scoped>
+// Topics split by rules, each with its catalog records under it.
+.source-list {
+  dt {
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+
+    &:not(:first-child) {
+      margin-top: 1rem;
+    }
+  }
+  dd {
+    margin-inline-start: 0;
+    margin-top: 0.25rem;
+  }
+}
+</style>

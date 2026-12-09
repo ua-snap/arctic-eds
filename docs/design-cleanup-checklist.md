@@ -43,9 +43,8 @@ and site chrome.
       legend when the shaded band is too narrow to hold it. Checked at 375px
       and at the pane's desktop width; both downloads checked by capturing
       the file in the page.
-- [ ] **Other pages.** About, Guidance, Glossary, Data sources and Maps
-      pass the size check (fourth pass) but haven't been checked for grey
-      text, hand-set sizes or the rest of the typography rules.
+- [x] **Other pages.** About, Guidance, Glossary, Data sources and Maps
+      audited in the fifth pass below.
 
 ## Fourth pass: nothing smaller than `is-size-5`
 
@@ -118,9 +117,7 @@ and site chrome.
       color is gone.
 - [x] **Large headings.** `.title.is-1` and `.is-2` are set at -0.02em
       tracking, as display type is.
-- [ ] **Other pages.** About, Guidance, Glossary, Data sources and Maps pick
-      up the new palette and fonts, but nobody has audited them against the
-      checklist.
+- [x] **Other pages.** Audited in the fifth pass below.
 
 ## Home page
 
@@ -245,3 +242,54 @@ years) as a table.
 - [ ] **Open from the gates:** axe-core run, a keyboard-only pass, checks at
       768px and 1024px, read-aloud of the section ledes, and a dataset-specs
       table on the home page.
+
+## Fifth pass: About, Guidance, Glossary, Data sources, Maps
+
+Audited against [anti-slop-checklist.md](anti-slop-checklist.md).
+
+- [x] **Line length.** Prose ran about 95 characters a line at 20px. A new
+      `.prose` class (44rem, in `main.scss`) keeps it near 70, inside the
+      usual `is-max-desktop` container so the left edge still matches the
+      home and topic pages.
+- [x] **One h1 style.** Every page's h1 is now `title is-1
+      is-size-2-mobile`, like the home and topic pages. Before, they were a
+      mix of `.content h1` (40px) and `title is-3`. The h1 text the tests
+      check is unchanged.
+- [x] **Citations aren't quotes.** The grey-boxed `<blockquote>` references
+      on About and Guidance are plain paragraphs under their headings.
+- [x] **Fake headings.** A fully bold paragraph on Guidance is now a plain
+      sentence. On About, Funding, License and Rasdaman were h3s under "A
+      path forward"; they're h2s of their own.
+- [x] **Copy craft.** En dashes in compound words (decision-makers,
+      well-organized, coarse-scale, well-vetted), hyphens standing in for
+      dashes, "12 km x 12 km" (now ×), "CC by" (now CC BY) and typos
+      (emssions, exceedence, e.g without a period, "rest of world", the
+      `#reanalaysis` anchor) are fixed. "Bias-correction" as a noun is now
+      "bias correction", as on the rest of the site.
+- [x] **Glossary.** Entries split by rules instead of indented under each
+      term; sub-terms sit behind a thin left rule. h1 shortened to
+      "Glossary".
+- [x] **Data sources.** One heading per topic with its catalog records under
+      it, instead of "Temperature:" repeated on each line.
+- [x] **Maps.**
+      - The intro was three bullets with stale instructions ("select a
+        community or point at the bottom of the page", "these maps aren't
+        interactive") and a ⇩ arrow. It's now two sentences pointing to the
+        report for single-site numbers.
+      - Layer choices were `div role="button"` rows with a tinted fill and a
+        ▶ marker. They're real `<button aria-pressed>` elements with the
+        same left bar and semibold text as the report's contents list.
+      - The page sits in a `container` now (it had none); the h1 is
+        sentence case ("Statewide climate maps").
+- [x] **Alt text and captions.** The atlas images on About have specific
+      alt text and short captions.
+- [x] **Tab titles.** Each page sets its own (`About · Arctic-EDS` and so
+      on); before, all five showed "Arctic-EDS".
+- [x] **Checked:** a script found no text under 20px, no grey text and one
+      h1 on each page; map layer buttons still switch layers and update
+      `aria-pressed`; no sideways scrolling at 375px.
+- [ ] **Maps page isn't linked** from the menu, footer or any page. Out of
+      scope here: separate work will address the Maps page.
+- [ ] **Guidance copy.** The limitations list leads every item with a bold
+      sentence, and the page is long. It reads fine and is the team's own
+      writing, so it's left as is; worth a read-through by its authors.

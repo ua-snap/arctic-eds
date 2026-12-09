@@ -1,7 +1,9 @@
 <template>
   <div class="container is-max-desktop">
-    <div class="content is-size-5">
-      <h1>Guidance: using and interpreting Arctic-EDS data</h1>
+    <h1 class="title is-1 is-size-2-mobile mb-5">
+      Guidance: using and interpreting Arctic-EDS data
+    </h1>
+    <div class="content prose">
       <h2>What is the Arctic-EDS?</h2>
       <p>
         The purpose of the Arctic Environmental and Engineering Data and Design
@@ -13,8 +15,8 @@
       <h2>Why use the Arctic-EDS?</h2>
       <p>
         Design standards relying solely on historical observations may assume
-        that the climate is stationary - but an Arctic climate warming four
-        times faster than the rest of world (Rantanen et al., 2022) and numerous
+        that the climate is stationary, but an Arctic climate warming four times
+        faster than the rest of the world (Rantanen et al., 2022) and numerous
         simulations of climate futures indicate that the past is no longer a
         reliable portrait of the conditions under which infrastructure will have
         to perform in the future. Moreover, historical data from climate
@@ -24,7 +26,7 @@
         processes are continuous in time and space, but measurements of
         Earth&rsquo;s climate are not.
       </p>
-      <h2>View our video walkthrough</h2>
+      <h2>Video walkthrough</h2>
       <figure>
         <iframe
           width="560"
@@ -94,7 +96,7 @@
             >Modeled and interpolated data cannot be directly compared to
             observational historical data</strong
           >. Modeled and interpolated gridded data represent broader spatial
-          extents (from 1-20 square kilometers) and incorporate variations in
+          extents (from 1 to 20 square kilometers) and incorporate variations in
           geography and altitude which won&rsquo;t align with point-based
           station data. See below for further guidance regarding bias correction
           to point-based observational data.
@@ -102,8 +104,8 @@
         <li>
           <strong
             >Data are not available at extremely fine spatial scales</strong
-          >. For example, modeled baseline data may represent a 12 km x 12 km
-          grid cell, not a single point. Variations in elevation and other
+          >. For example, modeled baseline data may represent a 12 km &times; 12
+          km grid cell, not a single point. Variations in elevation and other
           geographic factors within the entire 144 km<sup>2</sup> area of the
           grid cell influence the value of that cell. Even with the best
           downscaling methods, climate models cannot capture all microclimate
@@ -168,7 +170,7 @@
         techniques using downscaled climate model output. High precision bias
         correction is less important when the application focuses on trends
         rather than actual values. Precision is most important when the
-        application requires thresholds or exceedence values, or in relation to
+        application requires thresholds or exceedance values, or in relation to
         extreme events.
       </p>
 
@@ -196,10 +198,8 @@
       </p>
       <h2>What techniques can aid in using the Arctic-EDS?</h2>
       <p>
-        <strong>
-          Peer reviewed frameworks for applying downscaled climate model output
-          to engineering applications exist.
-        </strong>
+        Peer-reviewed frameworks exist for applying downscaled climate model
+        output to engineering applications.
       </p>
 
       <p>Cook et al. (2017) propose a six step framework:</p>
@@ -243,25 +243,28 @@
         adaptability, and robustness.
       </p>
       <h2>References</h2>
-      <blockquote>
+      <p>
         Rantanen, M., Karpechko, A. Y., Lipponen, A., Nordling, K., Hyvärinen,
-        O., Ruosteenoja, K., ... & Laaksonen, A. (2022). The Arctic has warmed
-        nearly four times faster than the globe since 1979.
-        <i>Communications earth & environment</i>, 3(1), 168.
+        O., Ruosteenoja, K., ... &amp; Laaksonen, A. (2022). The Arctic has
+        warmed nearly four times faster than the globe since 1979.
+        <i>Communications Earth &amp; Environment</i>, 3(1), 168.
         <a href="https://doi.org/10.1038/s43247-022-00498-3"
           >https://doi.org/10.1038/s43247-022-00498-3</a
         >
-      </blockquote>
-
-      <blockquote>
-        Cook, L. M., Anderson, C. J., & Samaras, C. (2017). Framework for
+      </p>
+      <p>
+        Cook, L. M., Anderson, C. J., &amp; Samaras, C. (2017). Framework for
         incorporating downscaled climate output into existing engineering
         methods: Application to precipitation frequency curves.
         <i>Journal of Infrastructure Systems</i>, 23(4), 04017027.
         <a href="https://doi.org/10.1184/R1/5257867.v2"
           >https://doi.org/10.1184/R1/5257867.v2</a
         >
-      </blockquote>
+      </p>
     </div>
   </div>
 </template>
+
+<script setup>
+useHead({ title: 'Guidance · Arctic-EDS' })
+</script>

@@ -110,3 +110,10 @@ div:has(> table) {
 .field.has-addons {
   flex-wrap: wrap;
 }
+
+// Long-form pages (About, Guidance, Glossary, Data sources): keep lines to
+// about 70 characters of body text, inside the page's usual container so the
+// left edge matches the rest of the site.
+.prose {
+  max-width: 44rem;
+}

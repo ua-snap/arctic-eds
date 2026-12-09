@@ -52,6 +52,10 @@ whether a number is safe to design with, so precision beats warmth. [S 15]
 - [ ] **Body copy is the floor, so emphasis goes up.** Ledes and hero
       subtitles use `is-size-4` / `subtitle is-4`; small headings are
       `title is-5` and differ from body text by weight. [H, 2026-12-08]
+- [ ] **Long-form text stays near 70 characters a line**: wrap it in
+      `.prose` (44rem) inside the page's usual container. [H, S 04]
+- [ ] **Citations are paragraphs, not blockquotes.** A blockquote is for
+      quoted words; a grey box around a reference is decoration. [H]
 - [ ] **Layouts are sized for 20px text.** Columns in `rem` grow with the
       type; a side column that wraps a word per line is too narrow. The
       report's data panel moves under its chart below 1408px for this

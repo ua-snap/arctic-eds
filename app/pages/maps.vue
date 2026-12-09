@@ -1,27 +1,11 @@
 <template>
-  <div>
-    <div class="block">
-      <h1 class="title is-3">Statewide Climate Overview Maps</h1>
-      <div class="content is-size-4">
-        <ul>
-          <li>
-            Use these maps to see Alaska-wide <strong>overview</strong> of some
-            climate-related environmental variables. These maps aren&rsquo;t
-            interactive.
-          </li>
-          <li>
-            To see all available data for a point,
-            <NuxtLink to="/">return to the home page</NuxtLink> and select a
-            community or point at the bottom of the page.
-          </li>
-          <li>
-            <span class="down">⇩</span> <strong>Scroll down</strong> to see maps
-            of precipitation, permafrost, temperature, and temperature indices
-            such as freezing degree days.
-          </li>
-        </ul>
-      </div>
-    </div>
+  <div class="container">
+    <h1 class="title is-1 is-size-2-mobile mb-5">Statewide climate maps</h1>
+    <p class="prose mb-6">
+      Precipitation, permafrost and temperature across Alaska. Choose a layer
+      beside each map to show it. The maps don't give values for a single point;
+      for one site, <NuxtLink to="/">get a report</NuxtLink>.
+    </p>
     <div class="block">
       <MapBlock mapName="precipitation" label="Precipitation map">
         <template v-slot:layers>
@@ -148,7 +132,7 @@
     <div class="block" v-if="false">
       <MapBlock mapName="temperature_indices" label="Temperature indices map">
         <template v-slot:layers>
-          <h2 class="title is-4">Temperature Indices</h2>
+          <h2 class="title is-4">Temperature indices</h2>
           <MapLayer
             mapName="temperature_indices"
             v-bind:layer="layers.temperature_indices[0]"
@@ -205,12 +189,12 @@
   </div>
 </template>
 
-<style lang="scss" scoped></style>
-
 <script setup>
 import { computed } from 'vue'
 import MapBlock from '~/components/MapBlock'
 import mapLayers from '~/data/map_content'
 
 const layers = computed(() => mapLayers.layers)
+
+useHead({ title: 'Maps · Arctic-EDS' })
 </script>

@@ -1,31 +1,23 @@
 <template>
-  <div
-    role="button"
-    tabindex="0"
+  <!--
+    One layer choice beside a map. The shown layer is marked with a bar and
+    semibold text, like the report's contents list; aria-pressed tells
+    screen readers which one is on.
+  -->
+  <button
+    type="button"
+    class="map-layer"
+    :class="{ 'is-active': active }"
     :aria-pressed="active ? 'true' : 'false'"
     @click="toggleLayer"
-    @keydown.enter.prevent="toggleLayer"
-    @keydown.space.prevent="toggleLayer"
-    class="columns is-size-5 is-clickable"
-    :class="{
-      'has-background-primary-light has-text-weight-semibold': active,
-    }"
   >
-    <span class="column">
-      <div class="layer-title">
-        <slot name="title">{{ layer.title }}</slot>
-      </div>
-      <div class="has-text-weight-normal">
-        <slot name="subtext"></slot>
-      </div>
+    <span class="is-block" :class="{ 'has-text-weight-semibold': active }">
+      <slot name="title">{{ layer.title }}</slot>
     </span>
-    <span
-      class="column is-1 is-flex is-align-items-center is-size-4"
-      aria-hidden="true"
-    >
-      <div v-if="active">&#x25b6;</div>
+    <span class="is-block">
+      <slot name="subtext"></slot>
     </span>
-  </div>
+  </button>
 </template>
 
 <script setup>
@@ -65,3 +57,26 @@ onMounted(() => {
   }
 })
 </script>
+
+<style lang="scss" scoped>
+.map-layer {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-left: 3px solid var(--rule);
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--shade);
+  }
+  &.is-active {
+    border-left-color: var(--ink);
+  }
+}
+</style>
