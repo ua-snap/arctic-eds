@@ -182,19 +182,15 @@ export function designIndexResult(series, { scenario, start, end, n }) {
 // its values fall outside.
 export function stableDomain(series, n, custom) {
   const values = []
-  const periods = [...PERIOD_PRESETS]
-  for (const scenario of SCENARIOS) {
-    for (const [start, end] of periods) {
-      for (const m of modelDesignIndices(series, { scenario, start, end, n })) {
-        if (m.value !== null) values.push(m.value)
-      }
-    }
-  }
-  if (custom) {
-    for (const m of modelDesignIndices(series, { ...custom, n })) {
+  const collect = input => {
+    for (const m of modelDesignIndices(series, { ...input, n })) {
       if (m.value !== null) values.push(m.value)
     }
   }
+  for (const scenario of SCENARIOS) {
+    for (const [start, end] of PERIOD_PRESETS) collect({ scenario, start, end })
+  }
+  if (custom) collect(custom)
   const historical = historicalDesignIndex(series, n).value
   if (historical !== null) values.push(historical)
   if (values.length === 0) return null
@@ -225,6 +221,8 @@ export function designIndexCsv(
 ) {
   const round = v => (v === null ? '' : Math.round(convert(v)))
   const pct = v => (v === null ? '' : Math.round(v))
+  const years = used =>
+    used.map(v => `${v.year}: ${Math.round(convert(v.dd))}`).join('; ')
   const excluded = result.models.filter(m => m.value === null)
   const lines = [
     `# ${index}`,
@@ -255,7 +253,7 @@ export function designIndexCsv(
     round(m.change.absolute),
     pct(m.change.percent),
     round(m.offset.absolute),
-    m.used.map(v => `${v.year}: ${Math.round(convert(v.dd))}`).join('; '),
+    years(m.used),
     m.value === null ? reasonText(m.reason) : '',
   ])
   const e = result.ensemble
@@ -279,9 +277,7 @@ export function designIndexCsv(
       '',
       '',
       '',
-      result.historical.used
-        .map(v => `${v.year}: ${Math.round(convert(v.dd))}`)
-        .join('; '),
+      years(result.historical.used),
       result.historical.value === null
         ? reasonText(result.historical.reason)
         : '',
