@@ -320,15 +320,7 @@ function rowY(i) {
 }
 
 const ariaLabel = computed(() => {
-  const parts = [
-    props.title,
-    props.median.value != null
-      ? props.median.label
-      : 'Ensemble median not available',
-    props.historical.value != null
-      ? props.historical.label
-      : 'Historical baseline not available',
-  ]
+  const parts = [props.title, props.median.label, props.historical.label]
   const values = props.rows.map(r => r.value).filter(v => v != null)
   if (values.length) {
     parts.push(

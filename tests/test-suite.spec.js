@@ -658,7 +658,9 @@ test.describe('Design freezing and thawing index', () => {
       )
     ).toEqual(MODELS)
     // The axis stays put when only the scenario changes.
-    expect(await tickLabels(page, 'freezing')).toEqual(before)
+    await expect(plot(page, 'freezing').locator('text.tick-label')).toHaveText(
+      before
+    )
   })
 
   test('A model missing data is named and left out of the median', async ({

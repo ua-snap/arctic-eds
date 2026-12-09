@@ -609,6 +609,25 @@ function distribution(series, result) {
   return curves
 }
 
+// Each plot's axis covers every preset under both scenarios, so it holds
+// still when the scenario or preset changes.
+const domains = computed(() => {
+  if (!ready.value) return {}
+  const custom = period.value.custom
+    ? {
+        scenario: scenario.value,
+        start: period.value.start,
+        end: period.value.end,
+      }
+    : undefined
+  return Object.fromEntries(
+    indices.map(index => [
+      index.key,
+      stableDomain(state[index.key], n.value, custom),
+    ])
+  )
+})
+
 const views = computed(() => {
   if (!ready.value) return []
   const inputs = {
@@ -620,11 +639,7 @@ const views = computed(() => {
   return indices.map(index => {
     const series = state[index.key]
     const result = designIndexResult(series, inputs)
-    const domain = stableDomain(
-      series,
-      n.value,
-      period.value.custom ? inputs : undefined
-    )
+    const domain = domains.value[index.key]
     const historicalLabel =
       result.historical.value === null
         ? 'Historical baseline not available'

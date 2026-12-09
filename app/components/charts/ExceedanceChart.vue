@@ -167,9 +167,16 @@ const highlighted = computed(() =>
   props.series.find(s => s.kind === 'model' && s.key === props.highlight)
 )
 
+const historical = computed(() =>
+  props.series.find(s => s.kind === 'historical')
+)
+
 const ariaLabel = computed(() => {
   const models = props.series.filter(s => s.kind === 'model').length
-  const text = `${props.title}. Curves for ${models} models and the Daymet 1980–2009 historical record.`
+  const record = historical.value
+    ? ` and the ${historical.value.label} historical record`
+    : ''
+  const text = `${props.title}. Curves for ${models} models${record}.`
   return highlighted.value
     ? `${text} Highlighted: ${highlighted.value.label}.`
     : text
@@ -178,20 +185,21 @@ const ariaLabel = computed(() => {
 // Legend items, right-aligned in one row; under 480 px the highlighted
 // model moves to a second row.
 const legend = computed(() => {
-  const items = [
-    {
-      text: 'Daymet 1980–2009',
+  const items = []
+  if (historical.value) {
+    items.push({
+      text: historical.value.label,
       stroke: palette.ink,
       strokeWidth: 2,
       dash: '5 3',
-    },
-    {
-      text: 'Climate models',
-      stroke: palette.historical,
-      strokeWidth: 1.25,
-      opacity: 0.45,
-    },
-  ]
+    })
+  }
+  items.push({
+    text: 'Climate models',
+    stroke: palette.historical,
+    strokeWidth: 1.25,
+    opacity: 0.45,
+  })
   if (highlighted.value) {
     items.push({
       text: highlighted.value.label,
