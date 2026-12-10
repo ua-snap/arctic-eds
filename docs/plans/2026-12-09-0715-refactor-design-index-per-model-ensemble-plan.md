@@ -63,7 +63,7 @@ At Fairbanks under RCP 4.5, 2030–2059, N = 3, pooling reports the design freez
 
 #### Controls
 
-- R1. The controls are the future period and the number of extreme years (N). Both emissions scenarios (RCP 4.5, RCP 8.5) are always shown, so there is no scenario control (revised 2026-12-10 at the user's direction, so the reader isn't asked to pick a scenario). One set of controls drives both indices. A change updates every summary, chart, table and export.
+- R1. The controls are the future period and the number of extreme years (N). Both emissions scenarios (RCP 4.5, RCP 8.5) are always shown, so there is no scenario control (revised 2026-12-10 at the user's direction, so the reader isn't asked to pick a scenario). One set of controls drives both indices. A change updates every summary, chart, table and export. The scenarios are named on the page as "moderate warming" (RCP 4.5) and "future extremes" (RCP 8.5); the RCP names stay in the data panel and the methodology.
 - R2. The period presets are 2030–2059, 2040–2069, 2050–2079 and 2070–2099. "Custom" shows start-year and end-year selects covering 2018–2099, with the end year included. When the period isn't 30 years long, a short note says that averaging N extreme years covers a different share of a period of that length.
 - R3. N is offered from 1 to the smaller of 10 and the period length, and defaults to 3. If a shorter period makes the current N invalid, N is clamped to the period length, and the control shows the new value.
 
@@ -124,7 +124,9 @@ Revised again 2026-12-10: both scenarios are shown at once, one row each.
   - the historical and ensemble-median values.
 
   The reference lines and labels are included. The tooltip is not part of the file.
-- R25. Each index can also be downloaded as a CSV. It holds each model's design index, its own 1980–2009 offset from Daymet and the years it used, the ensemble statistics, the historical value and the calculation metadata: scenario, period, N, baseline period, units and the included and excluded models. (Revised 2026-12-10: one CSV per index holds both scenarios, with a scenario column; Daymet appears once.)
+
+  Revised 2026-12-10: the file has no subtitle for now. Its title carries the scenarios, period and N, and the plot itself carries the historical and median values.
+- R25. Each index can also be downloaded as a CSV. It holds each model's design index, its own 1980–2009 offset from Daymet and the years it used, the ensemble statistics, the historical value and the calculation metadata: scenario, period, N, baseline period, units and the included and excluded models. (Revised 2026-12-10: one CSV per index holds both scenarios, with a scenario column; Daymet appears once.) (Revised again 2026-12-10: the plot no longer offers this CSV; CSVs will be reached from elsewhere on the page. The CSV builder, `designIndexCsv`, is kept for that.)
 
 #### Quality
 
@@ -141,7 +143,7 @@ Revised again 2026-12-10: both scenarios are shown at once, one row each.
 - AE4. Switching from RCP 4.5 to RCP 8.5 under a preset leaves the x axis of each plot unchanged.
 - AE5. With a historical design index of 0 (fixture), the percent change is left out, the absolute change is shown, and a dash marks the percent.
 - AE6. Keyboard: tab to a plot, then the arrow keys move between models. The tooltip lists the focused model's 3 years and values, and Escape hides it.
-- AE7. An exported SVG opened on its own shows the title, scenario, period, N, baseline period, both reference values and every model name.
+- AE7. An exported SVG opened on its own shows the title, scenario, period, N, baseline period, both reference values and every model name. (Revised 2026-12-10: no subtitle, so the title gives the scenarios, period and N, and the plot gives the reference values; model names are not on the plot, per R13.)
 
 ### Success Criteria
 

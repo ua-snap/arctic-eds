@@ -123,13 +123,11 @@
           </p>
           <EnsembleRangePlot
             :title="`${view.name}, ${unit.dd}: ${inputsText}`"
-            :subtitle="view.subtitle"
             :axis-label="`${view.name} (${unit.dd})`"
             :rows="view.rows"
             :historical="view.historicalRef"
             :domain="view.domain"
             :accent="view.accent"
-            :csv="view.csv"
           />
         </div>
       </div>
@@ -279,7 +277,6 @@
               <h4 class="title is-5 mb-2">{{ sc.label }}</h4>
               <ExceedanceChart
                 :title="`Annual ${view.annualName}, ${unit.dd}: ${sc.label}, ${periodText}, and Daymet ${baselineText}`"
-                :subtitle="view.subtitle"
                 :axis-label="`Annual ${view.annualName} (${unit.dd})`"
                 :series="sc.distribution"
                 :domain="view.distributionDomain"
@@ -394,8 +391,9 @@
             disagree. It is not a confidence interval and does not cover every
             source of uncertainty. The ensemble median summarizes the models; it
             is not a prescribed design value, and it is not a conservative
-            bound. Nine models under two emissions scenarios sample only part of
-            the range of possible future climates.
+            bound. Nine models under two emissions scenarios, moderate warming
+            (RCP 4.5) and future extremes (RCP 8.5), sample only part of the
+            range of possible future climates.
           </p>
         </div>
       </details>
@@ -411,7 +409,10 @@
             'Models',
             '9 GCMs, one design index per model, summarized by the ensemble median',
           ],
-          ['Scenarios', 'RCP 4.5, 8.5'],
+          [
+            'Scenarios',
+            'Moderate warming (RCP 4.5), future extremes (RCP 8.5)',
+          ],
           ['Baseline', `Daymet, ${baselineText}`],
           [
             'Method',
@@ -445,7 +446,6 @@ import {
   BASELINE_START,
   NEAR_ZERO_HISTORICAL,
   PERIOD_PRESETS,
-  designIndexCsv,
   designIndexResult,
   modelNames,
   reasonText,
@@ -458,8 +458,8 @@ const emit = defineEmits(['failed'])
 
 // Both scenarios are shown side by side, in this order.
 const scenarios = [
-  { key: 'rcp45', label: 'RCP 4.5' },
-  { key: 'rcp85', label: 'RCP 8.5' },
+  { key: 'rcp45', label: 'Moderate warming', rcp: 'RCP 4.5' },
+  { key: 'rcp85', label: 'Future extremes', rcp: 'RCP 8.5' },
 ]
 const FIRST_YEAR = 2018
 const LAST_YEAR = 2099
@@ -531,7 +531,7 @@ const periodText = computed(() =>
 )
 const inputsText = computed(
   () =>
-    `RCP 4.5 and 8.5, ${periodText.value}, mean of the ${n.value} most extreme years per model`
+    `moderate warming and future extremes, ${periodText.value}, mean of the ${n.value} most extreme years per model`
 )
 
 // °F·days from the API; °C·days are 5/9 of them. Differences convert the same
@@ -667,14 +667,6 @@ const views = computed(() => {
         ? 'Historical baseline not available'
         : `Historical baseline ${display(historical.value)}`
     const domain = domains.value[index.key]
-    const scenarioText = sc =>
-      sc.result.projected === null
-        ? `${sc.label} ensemble median not available`
-        : `${sc.label} ensemble median ${display(sc.result.projected)} ` +
-          `(${sc.result.ensemble.count} of ${sc.result.ensemble.of} models` +
-          (sc.rangeLabels
-            ? `, range ${sc.rangeLabels.min}–${sc.rangeLabels.max})`
-            : ')')
     const distributionValues = byScenario.flatMap(sc =>
       sc.distribution.flatMap(curve => curve.values.map(v => v.value))
     )
@@ -707,21 +699,6 @@ const views = computed(() => {
       distributionDomain: distributionValues.length
         ? [Math.min(...distributionValues), Math.max(...distributionValues)]
         : null,
-      subtitle:
-        `${inputsText.value} · ${historicalLabel} (Daymet ${baselineText}) · ` +
-        byScenario.map(scenarioText).join(' · ') +
-        ` · ${unit.value.dd}`,
-      csv: () =>
-        designIndexCsv(
-          byScenario.map(sc => ({ scenario: sc.label, result: sc.result })),
-          {
-            index: index.name,
-            period: periodText.value,
-            n: n.value,
-            unit: unit.value.dd,
-            convert,
-          }
-        ),
     }
   })
 })
