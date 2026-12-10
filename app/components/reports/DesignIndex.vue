@@ -78,8 +78,8 @@
             <template v-if="view.historical.value !== null">
               <span class="baseline-value">{{
                 display(view.historical.value)
-              }}</span>
-              {{ unit.dd }}.
+              }}</span
+              >&nbsp;{{ unit.dd }}.
             </template>
             <template v-else>
               <span class="baseline-value">not available</span>.
@@ -91,8 +91,8 @@
                 <template v-if="sc.result.projected !== null">
                   <span class="projected-value">{{
                     display(sc.result.projected)
-                  }}</span>
-                  {{ unit.dd }}</template
+                  }}</span
+                  >&nbsp;{{ unit.dd }}</template
                 ><span v-else class="projected-value is-unavailable"
                   >not available ({{
                     reasonText(sc.result.projectedReason)
