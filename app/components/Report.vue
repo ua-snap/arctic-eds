@@ -547,52 +547,27 @@ svg.chart {
 .design-index-value {
   margin: 0.25rem 0 0;
   font-variant-numeric: tabular-nums;
-
-  .projected-value {
-    font-size: 1.6rem;
-    font-weight: 600;
-    line-height: 1.2;
-  }
-  .projected-value.is-unavailable {
-    font-size: 1rem;
-    font-weight: 400;
-    color: $muted;
-  }
 }
 .design-index-value-label {
   margin-left: 0.25rem;
-  font-size: 0.85rem;
-  color: $muted;
 }
 .design-index-comparison {
   margin-bottom: 0.5rem;
-  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
-
-  .baseline-value,
-  .change-value,
-  .range-value {
-    font-weight: 600;
-  }
 }
 .design-index-range {
   margin-bottom: 0.15rem;
 }
 .design-index-sep {
   margin: 0 0.4rem;
-  color: $muted;
 }
 .design-index-exclusions {
   margin-top: 1rem;
   padding-left: 0.75rem;
-  border-left: 3px solid $accent;
-  font-size: 0.9rem;
+  border-left: 3px solid $ink;
 }
 .design-index-method-text {
-  max-width: 44em;
   margin-top: 0.75rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
 
   p + p {
     margin-top: 0.6rem;
