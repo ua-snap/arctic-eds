@@ -1,6 +1,13 @@
 <template>
   <div class="container is-max-desktop">
     <h1 class="title is-1 is-size-2-mobile mb-5">Glossary</h1>
+
+    <h2 id="terms-used-in-reports" class="title is-3 is-size-4-mobile mb-5">
+      Terms used in reports
+    </h2>
+    <ReportTerms class="mb-6" />
+
+    <h2 id="more-terms" class="title is-3 is-size-4-mobile mb-5">More terms</h2>
     <div class="content prose">
       <dl class="glossary">
         <dt id="bias_correction" class="has-text-weight-semibold">
@@ -112,6 +119,8 @@
 </template>
 
 <script setup>
+import ReportTerms from '~/components/ReportTerms'
+
 useHead({ title: 'Glossary · Arctic-EDS' })
 </script>
 

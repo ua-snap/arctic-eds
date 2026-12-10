@@ -41,6 +41,7 @@
         <ComboboxContent
           position="popper"
           side="bottom"
+          align="start"
           :side-offset="4"
           class="dropdown is-flex-direction-column search-results"
         >
@@ -89,6 +90,13 @@
 </template>
 
 <style lang="scss" scoped>
+// As narrow as the placeholder allows: the 24px input needs about 28rem for
+// "Installation, community, or lat, lon" plus its icon, and the button takes
+// the rest. The suggestion list can grow wider than the input (see below).
+.place-search {
+  max-width: 40rem;
+}
+
 // Phones: stack the button under the input, each with four rounded corners.
 // Bulma's addons stay side by side at every width, which leaves the input too
 // narrow to read, and square off the inner corners with more specific rules
@@ -107,12 +115,25 @@
 </style>
 
 <style lang="scss">
-// Not scoped: Reka renders the list at the end of <body>. It takes the search
-// box's width, scrolls within the room below it, and marks the option the
-// arrow keys are on (Bulma only styles hovered links in a dropdown).
+// Not scoped: Reka renders the list at the end of <body>. It's at least as
+// wide as the input and grows to fit its longest name, scrolls within the
+// room below it, and marks the option the arrow keys are on (Bulma only
+// styles hovered links in a dropdown).
+//
+// The longest label in the Data API's 565 EDS places is 58 characters,
+// "Stony River (Gidighuyghatno’ Xidochagg Qay / K'qizaghetnu)", about 36rem
+// at 20px with padding: it fits inside the 40rem form, running under the
+// button. On narrow screens the list stops at the screen edge and long names
+// wrap.
 .search-results {
-  width: var(--reka-combobox-trigger-width);
+  width: max-content;
+  min-width: var(--reka-combobox-trigger-width);
+  max-width: calc(100vw - 2rem);
   z-index: 110;
+
+  .dropdown-item {
+    white-space: normal;
+  }
 
   .dropdown-content {
     max-height: min(280px, var(--reka-combobox-content-available-height));

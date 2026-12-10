@@ -111,9 +111,26 @@ div:has(> table) {
   flex-wrap: wrap;
 }
 
-// Long-form pages (About, Guidance, Glossary, Data sources): keep lines to
-// about 70 characters of body text, inside the page's usual container so the
-// left edge matches the rest of the site.
+// Body copy is capped at 65 characters a line, everywhere. The cap sits on
+// the text elements themselves and is measured in each one's own font size,
+// so ledes get the same line length as body text and charts, tables and
+// headings keep their full width. The "Download chart" row is a right-aligned
+// flex row, not copy, so it's left out.
+p:not(.chart-download),
+li,
+dt,
+dd,
+figcaption,
+blockquote,
+// Wrappers whose children aren't all paragraphs (the glossary's nested
+// lists, for one).
 .prose {
-  max-width: 44rem;
+  max-width: 65ch;
+}
+
+// Headings that wrap split into even lines, rather than leaving one word
+// alone on the last line.
+.title,
+.subtitle {
+  text-wrap: balance;
 }

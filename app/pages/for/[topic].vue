@@ -43,15 +43,23 @@
       <h2 id="questions-title" class="title is-4">
         Questions a report can answer
       </h2>
-      <ul class="topic-list">
-        <li v-for="question in topic.questions" :key="question.text">
-          <p class="is-size-5">{{ question.text }}</p>
-          <p>
-            Answered by:
+      <!--
+        Each question, then the datasets that answer it. The column labels
+        are for sighted readers on wide screens; screen readers get
+        "Answered by" in each answer instead.
+      -->
+      <div class="question-labels" aria-hidden="true">
+        <span>Question</span><span>Answered by</span>
+      </div>
+      <dl class="question-list">
+        <div v-for="question in topic.questions" :key="question.text">
+          <dt class="has-text-weight-semibold">{{ question.text }}</dt>
+          <dd>
+            <span class="question-answered">Answered by: </span>
             {{ question.datasets.map(key => datasets[key].name).join(', ') }}
-          </p>
-        </li>
-      </ul>
+          </dd>
+        </div>
+      </dl>
     </section>
 
     <section class="mb-6" aria-labelledby="datasets-title">
@@ -111,12 +119,56 @@ useHead(() => ({
 </script>
 
 <style lang="scss" scoped>
-// Questions and datasets as a single column of entries split by rules,
-// kept to a readable width.
-.topic-list {
-  max-width: 50em;
+// Questions in semibold down the left, the datasets that answer each one
+// beside it, so the questions scan as one column and the answers as
+// another, under one row of column labels. Whitespace between entries, no
+// rules or bars. Phones stack them, the answer indented under its question,
+// and show "Answered by" inline instead of the labels.
+.question-labels,
+.question-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  column-gap: 2.5rem;
+  align-items: baseline;
+  max-width: 60rem;
+}
+.question-labels {
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.question-list > div + div {
+  margin-top: 1.25rem;
+}
+// Read out, not shown, where the column label is visible.
+@media screen and (min-width: 769px) {
+  .question-answered {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
-  > li,
+@media screen and (max-width: 768px) {
+  .question-labels {
+    display: none;
+  }
+  .question-list {
+    > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    dd {
+      margin-top: 0.25rem;
+      padding-left: 1.25rem;
+    }
+  }
+}
+
+// Datasets: a single column of entries split by rules.
+.topic-list {
   > div {
     padding: 1rem 0;
     border-top: 1px solid var(--rule);

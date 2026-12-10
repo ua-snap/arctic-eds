@@ -418,7 +418,6 @@ $hover: var(--shade);
   }
 }
 .lede {
-  max-width: 40em;
   margin-bottom: 1.25rem;
 }
 // The chart sits on the page; the section's rules and spacing frame it.
@@ -564,7 +563,7 @@ svg.chart {
 }
 
 .report-about {
-  max-width: 44rem;
+  max-width: 65ch;
   padding: 2.5rem 0 0;
   border-top: 1px solid $line;
 }

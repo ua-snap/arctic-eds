@@ -46,14 +46,21 @@ whether a number is safe to design with, so precision beats warmth. [S 15]
       tags and breadcrumbs). Don't use `is-size-6`, `is-size-7`, `title
       is-6`, `subtitle is-6` or `.is-small`. Text inside third-party widgets
       (Leaflet's 12px controls, Bulma's 0.875rem dropdown items) gets
-      `is-size-5`. A screenshot of the site shown on a page is taken at its
-      display width, so its text is 20px too. Superscripts (km²) are the
-      only exception. [H, 2026-12-08]
+      `is-size-5`. Superscripts (km²) are the only exception. A screenshot
+      shown as a zoomed-out preview (the home page's sample report) is a
+      picture, not text, and may be smaller, as long as alt text carries
+      its content. [H, 2026-12-08; preview exception 2026-12-09]
 - [ ] **Body copy is the floor, so emphasis goes up.** Ledes and hero
       subtitles use `is-size-4` / `subtitle is-4`; small headings are
       `title is-5` and differ from body text by weight. [H, 2026-12-08]
-- [ ] **Long-form text stays near 70 characters a line**: wrap it in
-      `.prose` (44rem) inside the page's usual container. [H, S 04]
+- [ ] **Body copy is capped at 65 characters a line**, everywhere. The
+      cap (`max-width: 65ch`) is set once in `main.scss` on `p`, `li`,
+      `dt`, `dd`, `figcaption` and `blockquote`, plus `.prose` for
+      wrappers, so ledes get the same measure in their own size and
+      charts, tables and headings keep the full width. Don't add other
+      line-length caps; a block that needs a rule across the full width
+      wraps its `<p>` in a `<div>` that carries the rule. [H, 2026-12-09,
+      S 04]
 - [ ] **Citations are paragraphs, not blockquotes.** A blockquote is for
       quoted words; a grey box around a reference is decoration. [H]
 - [ ] **Layouts are sized for 20px text.** Columns in `rem` grow with the

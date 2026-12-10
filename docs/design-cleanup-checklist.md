@@ -68,7 +68,8 @@ and site chrome.
 - [x] **Segmented controls** wrap cleanly on phones: options stretch to fill
       each row and the dividers stay right on the second row.
 - [x] **Sample image** retaken at 956px wide, its display width, so its text
-      is 20px on the page.
+      is 20px on the page. (Superseded in the seventh pass: it's now a
+      zoomed-out preview.)
 - [x] **Checked:** a script found no text under 20px on the home page, a
       lens page, the report (SVG text included), About, Guidance, Glossary,
       Data sources or Maps, except the superscript in "km²". Screens checked
@@ -334,3 +335,85 @@ Audited against [anti-slop-checklist.md](anti-slop-checklist.md).
       - Intros spell out "inches" (`depthWords` in `useUnitLabels`); charts
         and tables keep "in". Checked in both imperial and metric.
 
+
+## Seventh pass: review list (2026-12-09)
+
+Global
+
+- [x] **65ch for all body copy.** One rule in `main.scss` caps `p`, `li`,
+      `dt`, `dd`, `figcaption`, `blockquote` and `.prose` at 65ch. It
+      replaces `.content { max-width: 50em }`, `.prose` at 44rem, the
+      report's `.lede` at 40em, `.report-about` at 44rem, the home lede at
+      38em and the lens lists at 50em. The report summary's footnote now
+      sits in a `<div>` so its rule still spans the table. The download
+      row (`p.chart-download`) is left out: it's a right-aligned control.
+
+Home page
+
+- [x] **Width.** Home sections used `container is-max-desktop` (960px,
+      centered), which read as a narrow column under a full-width navbar.
+      They're now `container is-fluid`, like the navbar, with the
+      section's side padding dropped so the text lines up with the brand
+      (32px). Copy stays at 65ch; the project list fills the width in
+      columns of at least 24rem (three at 1440px).
+- [x] **Sample report** retaken 1300px wide (each row on one line) and
+      shown in a frame up to 60rem wide that holds the top 75% of the
+      summary and fades over the last fifth, so about 60% reads clearly.
+      Phones show the same picture, too small to read; the link under it
+      opens the real report.
+- [x] **"Example project types and questions"**, with the intro line
+      about infrastructure and activity planning.
+- [x] **"What's in a report?"** with a question mark.
+- [x] **Terms used in reports** moved as-is to the Glossary (top, under
+      its own h2, as `components/ReportTerms.vue`). The home list now
+      points to the glossary instead.
+
+Lens pages
+
+- [x] **Place search** capped at 40rem (input about 30rem, the least that
+      fits the placeholder at the input's 24px). The suggestion list is
+      at least the input's width and grows to fit its longest name: the
+      longest of the Data API's 565 EDS places is 58 characters, "Stony
+      River (Gidighuyghatno' Xidochagg Qay / K'qizaghetnu)", one line at
+      572px. On phones the list stops at the screen edge and names wrap.
+      Applies on the home page too (same component).
+- [x] **Questions a report can answer** is a `dl`: question in semibold,
+      "Answered by" below with a bar down the left, space between entries,
+      no rules.
+
+Checked: no horizontal overflow, no copy wider than 65ch and no text
+under 20px on all eight pages at 375, 768 and 1440px.
+
+Follow-up from review (same day)
+
+- [x] **Home width, again.** Full width read too wide and the project list
+      looked odd stretched across the screen. Home now uses one centered
+      `container is-max-widescreen` (1152px): wider than the 960px text
+      pages so the sample and project list have room, still centered.
+      Text stays left-aligned inside the column (a centered hero is one of
+      the skill's instant rejects, and centered paragraphs lose their
+      left edge). The project list is a fixed 3 × 2 grid (2 columns on
+      tablets, 1 on phones); the sample preview fills the column.
+- [x] **Headings balance** (`text-wrap: balance` on `.title` and
+      `.subtitle`), so a wrapped h1 doesn't leave one word on its own line.
+- [x] **Questions list** without the bar: questions in semibold down the
+      left, the datasets that answer each one beside them, under a single
+      row of column labels ("Question", "Answered by") with one rule
+      beneath. Screen readers hear "Answered by" in each answer; phones
+      stack the pair, show "Answered by" inline and drop the labels.
+
+## Open from review
+
+- [ ] **Segmented controls still feel generic.** The joined-button look
+      (`SegmentedControl.vue`, `.segmented` in `Report.vue`) is the iOS
+      default most component libraries ship. Guidance supports it for
+      small sets that change the view at once, but two-option controls
+      (Units, RCP, Runoff/Evapotranspiration) share the toggle problem NN/g
+      found: it's not always clear which state is on. Options to mock up:
+      inline radios with visible dots, or underlined text tabs for view
+      switches like the contents list. Sources were gathered in the
+      2026-12-09 session (Apple HIG, Primer, GOV.UK, NN/g, W3C APG).
+- [ ] **Issue: link dataset names to `/dataset/…` pages.** Before or just
+      after opening this branch's PR, file an issue to cross-link the
+      dataset names on the lens pages ("Answered by", "Datasets") with the
+      new `/dataset/xxx` routes to be built. Reference issue #517.

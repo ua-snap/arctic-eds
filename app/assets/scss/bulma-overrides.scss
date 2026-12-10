@@ -8,10 +8,7 @@
 // 700, so Bulma's titles and content headings, which ask for 800, get 700.
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@900&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
 
-// Clamp width to improve scanning readability.
-.content {
-  max-width: 50em;
-}
+// Line length for .content comes from the 65ch rule in main.scss.
 
 // Tables: tabular figures, so digits line up in columns. Sizes and weights
 // are Bulma's own (see docs/anti-slop-checklist.md).

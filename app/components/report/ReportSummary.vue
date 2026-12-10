@@ -72,13 +72,17 @@
       </tbody>
     </table>
 
-    <p v-if="rows.some(row => row.bar)" class="summary-footer">
-      Each model and scenario&rsquo;s 2040&ndash;2069 average vs. the
-      1980&ndash;2009 baseline &middot; bar = lowest to highest &middot; dot =
-      mean<template v-if="rows.some(row => row.bar && row.scale)">
-        &middot; air temperature changes in degrees, on its own scale</template
-      >
-    </p>
+    <!-- The rule spans the table; the text inside keeps the 65ch measure. -->
+    <div v-if="rows.some(row => row.bar)" class="summary-footer">
+      <p>
+        Each model and scenario&rsquo;s 2040&ndash;2069 average vs. the
+        1980&ndash;2009 baseline &middot; bar = lowest to highest &middot; dot =
+        mean<template v-if="rows.some(row => row.bar && row.scale)">
+          &middot; air temperature changes in degrees, on its own
+          scale</template
+        >
+      </p>
+    </div>
   </section>
 </template>
 

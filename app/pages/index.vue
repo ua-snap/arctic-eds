@@ -1,11 +1,11 @@
 <template>
   <div>
     <section class="section">
-      <div class="container is-max-desktop">
+      <div class="container is-max-widescreen">
         <h1 class="title is-1 is-size-2-mobile is-spaced">
           Climate projections for engineering design in Alaska
         </h1>
-        <p class="subtitle is-4 hero-lede">
+        <p class="subtitle is-4">
           Enter a site to see how air temperature, freezing and thawing indexes,
           precipitation and permafrost are projected to change from the
           historical baseline.
@@ -64,13 +64,14 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-// One left edge for the whole page. Sections are split by a rule inside the
-// column, not by alternating background bands.
-.hero-lede {
-  max-width: 38em;
-}
+// One centered column for the whole page: Bulma's is-max-widescreen
+// container (1152px), wider than the 960px of the text pages so the sample
+// report and project list have room, narrower than full width so the page
+// doesn't spread to the screen edges. Text inside stays left-aligned to one
+// edge; copy is held to 65ch by the global rule. Sections are split by a
+// rule inside the column, not by alternating background bands. PlaceSearch
+// sets its own width.
 .hero-search {
-  max-width: 40rem;
   margin-top: 1.5rem;
 }
 .home-band {
