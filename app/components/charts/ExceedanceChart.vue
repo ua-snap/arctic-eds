@@ -158,6 +158,9 @@ const props = defineProps({
   series: Array,
   // Key of the model to emphasize, or '' for none.
   highlight: { type: String, default: '' },
+  // Shared x domain [min, max], so charts shown side by side line up;
+  // otherwise the curves' own extent.
+  domain: Array,
   accent: { type: String, default: palette.cool },
 })
 
@@ -261,7 +264,8 @@ const plotBottom = computed(() => m.value.top + plotHeight)
 const height = computed(() => plotBottom.value + TEXT_SIZE + 2 + TEXT_LINE + 8)
 
 const x = computed(() => {
-  const values = props.series.flatMap(s => s.values.map(v => v.value))
+  const values =
+    props.domain ?? props.series.flatMap(s => s.values.map(v => v.value))
   return niceTicks(
     Math.min(...values),
     Math.max(...values),

@@ -63,7 +63,7 @@ At Fairbanks under RCP 4.5, 2030–2059, N = 3, pooling reports the design freez
 
 #### Controls
 
-- R1. The controls are the emissions scenario (RCP 4.5, RCP 8.5), the future period and the number of extreme years (N). One set of controls drives both indices. A change updates every summary, chart, tooltip, table and export.
+- R1. The controls are the future period and the number of extreme years (N). Both emissions scenarios (RCP 4.5, RCP 8.5) are always shown, so there is no scenario control (revised 2026-12-10 at the user's direction, so the reader isn't asked to pick a scenario). One set of controls drives both indices. A change updates every summary, chart, table and export.
 - R2. The period presets are 2030–2059, 2040–2069, 2050–2079 and 2070–2099. "Custom" shows start-year and end-year selects covering 2018–2099, with the end year included. When the period isn't 30 years long, a short note says that averaging N extreme years covers a different share of a period of that length.
 - R3. N is offered from 1 to the smaller of 10 and the period length, and defaults to 3. If a shorter period makes the current N invalid, N is clamped to the period length, and the control shows the new value.
 
@@ -75,7 +75,7 @@ At Fairbanks under RCP 4.5, 2030–2059, N = 3, pooling reports the design freez
 - R7. A model is included only when every year of the period has a finite numeric value. Excluded models still appear in charts and tables, marked "no data for this period". For these data, all 9 models should almost always be complete, so a shortfall is flagged, not just counted. A visible note next to the summaries says "8 of 9 models" and names each excluded model and why. The browser console also logs a warning naming them, so a data problem is noticed. With no included models, the projected value is "not available", never zero.
 - R8. The historical design index is the mean of the N largest Daymet values in 1980–2009 and needs all 30 years to be valid. Otherwise it is "not available" and no change is shown.
 - R9. The absolute change is the projected value minus the historical value. The percent change is the absolute change divided by the historical value. The percent change is left out, and only the absolute change shown, when the historical value is below the near-zero threshold (KTD5). Values are rounded only for display.
-- R10. Near the results, the section states the offset between the models' own 1980–2009 design index (ensemble median, selected scenario, same N) and Daymet's. It also states that this offset is part of every change shown. The model data are bias-adjusted to Daymet, so the caveat explains why an offset can remain: the adjustment matches the overall distribution, but the most extreme years of each model's 1980–2009 run need not match Daymet's. It also says the offset changes with the scenario, because each scenario's runs have their own 1980–2005 years. Each model's own offset from Daymet (its 1980–2009 top-N mean, selected scenario, same N, minus Daymet's) is shown too (R18, R21, R25), and the caveat gives their range and says each model's change includes its own offset.
+- R10. Near the results, the section states the offset between the models' own 1980–2009 design index (ensemble median, selected scenario, same N) and Daymet's. It also states that this offset is part of every change shown. The model data are bias-adjusted to Daymet, so the caveat explains why an offset can remain: the adjustment matches the overall distribution, but the most extreme years of each model's 1980–2009 run need not match Daymet's. It also says the offset changes with the scenario, because each scenario's runs have their own 1980–2005 years. Each model's own offset from Daymet (its 1980–2009 top-N mean, selected scenario, same N, minus Daymet's) is shown too (R18, R21, R25), and the caveat gives their range and says each model's change includes its own offset. (Revised 2026-12-10: with both scenarios shown, the caveat gives the range of the models' own offsets across both scenarios' runs, per index.)
 
 #### Summaries
 
@@ -86,18 +86,20 @@ At Fairbanks under RCP 4.5, 2030–2059, N = 3, pooling reports the design freez
 
 Revised 2026-12-09 at the user's direction: model names mean little to an engineer, so the main view shows the ensemble, not a row per model. Per-model values stay in "Show the numbers", the CSV and the distributions section.
 
-- R13. Each index has a one-row range plot. The x axis is the design index, labeled with units. Models are not named on the plot.
-- R14. A light bar runs from the lowest to the highest model design index, with both ends labeled. Each included model is an unlabeled dot on the bar, moved above or below it where dots would overlap. A dashed vertical line marks the historical design index and a solid one marks the ensemble median. Both are labeled directly with their name and value. A key under the axis explains the dots and the bar.
-- R15. The summary above each plot gives the range across the included models next to the ensemble median.
-- R16. Within one index and one N, the x axis stays the same across every scenario and preset period. It widens only when a custom period's values fall outside it. Freezing and thawing each have their own axis.
-- R17. The historical line, the ensemble-median line and the model dots can be told apart without color: dashed vs. solid, a line vs. a point, and direct labels. Freezing uses the cool blue and thawing the warm color from the existing palette. The two reference labels never overlap, even when their values are close.
-- R18. The plot's accessible name gives the median, the historical value and the models' range. There is no per-model tooltip; the per-model values are in the table (R21).
+Revised again 2026-12-10: both scenarios are shown at once, one row each.
+
+- R13. Each index has a range plot with one row per scenario (RCP 4.5, then RCP 8.5). The x axis is the design index, labeled with units. Models are not named on the plot.
+- R14. In each row a light bar runs from the lowest to the highest model design index, with both ends labeled. Each included model is an unlabeled dot on the bar, moved above or below it where dots would overlap. A short solid mark is the ensemble median, and the row is labeled with its scenario and median. One dashed vertical line through both rows marks the historical design index, labeled with its name and value. A key under the axis explains the dots, the bar and the median mark.
+- R15. The summary above each plot gives the historical baseline once, then for each scenario the ensemble median, the change and the range across the included models.
+- R16. Within one index and one N, the x axis stays the same across every preset period. It widens only when a custom period's values fall outside it. Freezing and thawing each have their own axis.
+- R17. The historical line, the ensemble-median line and the model dots can be told apart without color: dashed vs. solid, a line vs. a point, and direct labels. Freezing uses the cool blue and thawing the warm color from the existing palette. The historical label never overlaps a row label, even when the values are close.
+- R18. The plot's accessible name gives the historical value and, for each scenario, the median and the models' range. There is no per-model tooltip; the per-model values are in the table (R21).
 
 #### Secondary information
 
 - R19. A collapsed "Annual index distributions" section shows each index as exceedance curves. Each model's period values are plotted as value against the share of the period's years at or above that value, along with the Daymet 1980–2009 curve. Each model's top N years are marked. No return-period or probability wording is used.
 - R20. In the distributions section the user can highlight one model. It also has a table of each model's extreme years and their values, and the Daymet extreme years.
-- R21. "Show the numbers" has a table for each index. It lists each model's design index, its change from historical and its own 1980–2009 offset from Daymet, then the ensemble median, mean, minimum and maximum, the included-model count, and the historical value.
+- R21. "Show the numbers" has a table for each index. It lists each model's design index, its change from historical and its own 1980–2009 offset from Daymet, then the ensemble median, mean, minimum and maximum, the included-model count, and the historical value. (Revised 2026-12-10: grouped by scenario, with the historical row once at the end.)
 - R22. A collapsed "Calculation methodology" section explains, in plain language:
   - what freezing and thawing indices are and how they are calculated;
   - how the extreme years are selected, including that each annual value is a calendar-year (January–December) sum, so a freezing value takes parts of two winters;
@@ -122,7 +124,7 @@ Revised 2026-12-09 at the user's direction: model names mean little to an engine
   - the historical and ensemble-median values.
 
   The reference lines and labels are included. The tooltip is not part of the file.
-- R25. Each index can also be downloaded as a CSV. It holds each model's design index, its own 1980–2009 offset from Daymet and the years it used, the ensemble statistics, the historical value and the calculation metadata: scenario, period, N, baseline period, units and the included and excluded models.
+- R25. Each index can also be downloaded as a CSV. It holds each model's design index, its own 1980–2009 offset from Daymet and the years it used, the ensemble statistics, the historical value and the calculation metadata: scenario, period, N, baseline period, units and the included and excluded models. (Revised 2026-12-10: one CSV per index holds both scenarios, with a scenario column; Daymet appears once.)
 
 #### Quality
 

@@ -178,8 +178,8 @@ export function designIndexResult(series, { scenario, start, end, n }) {
 
 // An x-axis range for one index and N that stays put across scenarios and
 // preset periods: it covers every model design index for both scenarios and
-// all presets, plus the historical value. A custom period widens it only when
-// its values fall outside.
+// all presets, plus the historical value. A custom period ({ start, end },
+// both scenarios) widens it only when its values fall outside.
 export function stableDomain(series, n, custom) {
   const values = []
   const collect = input => {
@@ -189,8 +189,8 @@ export function stableDomain(series, n, custom) {
   }
   for (const scenario of SCENARIOS) {
     for (const [start, end] of PERIOD_PRESETS) collect({ scenario, start, end })
+    if (custom) collect({ scenario, start: custom.start, end: custom.end })
   }
-  if (custom) collect(custom)
   const historical = historicalDesignIndex(series, n).value
   if (historical !== null) values.push(historical)
   if (values.length === 0) return null
@@ -212,35 +212,39 @@ function csvField(value) {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
-// One CSV per index: metadata lines starting with "#", then a row per model,
-// the ensemble statistics and the historical value. `convert` turns °F·days
+// One CSV per index: metadata lines starting with "#", then for each scenario
+// a row per model and the ensemble statistics, and last the historical value.
+// `results` is [{ scenario: 'RCP 4.5', result }]; `convert` turns °F·days
 // into the display unit.
-export function designIndexCsv(
-  result,
-  { index, scenario, period, n, unit, convert }
-) {
+export function designIndexCsv(results, { index, period, n, unit, convert }) {
   // Rounded as the page rounds them (half away from zero), so the file
   // matches what's on screen.
   const round = v => (v === null ? '' : Number(convert(v).toFixed(0)))
   const pct = v => (v === null ? '' : Number(v.toFixed(0)))
   const years = used =>
     used.map(v => `${v.year}: ${Math.round(convert(v.dd))}`).join('; ')
-  const excluded = result.models.filter(m => m.value === null)
-  const lines = [
-    `# ${index}`,
-    `# Scenario: ${scenario}`,
-    `# Period: ${period}`,
-    `# Mean of the ${n} most extreme years per model; projected value is the ensemble median of the model design indices`,
-    `# Historical baseline: Daymet, ${BASELINE_START}–${BASELINE_END}`,
-    `# Units: ${unit}`,
-    `# Models included: ${result.ensemble.count} of ${result.ensemble.of}` +
+  const included = ({ scenario, result }) => {
+    const excluded = result.models.filter(m => m.value === null)
+    return (
+      `# Models included, ${scenario}: ${result.ensemble.count} of ${result.ensemble.of}` +
       (excluded.length
         ? ` (excluded: ${excluded
             .map(m => `${m.model}, ${reasonText(m.reason)}`)
             .join('; ')})`
-        : ''),
+        : '')
+    )
+  }
+  const lines = [
+    `# ${index}`,
+    `# Scenarios: ${results.map(r => r.scenario).join(', ')}`,
+    `# Period: ${period}`,
+    `# Mean of the ${n} most extreme years per model; projected value is the ensemble median of the model design indices`,
+    `# Historical baseline: Daymet, ${BASELINE_START}–${BASELINE_END}`,
+    `# Units: ${unit}`,
+    ...results.map(included),
   ]
   const header = [
+    'scenario',
     'model',
     'design_index',
     'change_from_historical',
@@ -249,42 +253,56 @@ export function designIndexCsv(
     'extreme_years',
     'note',
   ]
-  const rows = result.models.map(m => [
-    m.model,
-    round(m.value),
-    round(m.change.absolute),
-    pct(m.change.percent),
-    round(m.offset.absolute),
-    years(m.used),
-    m.value === null ? reasonText(m.reason) : '',
-  ])
-  const e = result.ensemble
-  const statRow = (label, value) => [label, round(value), '', '', '', '', '']
-  rows.push(
-    [
-      'Ensemble median',
-      round(e.median),
-      round(result.change.absolute),
-      pct(result.change.percent),
-      round(result.offset.absolute),
-      '',
-      result.projectedReason ? reasonText(result.projectedReason) : '',
-    ],
-    statRow('Ensemble mean', e.mean),
-    statRow('Ensemble minimum', e.min),
-    statRow('Ensemble maximum', e.max),
-    [
-      'Historical (Daymet)',
-      round(result.historical.value),
+  const rows = results.flatMap(({ scenario, result }) => {
+    const e = result.ensemble
+    const statRow = (label, value) => [
+      scenario,
+      label,
+      round(value),
       '',
       '',
       '',
-      years(result.historical.used),
-      result.historical.value === null
-        ? reasonText(result.historical.reason)
-        : '',
+      '',
+      '',
     ]
-  )
+    return [
+      ...result.models.map(m => [
+        scenario,
+        m.model,
+        round(m.value),
+        round(m.change.absolute),
+        pct(m.change.percent),
+        round(m.offset.absolute),
+        years(m.used),
+        m.value === null ? reasonText(m.reason) : '',
+      ]),
+      [
+        scenario,
+        'Ensemble median',
+        round(e.median),
+        round(result.change.absolute),
+        pct(result.change.percent),
+        round(result.offset.absolute),
+        '',
+        result.projectedReason ? reasonText(result.projectedReason) : '',
+      ],
+      statRow('Ensemble mean', e.mean),
+      statRow('Ensemble minimum', e.min),
+      statRow('Ensemble maximum', e.max),
+    ]
+  })
+  // Daymet is the same for every scenario.
+  const historical = results[0].result.historical
+  rows.push([
+    '',
+    'Historical (Daymet)',
+    round(historical.value),
+    '',
+    '',
+    '',
+    years(historical.used),
+    historical.value === null ? reasonText(historical.reason) : '',
+  ])
   return (
     [
       ...lines,

@@ -1,12 +1,6 @@
 <template>
   <ReportSection id="design-index" title="Design freezing & thawing index">
     <div class="chart-controls no-print">
-      <SegmentedControl
-        v-model="scenario"
-        label="Emissions scenario"
-        hide-label
-        :options="scenarioOptions"
-      />
       <label class="chart-select">
         <span>Period</span>
         <select v-model="periodKey" class="design-index-period">
@@ -78,41 +72,51 @@
           >
             {{ view.name }}
           </h3>
-          <p class="design-index-value">
-            <template v-if="view.result.projected !== null">
-              <span
-                class="projected-value is-size-3 has-text-weight-semibold"
-                >{{ display(view.result.projected) }}</span
-              >
-              {{ unit.dd }}
-              <span class="design-index-value-label">ensemble median</span>
-            </template>
-            <span v-else class="projected-value is-unavailable">
-              Not available: {{ reasonText(view.result.projectedReason) }}
-            </span>
-          </p>
-          <p
-            v-if="view.rangeLabels"
-            class="design-index-comparison design-index-range"
-          >
-            Range across {{ view.result.ensemble.count }} models
-            <span class="range-value has-text-weight-semibold"
-              >{{ view.rangeLabels.min }}–{{ view.rangeLabels.max }}</span
-            >
-          </p>
-          <p class="design-index-comparison">
+          <p class="design-index-comparison design-index-baseline">
             Historical baseline
             <span class="baseline-value has-text-weight-semibold">{{
-              view.result.historical.value === null
+              view.historical.value === null
                 ? '—'
-                : display(view.result.historical.value)
+                : display(view.historical.value)
             }}</span>
-            <span class="design-index-sep" aria-hidden="true">·</span>
-            Change
-            <span class="change-value has-text-weight-semibold">{{
-              view.changeText
-            }}</span>
+            {{ unit.dd }} (Daymet {{ baselineText }})
           </p>
+          <div
+            v-for="sc in view.scenarios"
+            :key="sc.key"
+            class="design-index-scenario"
+            :data-scenario="sc.key"
+          >
+            <p class="design-index-value">
+              <span class="scenario-name has-text-weight-semibold">{{
+                sc.label
+              }}</span>
+              <template v-if="sc.result.projected !== null">
+                <span class="design-index-value-label">median</span>
+                <span
+                  class="projected-value is-size-3 has-text-weight-semibold"
+                  >{{ display(sc.result.projected) }}</span
+                >
+                {{ unit.dd }}
+              </template>
+              <span v-else class="projected-value is-unavailable">
+                Not available: {{ reasonText(sc.result.projectedReason) }}
+              </span>
+            </p>
+            <p class="design-index-comparison">
+              Change
+              <span class="change-value has-text-weight-semibold">{{
+                sc.changeText
+              }}</span>
+              <template v-if="sc.rangeLabels">
+                <span class="design-index-sep" aria-hidden="true">·</span>
+                Range across {{ sc.result.ensemble.count }} models
+                <span class="range-value has-text-weight-semibold"
+                  >{{ sc.rangeLabels.min }}–{{ sc.rangeLabels.max }}</span
+                >
+              </template>
+            </p>
+          </div>
           <p v-if="view.nearZero" class="chart-note design-index-near-zero">
             No percent change: the historical value is under
             {{ display(NEAR_ZERO_HISTORICAL) }} {{ unit.dd }}.
@@ -121,10 +125,8 @@
             :title="`${view.name}, ${unit.dd}: ${inputsText}`"
             :subtitle="view.subtitle"
             :axis-label="`${view.name} (${unit.dd})`"
-            :values="view.values"
-            :range-labels="view.rangeLabels"
+            :rows="view.rows"
             :historical="view.historicalRef"
-            :median="view.medianRef"
             :domain="view.domain"
             :accent="view.accent"
             :csv="view.csv"
@@ -174,58 +176,67 @@
                 <th scope="col">Own {{ baselineText }} offset from Daymet</th>
               </tr>
             </thead>
-            <tbody class="model-rows">
-              <tr
-                v-for="model in view.result.models"
-                :key="model.model"
-                :data-model="model.model"
-              >
-                <th scope="row">{{ model.model }}</th>
-                <template v-if="model.value !== null">
-                  <td>{{ display(model.value) }}</td>
-                  <td>{{ signed(model.change.absolute) }}</td>
-                  <td>{{ percent(model.change.percent) }}</td>
-                  <td>{{ offsetCell(model.offset) }}</td>
-                </template>
-                <td v-else colspan="4">{{ reasonText(model.reason) }}</td>
-              </tr>
-            </tbody>
-            <tbody class="ensemble-rows">
-              <tr class="ensemble-median">
-                <th scope="row">
-                  Ensemble median ({{ view.result.ensemble.count }} of
-                  {{ view.result.ensemble.of }} models)
-                </th>
-                <td class="projected-value">
-                  {{ maybe(view.result.ensemble.median) }}
-                </td>
-                <td>{{ signed(view.result.change.absolute) }}</td>
-                <td class="percent-change">
-                  {{ percent(view.result.change.percent) }}
-                </td>
-                <td>{{ offsetCell(view.result.offset) }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Ensemble mean</th>
-                <td>{{ maybe(view.result.ensemble.mean) }}</td>
-                <td colspan="3"></td>
-              </tr>
-              <tr>
-                <th scope="row">Ensemble minimum</th>
-                <td>{{ maybe(view.result.ensemble.min) }}</td>
-                <td colspan="3"></td>
-              </tr>
-              <tr>
-                <th scope="row">Ensemble maximum</th>
-                <td>{{ maybe(view.result.ensemble.max) }}</td>
-                <td colspan="3"></td>
-              </tr>
+            <template v-for="sc in view.scenarios" :key="sc.key">
+              <tbody class="scenario-heading">
+                <tr>
+                  <th scope="colgroup" colspan="5">{{ sc.label }}</th>
+                </tr>
+              </tbody>
+              <tbody class="model-rows" :data-scenario="sc.key">
+                <tr
+                  v-for="model in sc.result.models"
+                  :key="model.model"
+                  :data-model="model.model"
+                >
+                  <th scope="row">{{ model.model }}</th>
+                  <template v-if="model.value !== null">
+                    <td>{{ display(model.value) }}</td>
+                    <td>{{ signed(model.change.absolute) }}</td>
+                    <td>{{ percent(model.change.percent) }}</td>
+                    <td>{{ offsetCell(model.offset) }}</td>
+                  </template>
+                  <td v-else colspan="4">{{ reasonText(model.reason) }}</td>
+                </tr>
+              </tbody>
+              <tbody class="ensemble-rows" :data-scenario="sc.key">
+                <tr class="ensemble-median">
+                  <th scope="row">
+                    Ensemble median ({{ sc.result.ensemble.count }} of
+                    {{ sc.result.ensemble.of }} models)
+                  </th>
+                  <td class="projected-value">
+                    {{ maybe(sc.result.ensemble.median) }}
+                  </td>
+                  <td>{{ signed(sc.result.change.absolute) }}</td>
+                  <td class="percent-change">
+                    {{ percent(sc.result.change.percent) }}
+                  </td>
+                  <td>{{ offsetCell(sc.result.offset) }}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Ensemble mean</th>
+                  <td>{{ maybe(sc.result.ensemble.mean) }}</td>
+                  <td colspan="3"></td>
+                </tr>
+                <tr>
+                  <th scope="row">Ensemble minimum</th>
+                  <td>{{ maybe(sc.result.ensemble.min) }}</td>
+                  <td colspan="3"></td>
+                </tr>
+                <tr>
+                  <th scope="row">Ensemble maximum</th>
+                  <td>{{ maybe(sc.result.ensemble.max) }}</td>
+                  <td colspan="3"></td>
+                </tr>
+              </tbody>
+            </template>
+            <tbody>
               <tr class="historical-row">
                 <th scope="row">
                   Historical baseline (Daymet {{ baselineText }})
                 </th>
                 <td class="baseline-value">
-                  {{ maybe(view.result.historical.value) }}
+                  {{ maybe(view.historical.value) }}
                 </td>
                 <td colspan="3"></td>
               </tr>
@@ -258,14 +269,25 @@
           <h3 class="title is-5 mb-2 chart-heading">
             Annual {{ view.annualName }}
           </h3>
-          <ExceedanceChart
-            :title="`Annual ${view.annualName}, ${unit.dd}: ${scenarioLabel}, ${periodText}, and Daymet ${baselineText}`"
-            :subtitle="view.subtitle"
-            :axis-label="`Annual ${view.annualName} (${unit.dd})`"
-            :series="view.distribution"
-            :highlight="highlight"
-            :accent="view.accent"
-          />
+          <div class="design-index-figures">
+            <div
+              v-for="sc in view.scenarios"
+              :key="sc.key"
+              class="design-index-distribution"
+              :data-scenario="sc.key"
+            >
+              <h4 class="title is-5 mb-2">{{ sc.label }}</h4>
+              <ExceedanceChart
+                :title="`Annual ${view.annualName}, ${unit.dd}: ${sc.label}, ${periodText}, and Daymet ${baselineText}`"
+                :subtitle="view.subtitle"
+                :axis-label="`Annual ${view.annualName} (${unit.dd})`"
+                :series="sc.distribution"
+                :domain="view.distributionDomain"
+                :highlight="highlight"
+                :accent="view.accent"
+              />
+            </div>
+          </div>
         </div>
         <div
           v-for="view in views"
@@ -294,27 +316,30 @@
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="model in view.result.models"
-                :key="model.model"
-                :data-model="model.model"
-              >
-                <th scope="row">{{ model.model }}, {{ scenarioLabel }}</th>
-                <td>
-                  {{
-                    model.value === null
-                      ? reasonText(model.reason)
-                      : yearsText(model.used)
-                  }}
-                </td>
-              </tr>
+              <template v-for="sc in view.scenarios" :key="sc.key">
+                <tr
+                  v-for="model in sc.result.models"
+                  :key="model.model"
+                  :data-model="model.model"
+                  :data-scenario="sc.key"
+                >
+                  <th scope="row">{{ model.model }}, {{ sc.label }}</th>
+                  <td>
+                    {{
+                      model.value === null
+                        ? reasonText(model.reason)
+                        : yearsText(model.used)
+                    }}
+                  </td>
+                </tr>
+              </template>
               <tr class="historical-row">
                 <th scope="row">Daymet, {{ baselineText }}</th>
                 <td>
                   {{
-                    view.result.historical.value === null
-                      ? reasonText(view.result.historical.reason)
-                      : yearsText(view.result.historical.used)
+                    view.historical.value === null
+                      ? reasonText(view.historical.reason)
+                      : yearsText(view.historical.used)
                   }}
                 </td>
               </tr>
@@ -343,7 +368,7 @@
           </p>
           <p>
             For each of the 9 climate models, the {{ n }} largest annual values
-            in the chosen scenario and period are averaged to give that
+            in each scenario and the chosen period are averaged to give that
             model&rsquo;s design index. The value shown for the period is the
             median of those model design indices. Picking the extreme years
             within each model, rather than from all models&rsquo; years
@@ -410,7 +435,6 @@
 import { computed, ref, watch } from 'vue'
 import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
-import SegmentedControl from '~/components/report/SegmentedControl'
 import EnsembleRangePlot from '~/components/charts/EnsembleRangePlot'
 import ExceedanceChart from '~/components/charts/ExceedanceChart'
 import { formatNumber, formatSigned, palette } from '~/utils/chart'
@@ -432,9 +456,10 @@ import {
 // section from the contents list.
 const emit = defineEmits(['failed'])
 
-const scenarioOptions = [
-  { value: 'rcp45', label: 'RCP 4.5' },
-  { value: 'rcp85', label: 'RCP 8.5' },
+// Both scenarios are shown side by side, in this order.
+const scenarios = [
+  { key: 'rcp45', label: 'RCP 4.5' },
+  { key: 'rcp85', label: 'RCP 8.5' },
 ]
 const FIRST_YEAR = 2018
 const LAST_YEAR = 2099
@@ -453,7 +478,6 @@ watch(
 const range = (start, end) =>
   Array.from({ length: end - start + 1 }, (_, i) => start + i)
 
-const scenario = ref('rcp45')
 const periodKey = ref('2030-2059')
 const customStart = ref(2030)
 const customEnd = ref(2059)
@@ -500,9 +524,6 @@ watch(periodLength, length => {
 
 const ready = computed(() => Boolean(state.freezing && state.thawing))
 
-const scenarioLabel = computed(
-  () => scenarioOptions.find(option => option.value === scenario.value).label
-)
 const periodText = computed(() =>
   period.value.start === period.value.end
     ? String(period.value.start)
@@ -510,7 +531,7 @@ const periodText = computed(() =>
 )
 const inputsText = computed(
   () =>
-    `${scenarioLabel.value}, ${periodText.value}, mean of the ${n.value} most extreme years per model`
+    `RCP 4.5 and 8.5, ${periodText.value}, mean of the ${n.value} most extreme years per model`
 )
 
 // °F·days from the API; °C·days are 5/9 of them. Differences convert the same
@@ -562,7 +583,7 @@ const modelList = computed(() =>
 )
 
 // Every year of each complete series, with its extreme years marked.
-function distribution(series, result) {
+function distribution(series, scenario, result) {
   const yearsOf = (years, start, end, used) => {
     const top = new Set(used.map(v => v.year))
     return range(start, end).map(year => ({
@@ -578,7 +599,7 @@ function distribution(series, result) {
       label: model.model,
       kind: 'model',
       values: yearsOf(
-        series[model.model][scenario.value],
+        series[model.model][scenario],
         period.value.start,
         period.value.end,
         model.used
@@ -601,15 +622,11 @@ function distribution(series, result) {
 }
 
 // Each plot's axis covers every preset under both scenarios, so it holds
-// still when the scenario or preset changes.
+// still when the preset changes.
 const domains = computed(() => {
   if (!ready.value) return {}
   const custom = period.value.custom
-    ? {
-        scenario: scenario.value,
-        start: period.value.start,
-        end: period.value.end,
-      }
+    ? { start: period.value.start, end: period.value.end }
     : undefined
   return Object.fromEntries(
     indices.map(index => [
@@ -621,68 +638,90 @@ const domains = computed(() => {
 
 const views = computed(() => {
   if (!ready.value) return []
-  const inputs = {
-    scenario: scenario.value,
-    start: period.value.start,
-    end: period.value.end,
-    n: n.value,
-  }
   return indices.map(index => {
     const series = state[index.key]
-    const result = designIndexResult(series, inputs)
-    const domain = domains.value[index.key]
+    const byScenario = scenarios.map(sc => {
+      const result = designIndexResult(series, {
+        scenario: sc.key,
+        start: period.value.start,
+        end: period.value.end,
+        n: n.value,
+      })
+      const e = result.ensemble
+      return {
+        ...sc,
+        result,
+        changeText: changeText(result.change),
+        values: result.models
+          .filter(model => model.value !== null)
+          .map(model => convert(model.value)),
+        rangeLabels:
+          e.min === null ? null : { min: display(e.min), max: display(e.max) },
+        distribution: distribution(series, sc.key, result),
+      }
+    })
+    // Daymet is the same whichever scenario.
+    const historical = byScenario[0].result.historical
     const historicalLabel =
-      result.historical.value === null
+      historical.value === null
         ? 'Historical baseline not available'
-        : `Historical baseline ${display(result.historical.value)}`
-    const medianLabel =
-      result.projected === null
-        ? 'Ensemble median not available'
-        : `Ensemble median ${display(result.projected)}`
-    const e = result.ensemble
-    const rangeLabels =
-      e.min === null ? null : { min: display(e.min), max: display(e.max) }
-    const csvMeta = {
-      index: index.name,
-      scenario: scenarioLabel.value,
-      period: periodText.value,
-      n: n.value,
-      unit: unit.value.dd,
-      convert,
-    }
+        : `Historical baseline ${display(historical.value)}`
+    const domain = domains.value[index.key]
+    const scenarioText = sc =>
+      sc.result.projected === null
+        ? `${sc.label} ensemble median not available`
+        : `${sc.label} ensemble median ${display(sc.result.projected)} ` +
+          `(${sc.result.ensemble.count} of ${sc.result.ensemble.of} models` +
+          (sc.rangeLabels
+            ? `, range ${sc.rangeLabels.min}–${sc.rangeLabels.max})`
+            : ')')
+    const distributionValues = byScenario.flatMap(sc =>
+      sc.distribution.flatMap(curve => curve.values.map(v => v.value))
+    )
     return {
       ...index,
-      result,
-      changeText: changeText(result.change),
-      nearZero:
-        result.historical.value !== null &&
-        result.projected !== null &&
-        result.change.percent === null,
-      values: result.models
-        .filter(model => model.value !== null)
-        .map(model => convert(model.value)),
-      rangeLabels,
+      historical,
+      scenarios: byScenario,
+      nearZero: byScenario.some(
+        sc =>
+          historical.value !== null &&
+          sc.result.projected !== null &&
+          sc.result.change.percent === null
+      ),
+      rows: byScenario.map(sc => ({
+        label: sc.label,
+        values: sc.values,
+        rangeLabels: sc.rangeLabels,
+        median: {
+          value:
+            sc.result.projected === null ? null : convert(sc.result.projected),
+          text:
+            sc.result.projected === null ? '' : display(sc.result.projected),
+        },
+      })),
       historicalRef: {
-        value:
-          result.historical.value === null
-            ? null
-            : convert(result.historical.value),
+        value: historical.value === null ? null : convert(historical.value),
         label: historicalLabel,
       },
-      medianRef: {
-        value: result.projected === null ? null : convert(result.projected),
-        label: medianLabel,
-      },
       domain: domain && domain.map(convert),
+      distributionDomain: distributionValues.length
+        ? [Math.min(...distributionValues), Math.max(...distributionValues)]
+        : null,
       subtitle:
-        `${inputsText.value} · ${historicalLabel} (Daymet ${baselineText}) ` +
-        `· ${medianLabel} (${result.ensemble.count} of ${result.ensemble.of} models)` +
-        (rangeLabels
-          ? ` · Models range ${rangeLabels.min}–${rangeLabels.max}`
-          : '') +
+        `${inputsText.value} · ${historicalLabel} (Daymet ${baselineText}) · ` +
+        byScenario.map(scenarioText).join(' · ') +
         ` · ${unit.value.dd}`,
-      csv: () => designIndexCsv(result, csvMeta),
-      distribution: distribution(series, result),
+      csv: () =>
+        designIndexCsv(
+          byScenario.map(sc => ({ scenario: sc.label, result: sc.result })),
+          {
+            index: index.name,
+            period: periodText.value,
+            n: n.value,
+            unit: unit.value.dd,
+            convert,
+          }
+        ),
     }
   })
 })
@@ -692,9 +731,14 @@ const views = computed(() => {
 const excluded = computed(() => {
   const names = new Map()
   for (const view of views.value) {
-    for (const model of view.result.models) {
-      if (model.value === null && model.reason === 'incomplete') {
-        names.set(model.model, [...(names.get(model.model) ?? []), view.name])
+    for (const sc of view.scenarios) {
+      for (const model of sc.result.models) {
+        if (model.value === null && model.reason === 'incomplete') {
+          names.set(model.model, [
+            ...(names.get(model.model) ?? []),
+            `${view.name.toLowerCase()}, ${sc.label}`,
+          ])
+        }
       }
     }
   }
@@ -704,8 +748,7 @@ const exclusionText = computed(() => {
   if (excluded.value.size === 0) return ''
   const total = modelList.value.length
   const parts = [...excluded.value].map(
-    ([model, names]) =>
-      `${model} (${names.map(name => name.toLowerCase()).join(' and ')})`
+    ([model, names]) => `${model} (${names.join('; ')})`
   )
   return (
     `${total - excluded.value.size} of ${total} models used: ` +
@@ -726,19 +769,21 @@ function rangeText(values) {
   return lo === hi ? percent(lo) : `${percent(lo)} to ${percent(hi)}`
 }
 
+// How far the models' own 1980–2009 values sit from Daymet's, across every
+// model run of both scenarios.
 const offsetSummary = computed(() => {
   const clauses = views.value
-    .filter(view => view.result.offset.percent !== null)
-    .map(view => {
-      const pcts = view.result.models
-        .map(model => model.offset.percent)
-        .filter(value => value !== null)
-      return (
-        `their ${view.name.toLowerCase()} by a median ` +
-        `${percent(view.result.offset.percent)} ` +
-        `(${rangeText(pcts)} across models)`
-      )
-    })
+    .map(view => ({
+      view,
+      pcts: view.scenarios
+        .flatMap(sc => sc.result.models.map(model => model.offset.percent))
+        .filter(value => value !== null),
+    }))
+    .filter(({ pcts }) => pcts.length)
+    .map(
+      ({ view, pcts }) =>
+        `their ${view.name.toLowerCase()} by ${rangeText(pcts)}`
+    )
   if (clauses.length === 0) {
     return (
       `Each model’s own ${baselineText} value also differs from Daymet’s, ` +
@@ -747,10 +792,10 @@ const offsetSummary = computed(() => {
     )
   }
   return (
-    `Under ${scenarioLabel.value}, the models’ own ${baselineText} values ` +
-    `differ from Daymet’s: ${clauses.join(', and ')}. That much of each ` +
-    'change comes from the model’s starting point rather than projected ' +
-    'climate change.'
+    `Across both scenarios’ model runs, the models’ own ${baselineText} ` +
+    `values differ from Daymet’s: ${clauses.join(', and ')}. That much of ` +
+    'each change comes from the model’s starting point rather than ' +
+    'projected climate change.'
   )
 })
 

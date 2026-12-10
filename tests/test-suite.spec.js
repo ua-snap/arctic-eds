@@ -544,14 +544,23 @@ test.describe('Design freezing and thawing index', () => {
   const section = page => page.locator('section#design-index')
   const figure = (page, index) =>
     section(page).locator(`.design-index-figure[data-index="${index}"]`)
-  const projected = (page, index) =>
-    figure(page, index).locator('.projected-value')
+  // One summary per scenario under each index.
+  const scenario = (page, index, key = 'rcp45') =>
+    figure(page, index).locator(
+      `.design-index-scenario[data-scenario="${key}"]`
+    )
+  const projected = (page, index, key) =>
+    scenario(page, index, key).locator('.projected-value')
   const baseline = (page, index) =>
     figure(page, index).locator('.baseline-value')
-  const change = (page, index) => figure(page, index).locator('.change-value')
+  const change = (page, index, key) =>
+    scenario(page, index, key).locator('.change-value')
+  const range = (page, index, key) =>
+    scenario(page, index, key).locator('.range-value')
   const plot = (page, index) => figure(page, index).locator('svg.chart')
+  const plotRow = (page, index, label) =>
+    plot(page, index).locator(`.scenario-row[data-scenario="${label}"]`)
   const dots = (page, index) => plot(page, index).locator('.model-point')
-  const range = (page, index) => figure(page, index).locator('.range-value')
   const tickLabels = async (page, index) =>
     plot(page, index).locator('text.tick-label').allTextContents()
   const results = (page, index) =>
@@ -590,10 +599,9 @@ test.describe('Design freezing and thawing index', () => {
       page.locator('.report-toc li:has(a[href="#temperature-indices"]) + li a')
     ).toHaveAttribute('href', '#design-index')
 
-    // Inputs default to RCP 4.5, 2030-2059, 3 extreme years.
-    await expect(
-      section(page).getByRole('radio', { name: 'RCP 4.5' })
-    ).toBeChecked()
+    // Both scenarios are shown, so there's no scenario to choose. Inputs
+    // default to 2030-2059 and 3 extreme years.
+    await expect(section(page).getByRole('radio')).toHaveCount(0)
     await expect(section(page).getByLabel('Period')).toHaveValue('2030-2059')
     await expect(
       section(page).getByLabel('Extreme years averaged')
@@ -610,6 +618,11 @@ test.describe('Design freezing and thawing index', () => {
     await expect(baseline(page, 'freezing')).toHaveText('1,200')
     await expect(change(page, 'freezing')).toHaveText('+300 (+25%)')
     await expect(range(page, 'freezing')).toHaveText('1,100–1,900')
+    // RCP 8.5: model design indices 2,100 ... 2,900, median 2,500.
+    await expect(projected(page, 'freezing', 'rcp85')).toHaveText('2,500')
+    await expect(change(page, 'freezing', 'rcp85')).toHaveText('+1,300 (+108%)')
+    await expect(range(page, 'freezing', 'rcp85')).toHaveText('2,100–2,900')
+    await expect(baseline(page, 'freezing')).toHaveCount(1)
 
     // Thawing: every model 2,000 against a zero baseline, so there's an
     // absolute change but no percent.
@@ -629,37 +642,52 @@ test.describe('Design freezing and thawing index', () => {
     )
   })
 
-  test('Each plot has a dot per model and the range', async ({ page }) => {
+  test('Each plot has a row per scenario with a dot per model', async ({
+    page,
+  }) => {
     await openSection(page)
 
     for (const index of ['freezing', 'thawing']) {
-      await expect(dots(page, index)).toHaveCount(9)
+      await expect(dots(page, index)).toHaveCount(18)
+      for (const label of ['RCP 4.5', 'RCP 8.5']) {
+        await expect(
+          plotRow(page, index, label).locator('.model-point')
+        ).toHaveCount(9)
+        await expect(
+          plotRow(page, index, label).locator('.reference-median')
+        ).toHaveCount(1)
+      }
       // The models aren't named on the plot.
       for (const model of MODELS) {
         await expect(plot(page, index)).not.toContainText(model)
       }
     }
-    await expect(plot(page, 'freezing').locator('.range-labels')).toHaveText(
-      /1,100\s*1,900/
+    const rcp45 = plotRow(page, 'freezing', 'RCP 4.5')
+    const rcp85 = plotRow(page, 'freezing', 'RCP 8.5')
+    await expect(rcp45.locator('.row-label')).toHaveText(
+      /RCP 4.5\s*· median 1,500/
     )
+    await expect(rcp85.locator('.row-label')).toHaveText(
+      /RCP 8.5\s*· median 2,500/
+    )
+    await expect(rcp45.locator('.range-labels')).toHaveText(/1,100\s*1,900/)
+    await expect(rcp85.locator('.range-labels')).toHaveText(/2,100\s*2,900/)
+    // One historical line through both rows.
+    await expect(
+      plot(page, 'freezing').locator('.reference-historical')
+    ).toHaveCount(1)
     await expect(
       plot(page, 'freezing').locator('.reference-historical')
     ).toContainText('1,200')
-    await expect(
-      plot(page, 'freezing').locator('.reference-median')
-    ).toContainText('1,500')
     await expect(plot(page, 'freezing')).toHaveAttribute(
       'aria-label',
-      /Ensemble median 1,500\. Historical baseline 1,200\. 9 models range from 1,100 to 1,900\./
+      /Historical baseline 1,200\. RCP 4.5: ensemble median 1,500; 9 models range from 1,100 to 1,900\. RCP 8.5: ensemble median 2,500; 9 models range from 2,100 to 2,900\./
     )
 
+    // The axis stays put when the preset period changes.
     const before = await tickLabels(page, 'freezing')
-    await section(page).getByRole('radio', { name: 'RCP 8.5' }).click()
-    // RCP 8.5: model design indices 2,100 ... 2,900, median 2,500.
-    await expect(projected(page, 'freezing')).toHaveText('2,500')
-    await expect(range(page, 'freezing')).toHaveText('2,100–2,900')
-    await expect(baseline(page, 'freezing')).toHaveText('1,200')
-    // The axis stays put when only the scenario changes.
+    await section(page).getByLabel('Period').selectOption('2070-2099')
+    await expect(projected(page, 'freezing')).toHaveText('1,000')
     await expect(plot(page, 'freezing').locator('text.tick-label')).toHaveText(
       before
     )
@@ -674,42 +702,54 @@ test.describe('Design freezing and thawing index', () => {
     })
     await openSection(page, freezingIndexIncomplete)
 
-    await expect(dots(page, 'freezing')).toHaveCount(8)
+    // CCSM4 is missing a year under RCP 4.5 only.
+    await expect(
+      plotRow(page, 'freezing', 'RCP 4.5').locator('.model-point')
+    ).toHaveCount(8)
+    await expect(
+      plotRow(page, 'freezing', 'RCP 8.5').locator('.model-point')
+    ).toHaveCount(9)
     await expect(range(page, 'freezing')).toHaveText('1,100–1,900')
-    await expect(figure(page, 'freezing')).toContainText(
+    await expect(scenario(page, 'freezing')).toContainText(
       'Range across 8 models'
+    )
+    await expect(scenario(page, 'freezing', 'rcp85')).toContainText(
+      'Range across 9 models'
     )
 
     // The other 8: (1,500 + 1,600) / 2.
     await expect(projected(page, 'freezing')).toHaveText('1,550')
     const note = section(page).locator('.design-index-exclusions')
     await expect(note).toContainText('8 of 9 models')
-    await expect(note).toContainText('CCSM4')
+    await expect(note).toContainText('CCSM4 (design freezing index, RCP 4.5)')
     expect(warnings.some(text => text.includes('CCSM4'))).toBe(true)
 
     await showNumbers(page)
     await expect(results(page, 'freezing')).toContainText('(8 of 9 models)')
   })
 
-  test('Reference labels stay apart when the values coincide', async ({
+  test('The historical label stays clear of the row labels when the values coincide', async ({
     page,
   }) => {
+    // Historical 1,500, the same as the RCP 4.5 median.
     await openSection(page, freezingIndexNearEqual)
 
     const historical = plot(page, 'freezing').locator(
       '.reference-historical text'
     )
-    const median = plot(page, 'freezing').locator('.reference-median text')
     await expect(historical).toBeVisible()
-    await expect(median).toBeVisible()
     const a = await historical.boundingBox()
-    const b = await median.boundingBox()
-    const overlap =
-      a.x < b.x + b.width &&
-      b.x < a.x + a.width &&
-      a.y < b.y + b.height &&
-      b.y < a.y + a.height
-    expect(overlap).toBe(false)
+    for (const label of ['RCP 4.5', 'RCP 8.5']) {
+      const b = await plotRow(page, 'freezing', label)
+        .locator('.row-label')
+        .boundingBox()
+      const overlap =
+        a.x < b.x + b.width &&
+        b.x < a.x + a.width &&
+        a.y < b.y + b.height &&
+        b.y < a.y + a.height
+      expect(overlap).toBe(false)
+    }
   })
 
   test('Without a historical value nothing is drawn for it', async ({
@@ -719,12 +759,13 @@ test.describe('Design freezing and thawing index', () => {
 
     await expect(baseline(page, 'freezing')).toHaveText('—')
     await expect(change(page, 'freezing')).toHaveText('—')
+    await expect(change(page, 'freezing', 'rcp85')).toHaveText('—')
     await expect(
       plot(page, 'freezing').locator('.reference-historical')
     ).toHaveCount(0)
     await expect(
       plot(page, 'freezing').locator('.reference-median')
-    ).toHaveCount(1)
+    ).toHaveCount(2)
     await expect(plot(page, 'freezing')).toHaveAttribute(
       'aria-label',
       /Historical baseline not available/
@@ -745,7 +786,9 @@ test.describe('Design freezing and thawing index', () => {
       section(page).locator('.design-index-period-note')
     ).toContainText('This period has 5 years')
     // 2040-2044 holds none of the RCP 4.5 plants: every model is 1,000.
+    // Under RCP 8.5 the 2040-2042 plants count.
     await expect(projected(page, 'freezing')).toHaveText('1,000')
+    await expect(projected(page, 'freezing', 'rcp85')).not.toHaveText('1,000')
   })
 
   test('End year follows a later start year', async ({ page }) => {
@@ -789,20 +832,32 @@ test.describe('Design freezing and thawing index', () => {
 
     const svg = await read('SVG')
     expect(svg).toContain('Design freezing index')
-    expect(svg).toContain('RCP 4.5, 2030–2059')
+    expect(svg).toContain('RCP 4.5 and 8.5, 2030–2059')
     expect(svg).toContain('3 most extreme years')
     expect(svg).toContain('1980–2009')
     expect(svg).toContain('Historical baseline 1,200')
-    expect(svg).toContain('Ensemble median 1,500')
-    expect(svg).toContain('Models range 1,100–1,900')
+    // The subtitle wraps onto several lines; read it as one.
+    const text = svg.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    expect(text).toContain(
+      'RCP 4.5 ensemble median 1,500 (9 of 9 models, range 1,100–1,900)'
+    )
+    expect(text).toContain(
+      'RCP 8.5 ensemble median 2,500 (9 of 9 models, range 2,100–2,900)'
+    )
     expect(svg).toContain('One dot per climate model')
 
     const csv = await read('CSV')
     expect(csv).toMatch(/^# /)
-    expect(csv).toContain('Models included: 9 of 9')
-    const header = csv.split('\n').find(line => line.startsWith('model,'))
+    expect(csv).toContain('Models included, RCP 4.5: 9 of 9')
+    expect(csv).toContain('Models included, RCP 8.5: 9 of 9')
+    const header = csv
+      .split('\n')
+      .find(line => line.startsWith('scenario,model,'))
     expect(header).toBeTruthy()
-    for (const model of MODELS) expect(csv).toContain(`\n${model},`)
+    for (const model of MODELS) {
+      expect(csv).toContain(`\nRCP 4.5,${model},`)
+      expect(csv).toContain(`\nRCP 8.5,${model},`)
+    }
   })
 
   test('The detail sections start closed', async ({ page }) => {
@@ -816,7 +871,7 @@ test.describe('Design freezing and thawing index', () => {
 
     await showNumbers(page)
     const table = results(page, 'freezing')
-    await expect(table.locator('tbody.model-rows tr')).toHaveCount(9)
+    await expect(table.locator('tbody.model-rows tr')).toHaveCount(18)
     for (const label of [
       'Ensemble median (9 of 9 models)',
       'Ensemble mean',
@@ -826,11 +881,21 @@ test.describe('Design freezing and thawing index', () => {
     ]) {
       await expect(table).toContainText(label)
     }
-    await expect(table.locator('.ensemble-median')).toContainText('1,500')
+    await expect(
+      table.locator(
+        'tbody.ensemble-rows[data-scenario="rcp45"] .ensemble-median'
+      )
+    ).toContainText('1,500')
+    await expect(
+      table.locator(
+        'tbody.ensemble-rows[data-scenario="rcp85"] .ensemble-median'
+      )
+    ).toContainText('2,500')
 
     await distributions.locator('summary').click()
+    // One chart per index and scenario.
     const charts = distributions.locator('svg.chart')
-    await expect(charts).toHaveCount(2)
+    await expect(charts).toHaveCount(4)
     await expect(charts.first().locator('path.is-highlighted')).toHaveCount(0)
     await distributions.getByLabel('Highlight model').selectOption('MIROC5')
     await expect(

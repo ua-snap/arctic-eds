@@ -382,45 +382,62 @@ test('the stable axis domain covers every preset and scenario, and widens for a 
   assert.deepEqual(domain, [1000, 8000])
   // 2018–2027 isn't a preset; with N = 10 every year counts, including the
   // low one, so the domain widens to take in MIROC5's lower mean.
-  const widened = stableDomain(series, 10, {
-    scenario: 'rcp45',
-    start: 2018,
-    end: 2027,
-  })
+  const widened = stableDomain(series, 10, { start: 2018, end: 2027 })
   assert.ok(widened[0] < 1000)
 })
 
-test('the CSV has metadata lines and one row per model, excluded models included', () => {
+test('the CSV has metadata lines and, per scenario, one row per model, excluded models included', () => {
   const series = stepped()
   delete series.MIROC5.rcp45['2045']
-  const result = designIndexResult(series, inputs)
-  const csv = designIndexCsv(result, {
-    index: 'Design freezing index',
-    scenario: 'RCP 4.5',
-    period: '2030–2059',
-    n: 3,
-    unit: '°F·days',
-    convert: v => v,
-  })
+  const csv = designIndexCsv(
+    [
+      { scenario: 'RCP 4.5', result: designIndexResult(series, inputs) },
+      {
+        scenario: 'RCP 8.5',
+        result: designIndexResult(series, { ...inputs, scenario: 'rcp85' }),
+      },
+    ],
+    {
+      index: 'Design freezing index',
+      period: '2030–2059',
+      n: 3,
+      unit: '°F·days',
+      convert: v => v,
+    }
+  )
   const lines = csv.trim().split('\n')
   const comments = lines.filter(line => line.startsWith('#'))
-  const header = lines.find(line => line.startsWith('model,'))
+  const header = lines.find(line => line.startsWith('scenario,model,'))
   const rows = lines.slice(lines.indexOf(header) + 1)
   assert.ok(comments.some(line => line.includes('Design freezing index')))
-  assert.ok(comments.some(line => line.includes('RCP 4.5')))
+  assert.ok(comments.some(line => line.includes('RCP 4.5, RCP 8.5')))
   assert.ok(comments.some(line => line.includes('1980–2009')))
   assert.ok(comments.some(line => line.includes('°F·days')))
-  assert.ok(comments.some(line => line.includes('8 of 9')))
-  assert.ok(comments.some(line => line.includes('MIROC5')))
-  const modelRows = rows.filter(row =>
-    SORTED.some(m => row.startsWith(m + ','))
-  )
-  assert.equal(modelRows.length, 9)
   assert.ok(
-    modelRows.find(row => row.startsWith('MIROC5,')).includes('no data')
+    comments.some(
+      line => line.includes('RCP 4.5: 8 of 9') && line.includes('MIROC5')
+    )
   )
-  assert.ok(rows.some(row => row.startsWith('Ensemble median,')))
-  assert.ok(rows.some(row => row.startsWith('Historical (Daymet),')))
+  assert.ok(comments.some(line => line.includes('RCP 8.5: 9 of 9')))
+  for (const scenario of ['RCP 4.5', 'RCP 8.5']) {
+    const modelRows = rows.filter(row =>
+      SORTED.some(m => row.startsWith(`${scenario},${m},`))
+    )
+    assert.equal(modelRows.length, 9)
+    assert.ok(rows.some(row => row.startsWith(`${scenario},Ensemble median,`)))
+  }
+  assert.ok(
+    rows.find(row => row.startsWith('RCP 4.5,MIROC5,')).includes('no data')
+  )
+  assert.ok(
+    !rows.find(row => row.startsWith('RCP 8.5,MIROC5,')).includes('no data')
+  )
+  // Daymet once, after both scenarios.
+  assert.equal(
+    rows.filter(row => row.startsWith(',Historical (Daymet),')).length,
+    1
+  )
+  assert.ok(rows.at(-1).startsWith(',Historical (Daymet),'))
 })
 
 test('the CSV rounds a negative half change as the page does', () => {
@@ -435,9 +452,8 @@ test('the CSV rounds a negative half change as the page does', () => {
   })
   const result = designIndexResult(series, { ...inputs, n: 2 })
   assert.equal(result.change.absolute, -12.5)
-  const csv = designIndexCsv(result, {
+  const csv = designIndexCsv([{ scenario: 'RCP 4.5', result }], {
     index: 'Design freezing index',
-    scenario: 'RCP 4.5',
     period: '2030–2059',
     n: 2,
     unit: '°F·days',
@@ -445,6 +461,6 @@ test('the CSV rounds a negative half change as the page does', () => {
   })
   const median = csv
     .split('\n')
-    .find(line => line.startsWith('Ensemble median,'))
-  assert.equal(median.split(',')[2], '-13')
+    .find(line => line.startsWith('RCP 4.5,Ensemble median,'))
+  assert.equal(median.split(',')[3], '-13')
 })
