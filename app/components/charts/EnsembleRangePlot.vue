@@ -51,7 +51,7 @@
           :x="refs.historical.x"
           :y="refs.historical.y"
           :text-anchor="refs.historical.anchor"
-          :fill="palette.muted"
+          :fill="palette.ink"
         >
           {{ historical.label }}
         </text>
@@ -89,12 +89,12 @@
         </text>
       </g>
 
-      <g v-if="range" class="range-labels" :fill="palette.muted">
+      <g v-if="range" class="range-labels" :fill="palette.ink">
         <text
           v-for="label in rangeText"
           :key="label.text"
           :x="label.x"
-          :y="rowBottom + 14"
+          :y="rowBottom + TEXT_SIZE - 2"
           :text-anchor="label.anchor"
         >
           {{ label.text }}
@@ -102,45 +102,45 @@
       </g>
 
       <text
-        v-for="tick in x.ticks"
+        v-for="tick in labeledTicks"
         :key="`label-${tick}`"
         class="tick-label"
         :x="xScale(tick)"
-        :y="axisY + 10"
+        :y="axisY + TEXT_SIZE - 2"
         text-anchor="middle"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
-        {{ formatNumber(tick, tickDigits(x.ticks)) }}
+        {{ tickText(tick) }}
       </text>
       <text
         :x="(plotLeft + plotRight) / 2"
-        :y="axisY + 30"
+        :y="axisY + TEXT_SIZE - 2 + TEXT_LINE"
         text-anchor="middle"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
         {{ axisLabel }}
       </text>
 
-      <g class="range-key" :transform="`translate(${plotLeft}, ${axisY + 50})`">
+      <g class="range-key" :transform="`translate(${plotLeft}, ${keyTop})`">
         <circle
           cx="5"
-          cy="-4"
+          cy="-7"
           r="4.5"
           :fill="accent"
           stroke="#fff"
           stroke-width="1.5"
         />
-        <text x="14" :fill="palette.muted">One dot per climate model</text>
+        <text x="14" :fill="palette.ink">One dot per climate model</text>
         <rect
           :x="key.x"
-          :y="key.y - 8"
+          :y="key.y - 11"
           width="18"
           height="8"
           rx="4"
           :fill="accent"
           fill-opacity="0.22"
         />
-        <text :x="key.x + 24" :y="key.y" :fill="palette.muted">
+        <text :x="key.x + 24" :y="key.y" :fill="palette.ink">
           Lowest to highest model
         </text>
       </g>
@@ -156,10 +156,19 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import ChartDownload from '~/components/charts/ChartDownload'
 import { scaleLinear } from 'd3-scale'
-import { formatNumber, niceTicks, palette, tickDigits } from '~/utils/chart'
+import {
+  formatNumber,
+  maxTextWidth,
+  niceTicks,
+  palette,
+  TEXT_LINE,
+  TEXT_SIZE,
+  textWidth,
+  tickDigits,
+} from '~/utils/chart'
 
 const props = defineProps({
   // Accessible name for the chart, and the title of its downloads.
@@ -188,19 +197,15 @@ const box = ref(null)
 const svgEl = ref(null)
 const width = useElementWidth(box)
 
-// Text widths from the page's font once mounted; a per-character estimate
-// while rendering on the server.
-const ctx = shallowRef(null)
+// Text widths are measured, so wait for the browser before laying out labels.
+const mounted = ref(false)
 onMounted(() => {
-  ctx.value = document.createElement('canvas').getContext('2d')
+  mounted.value = true
 })
-function textWidth(text, weight = 400) {
-  if (!ctx.value) return text.length * 7
-  ctx.value.font = `${weight} 12px 'IBM Plex Sans', sans-serif`
-  return ctx.value.measureText(text).width
-}
 
-const bandRowHeight = 18
+// A little over one text line: Firefox's text boxes are taller than the
+// glyphs, and the two reference labels must not touch.
+const bandRowHeight = TEXT_LINE + 2
 const plotLeft = 12
 const plotRight = computed(() => width.value - 12)
 
@@ -223,17 +228,33 @@ const x = computed(() => {
   }
   return niceTicks(lo, hi, width.value < 480 ? 3 : 5)
 })
-const xScale = computed(() =>
-  scaleLinear()
-    .domain([x.value.min, x.value.max])
-    .range([plotLeft + 8, plotRight.value - 8])
+const tickText = tick => formatNumber(tick, tickDigits(x.value.ticks))
+// The end tick labels are centered on their ticks, so the scale leaves half
+// a label's width at each side.
+const tickWidth = computed(() =>
+  mounted.value ? maxTextWidth(x.value.ticks.map(tickText)) : 0
 )
+const xScale = computed(() => {
+  const pad = Math.max(8, tickWidth.value / 2)
+  return scaleLinear()
+    .domain([x.value.min, x.value.max])
+    .range([plotLeft + pad, plotRight.value - pad])
+})
+// Every other tick label when they'd crowd each other.
+const labeledTicks = computed(() => {
+  const ticks = x.value.ticks
+  if (ticks.length < 3) return ticks
+  const spacing = Math.abs(xScale.value(ticks[1]) - xScale.value(ticks[0]))
+  return spacing < tickWidth.value + 16
+    ? ticks.filter((_, i) => i % 2 === 0)
+    : ticks
+})
 
 // Labels sit in a band above the row, centered on their line and kept inside
 // the plot near either edge. The median's label drops to a second row only
 // when it would overlap the historical one.
 function place(px, text, weight) {
-  const w = textWidth(text, weight)
+  const w = mounted.value ? textWidth(text, weight) : 0
   const anchor =
     px > plotRight.value - w / 2
       ? 'end'
@@ -249,7 +270,7 @@ const refs = computed(() => {
       ? null
       : {
           ...place(xScale.value(reference.value), reference.label, weight),
-          y: bandRowHeight - 4,
+          y: bandRowHeight - 6,
         }
   const historical = at(props.historical, 400)
   const median = at(props.median, 600)
@@ -282,11 +303,14 @@ const dots = computed(() => {
   return placed
 })
 
-const plotTop = computed(() => bandHeight.value + 8)
+const plotTop = computed(() => bandHeight.value + 4)
 const rowY = computed(() => plotTop.value + 22)
 const rowBottom = computed(() => rowY.value + 22)
-const axisY = computed(() => rowBottom.value + 22)
-const height = computed(() => axisY.value + 58 + key.value.y)
+// The range's end labels sit between the row and the axis.
+const axisY = computed(() => rowBottom.value + TEXT_LINE + 4)
+// Tick labels, the axis label, then the key.
+const keyTop = computed(() => axisY.value + TEXT_SIZE - 2 + 2 * TEXT_LINE + 8)
+const height = computed(() => keyTop.value + key.value.y + 8)
 
 // The range's ends are labeled under the bar, or once as "low–high" when
 // the two labels wouldn't fit apart.
@@ -315,7 +339,7 @@ const rangeText = computed(() => {
 const key = computed(() => {
   const x = 14 + textWidth('One dot per climate model') + 20
   const fits = x + 24 + textWidth('Lowest to highest model') <= width.value - 24
-  return fits ? { x, y: 0 } : { x: 0, y: 18 }
+  return fits ? { x, y: 0 } : { x: 0, y: TEXT_LINE }
 })
 
 const ariaLabel = computed(() => {

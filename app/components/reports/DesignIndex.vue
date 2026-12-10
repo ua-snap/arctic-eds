@@ -58,9 +58,7 @@
       <p>
         The annual degree-day data for this section couldn&rsquo;t be loaded.
       </p>
-      <button type="button" class="button is-small" @click="load">
-        Try again
-      </button>
+      <button type="button" class="button" @click="load">Try again</button>
     </div>
     <p v-else-if="!ready" class="design-index-loading" role="status">
       Loading the annual degree-day series&hellip;
@@ -74,14 +72,18 @@
           class="design-index-figure"
           :data-index="view.key"
         >
-          <h3 :id="`design-${view.key}-index`" class="chart-heading">
+          <h3
+            :id="`design-${view.key}-index`"
+            class="title is-5 mb-2 chart-heading"
+          >
             {{ view.name }}
           </h3>
           <p class="design-index-value">
             <template v-if="view.result.projected !== null">
-              <span class="projected-value">{{
-                display(view.result.projected)
-              }}</span>
+              <span
+                class="projected-value is-size-3 has-text-weight-semibold"
+                >{{ display(view.result.projected) }}</span
+              >
               {{ unit.dd }}
               <span class="design-index-value-label">ensemble median</span>
             </template>
@@ -94,20 +96,22 @@
             class="design-index-comparison design-index-range"
           >
             Range across {{ view.result.ensemble.count }} models
-            <span class="range-value"
+            <span class="range-value has-text-weight-semibold"
               >{{ view.rangeLabels.min }}–{{ view.rangeLabels.max }}</span
             >
           </p>
           <p class="design-index-comparison">
             Historical baseline
-            <span class="baseline-value">{{
+            <span class="baseline-value has-text-weight-semibold">{{
               view.result.historical.value === null
                 ? '—'
                 : display(view.result.historical.value)
             }}</span>
             <span class="design-index-sep" aria-hidden="true">·</span>
             Change
-            <span class="change-value">{{ view.changeText }}</span>
+            <span class="change-value has-text-weight-semibold">{{
+              view.changeText
+            }}</span>
           </p>
           <p v-if="view.nearZero" class="chart-note design-index-near-zero">
             No percent change: the historical value is under
@@ -141,7 +145,7 @@
       </p>
 
       <details class="chart-table">
-        <summary>Show the numbers</summary>
+        <summary class="has-text-weight-semibold">Show the numbers</summary>
         <div
           v-for="view in views"
           :key="view.key"
@@ -230,7 +234,9 @@
       </details>
 
       <details class="chart-table design-index-distributions">
-        <summary>Annual index distributions</summary>
+        <summary class="has-text-weight-semibold">
+          Annual index distributions
+        </summary>
         <div class="chart-controls design-index-highlight no-print">
           <label class="chart-select">
             <span>Highlight model</span>
@@ -248,7 +254,9 @@
           class="chart-group"
           :data-index="view.key"
         >
-          <h3 class="chart-heading">Annual {{ view.annualName }}</h3>
+          <h3 class="title is-5 mb-2 chart-heading">
+            Annual {{ view.annualName }}
+          </h3>
           <ExceedanceChart
             :title="`Annual ${view.annualName}, ${unit.dd}: ${scenarioLabel}, ${periodText}, and Daymet ${baselineText}`"
             :subtitle="view.subtitle"
@@ -314,7 +322,9 @@
       </details>
 
       <details class="chart-table design-index-method">
-        <summary>Calculation methodology</summary>
+        <summary class="has-text-weight-semibold">
+          Calculation methodology
+        </summary>
         <div class="design-index-method-text">
           <p>
             The freezing index is the sum of daily degrees below freezing over a
