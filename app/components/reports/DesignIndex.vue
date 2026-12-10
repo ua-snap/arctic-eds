@@ -32,7 +32,7 @@
         </label>
       </template>
       <label class="chart-select">
-        <span>Extreme years averaged</span>
+        <span>Years averaged</span>
         <select v-model.number="n" class="design-index-n">
           <option v-for="count in counts" :key="count" :value="count">
             {{ count }}
@@ -72,49 +72,34 @@
           >
             {{ view.name }}
           </h3>
-          <p class="design-index-comparison design-index-baseline">
-            Historical baseline
-            <span class="baseline-value has-text-weight-semibold">{{
-              view.historical.value === null
-                ? '—'
-                : display(view.historical.value)
-            }}</span>
-            {{ unit.dd }} (Daymet {{ baselineText }})
-          </p>
-          <div
-            v-for="sc in view.scenarios"
-            :key="sc.key"
-            class="design-index-scenario"
-            :data-scenario="sc.key"
-          >
-            <p class="design-index-value">
-              <span class="scenario-name has-text-weight-semibold">{{
-                sc.label
+          <div class="design-index-summary">
+            <p>
+              Historical baseline
+              <span class="baseline-value">{{
+                view.historical.value === null
+                  ? '—'
+                  : display(view.historical.value)
               }}</span>
+              {{ unit.dd }} (Daymet {{ baselineText }})
+            </p>
+            <p
+              v-for="sc in view.scenarios"
+              :key="sc.key"
+              class="design-index-scenario"
+              :data-scenario="sc.key"
+            >
+              {{ sc.label }}:
               <template v-if="sc.result.projected !== null">
-                <span class="design-index-value-label">median</span>
-                <span
-                  class="projected-value is-size-3 has-text-weight-semibold"
-                  >{{ display(sc.result.projected) }}</span
-                >
-                {{ unit.dd }}
+                median
+                <span class="projected-value">{{
+                  display(sc.result.projected)
+                }}</span>
+                {{ unit.dd }}, change
+                <span class="change-value">{{ sc.changeText }}</span>
               </template>
               <span v-else class="projected-value is-unavailable">
-                Not available: {{ reasonText(sc.result.projectedReason) }}
+                not available, {{ reasonText(sc.result.projectedReason) }}
               </span>
-            </p>
-            <p class="design-index-comparison">
-              Change
-              <span class="change-value has-text-weight-semibold">{{
-                sc.changeText
-              }}</span>
-              <template v-if="sc.rangeLabels">
-                <span class="design-index-sep" aria-hidden="true">·</span>
-                Range across {{ sc.result.ensemble.count }} models
-                <span class="range-value has-text-weight-semibold"
-                  >{{ sc.rangeLabels.min }}–{{ sc.rangeLabels.max }}</span
-                >
-              </template>
             </p>
           </div>
           <p v-if="view.nearZero" class="chart-note design-index-near-zero">
