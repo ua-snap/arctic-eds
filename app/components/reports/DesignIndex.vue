@@ -149,6 +149,7 @@
         <div
           v-for="view in views"
           :key="view.key"
+          v-scroll-region
           class="table-container design-index-results"
           :data-index="view.key"
         >
@@ -269,6 +270,7 @@
         <div
           v-for="view in views"
           :key="view.key"
+          v-scroll-region
           class="table-container design-index-years"
           :data-index="view.key"
         >

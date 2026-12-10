@@ -40,10 +40,10 @@
       <text
         v-for="(line, i) in yLabelLines"
         :key="line"
-        :x="4"
-        :y="yLabelTop + i * 14"
+        :x="0"
+        :y="yLabelTop + i * TEXT_LINE"
         dominant-baseline="hanging"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
         {{ line }}
       </text>
@@ -61,7 +61,7 @@
           :y="yScale(tick)"
           text-anchor="end"
           dominant-baseline="middle"
-          :fill="palette.muted"
+          :fill="palette.ink"
         >
           {{ tick }}%
         </text>
@@ -87,7 +87,7 @@
           :r="s.style.markRadius"
           :fill="s.style.markFill"
           :fill-opacity="s.style.markOpacity"
-          :stroke="s.highlighted ? '#fff' : undefined"
+          :stroke="s.highlighted ? palette.paper : undefined"
           :stroke-width="s.highlighted ? 1.5 : undefined"
         />
       </g>
@@ -100,7 +100,7 @@
         dominant-baseline="middle"
         :fill="palette.ink"
         font-weight="600"
-        stroke="#fff"
+        :stroke="palette.paper"
         stroke-width="3"
         paint-order="stroke"
       >
@@ -108,20 +108,20 @@
       </text>
 
       <text
-        v-for="tick in x.ticks"
+        v-for="tick in labeledTicks"
         :key="`x-${tick}`"
         :x="xScale(tick)"
-        :y="plotBottom + 16"
+        :y="plotBottom + TEXT_SIZE + 2"
         text-anchor="middle"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
-        {{ formatNumber(tick, tickDigits(x.ticks)) }}
+        {{ tickText(tick) }}
       </text>
       <text
         :x="(m.left + plotRight) / 2"
-        :y="height - 4"
+        :y="plotBottom + TEXT_SIZE + 2 + TEXT_LINE"
         text-anchor="middle"
-        :fill="palette.muted"
+        :fill="palette.ink"
       >
         {{ axisLabel }}
       </text>
@@ -135,7 +135,16 @@ import { computed, ref } from 'vue'
 import ChartDownload from '~/components/charts/ChartDownload'
 import { scaleLinear } from 'd3-scale'
 import { curveStepBefore, line } from 'd3-shape'
-import { formatNumber, niceTicks, palette, tickDigits } from '~/utils/chart'
+import {
+  formatNumber,
+  maxTextWidth,
+  niceTicks,
+  palette,
+  TEXT_LINE,
+  TEXT_SIZE,
+  textWidth,
+  tickDigits,
+} from '~/utils/chart'
 
 const props = defineProps({
   // Accessible name for the chart and title of its downloads.
@@ -160,8 +169,6 @@ const narrow = computed(() => width.value < 480)
 const plotHeight = 200
 const yTicks = [0, 25, 50, 75, 100]
 const legendSample = 18
-// Rough width of a 12px character, for laying out the legend.
-const charWidth = 6.6
 
 const highlighted = computed(() =>
   props.series.find(s => s.kind === 'model' && s.key === props.highlight)
@@ -182,8 +189,8 @@ const ariaLabel = computed(() => {
     : text
 })
 
-// Legend items, right-aligned in one row; under 480 px the highlighted
-// model moves to a second row.
+// Legend items, left to right from the chart's left edge, starting a new
+// row when one would run past the right edge.
 const legend = computed(() => {
   const items = []
   if (historical.value) {
@@ -207,36 +214,51 @@ const legend = computed(() => {
       strokeWidth: 2.5,
     })
   }
-  const rows = narrow.value ? [items.slice(0, 2), items.slice(2)] : [items]
-  return rows.flatMap((row, r) => {
-    let right = width.value - 12
-    return row
-      .reverse()
-      .map(item => {
-        const w = legendSample + 5 + item.text.length * charWidth
-        const placed = { ...item, x: right - w, y: 8 + r * 18 }
-        right -= w + 16
-        return placed
-      })
-      .reverse()
+  let left = 0
+  let row = 0
+  return items.map(item => {
+    const w = legendSample + 5 + textWidth(item.text)
+    if (left > 0 && left + w > width.value) {
+      left = 0
+      row++
+    }
+    const placed = { ...item, x: left, y: TEXT_LINE / 2 + row * TEXT_LINE, row }
+    left += w + 20
+    return placed
   })
 })
-const legendRows = computed(() => (narrow.value && highlighted.value ? 2 : 1))
-
-const yLabelLines = computed(() =>
-  narrow.value
-    ? ['Share of years in the period', 'at or above this value']
-    : ['Share of years in the period at or above this value']
+const legendRows = computed(
+  () => Math.max(0, ...legend.value.map(item => item.row)) + 1
 )
-const yLabelTop = computed(() => legendRows.value * 18 + 6)
+
+// The y axis label, wrapped to the chart's width.
+const yLabelLines = computed(() => {
+  const lines = []
+  let current = ''
+  for (const word of 'Share of years in the period at or above this value'.split(
+    ' '
+  )) {
+    const next = current ? `${current} ${word}` : word
+    if (current && textWidth(next) > width.value) {
+      lines.push(current)
+      current = word
+    } else {
+      current = next
+    }
+  }
+  return [...lines, current]
+})
+const yLabelTop = computed(() => legendRows.value * TEXT_LINE + 8)
 
 const m = computed(() => ({
-  top: yLabelTop.value + yLabelLines.value.length * 14 + 12,
-  left: 44,
+  // Room for half of the top tick label above the plot.
+  top: yLabelTop.value + yLabelLines.value.length * TEXT_LINE + TEXT_SIZE / 2,
+  left: maxTextWidth(yTicks.map(tick => `${tick}%`)) + 8,
 }))
-const plotRight = computed(() => width.value - 12)
+const plotRight = computed(() => width.value - 1)
 const plotBottom = computed(() => m.value.top + plotHeight)
-const height = computed(() => plotBottom.value + 40)
+// Tick labels, then the axis label.
+const height = computed(() => plotBottom.value + TEXT_SIZE + 2 + TEXT_LINE + 8)
 
 const x = computed(() => {
   const values = props.series.flatMap(s => s.values.map(v => v.value))
@@ -246,11 +268,26 @@ const x = computed(() => {
     narrow.value ? 3 : 5
   )
 })
-const xScale = computed(() =>
-  scaleLinear()
+const tickText = tick => formatNumber(tick, tickDigits(x.value.ticks))
+// The end tick labels are centered on their ticks, so the scale is inset by
+// half a label at each end; on the left that also keeps the first one clear
+// of the y tick labels.
+const tickWidth = computed(() => maxTextWidth(x.value.ticks.map(tickText)))
+const xScale = computed(() => {
+  const pad = Math.max(6, tickWidth.value / 2)
+  return scaleLinear()
     .domain([x.value.min, x.value.max])
-    .range([m.value.left + 6, plotRight.value - 6])
-)
+    .range([m.value.left + pad, plotRight.value - pad])
+})
+// Every other tick label when they'd crowd each other.
+const labeledTicks = computed(() => {
+  const ticks = x.value.ticks
+  if (ticks.length < 3) return ticks
+  const spacing = Math.abs(xScale.value(ticks[1]) - xScale.value(ticks[0]))
+  return spacing < tickWidth.value + 16
+    ? ticks.filter((_, i) => i % 2 === 0)
+    : ticks
+})
 const yScale = computed(() =>
   scaleLinear().domain([0, 100]).range([plotBottom.value, m.value.top])
 )
@@ -339,9 +376,9 @@ const directLabel = computed(() => {
   const px = xScale.value(end.value)
   const py = yScale.value(end.share)
   const text = highlighted.value.label
-  const fits = px + 8 + text.length * charWidth <= plotRight.value
+  const fits = px + 8 + textWidth(text, 600) <= plotRight.value
   return fits
     ? { text, x: px + 8, y: py, anchor: 'start' }
-    : { text, x: px, y: py - 14, anchor: 'end' }
+    : { text, x: px, y: py - TEXT_LINE / 2 - 4, anchor: 'end' }
 })
 </script>
