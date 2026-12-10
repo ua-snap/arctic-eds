@@ -203,9 +203,9 @@ onMounted(() => {
   mounted.value = true
 })
 
-// A little over one text line: Firefox's text boxes are taller than the
-// glyphs, and the two reference labels must not touch.
-const bandRowHeight = TEXT_LINE + 2
+// The page's line height (30px) rather than TEXT_LINE: Firefox's text boxes
+// are about that tall, and the two reference labels' boxes must not touch.
+const bandRowHeight = TEXT_LINE + 4
 const plotLeft = 12
 const plotRight = computed(() => width.value - 12)
 
