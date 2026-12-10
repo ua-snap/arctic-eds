@@ -3,7 +3,8 @@
     <section class="section">
       <div class="container is-max-widescreen">
         <h1 class="title is-1 is-size-2-mobile is-spaced">
-          Climate projections for engineering design in Alaska
+          Use scientific data to support engineering and landscape management in
+          Alaska
         </h1>
         <p class="subtitle is-4">
           Enter a site to see how air temperature, freezing and thawing indexes,

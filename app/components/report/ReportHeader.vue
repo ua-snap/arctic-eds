@@ -5,7 +5,7 @@
       :viewBox="`0 0 ${outline.width} ${outline.height}`"
       aria-hidden="true"
     >
-      <path :d="outline.path" fill="#dfe3e7" />
+      <path :d="outline.path" />
       <circle :cx="dot[0]" :cy="dot[1]" r="4" :fill="palette.warm" />
     </svg>
     <div class="report-title">

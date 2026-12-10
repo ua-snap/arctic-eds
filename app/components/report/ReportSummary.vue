@@ -270,7 +270,7 @@ function position(row, change) {
 </script>
 
 <style lang="scss" scoped>
-$bar: #4a5159;
+$bar: var(--muted);
 $rule: var(--rule);
 
 // Set off from the sections by spacing and the table's own rules, not a card.
@@ -353,7 +353,7 @@ $rule: var(--rule);
     top: 2px;
     width: 2px;
     height: 22px;
-    background: #7f878f;
+    background: var(--muted);
   }
   .range-bar {
     top: 7px;
@@ -366,7 +366,7 @@ $rule: var(--rule);
     top: 6px;
     width: 14px;
     height: 14px;
-    border: 2px solid #fff;
+    border: 2px solid var(--bulma-white);
     border-radius: 7px;
     background: $bar;
   }

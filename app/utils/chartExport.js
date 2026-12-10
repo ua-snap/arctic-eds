@@ -92,7 +92,7 @@ function compose(svg, { title, source, legend = [] }) {
     'font-family': FONT,
     'font-size': TEXT_SIZE,
   })
-  out.append(el('rect', { width: '100%', height: '100%', fill: '#fff' }))
+  out.append(el('rect', { width: '100%', height: '100%', fill: palette.paper }))
 
   const heading = el('text', {
     x: PAD,
@@ -187,7 +187,7 @@ export async function downloadJpeg(svg, filename, options) {
       height,
       pixelRatio: 2,
       quality: 0.92,
-      backgroundColor: '#fff',
+      backgroundColor: palette.paper,
     })
     save(await (await fetch(url)).blob(), `${filename}.jpg`)
   } finally {

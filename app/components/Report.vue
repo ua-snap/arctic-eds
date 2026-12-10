@@ -274,7 +274,7 @@ onMounted(() => {
 // The site's neutrals (main.scss), as Sass names for this file.
 $line: var(--rule);
 $ink: var(--ink);
-$primary: #3d5d7c;
+$primary: var(--bulma-primary);
 $selected: var(--ink);
 $control-border: var(--rule-strong);
 $hover: var(--shade);
@@ -319,6 +319,11 @@ $hover: var(--shade);
   flex: none;
   width: 5rem;
   height: auto;
+
+  // The state outline, in the rule color, behind the site's dot.
+  path {
+    fill: $line;
+  }
 }
 .report-title {
   flex: 1 1 18rem;
@@ -366,7 +371,7 @@ $hover: var(--shade);
   flex: 1 1 auto;
   padding: 0.35rem 0.8rem;
   border: 0;
-  background: #fff;
+  background: var(--bulma-white);
   font: inherit;
   color: $ink;
   white-space: nowrap;
@@ -377,7 +382,7 @@ $hover: var(--shade);
   }
   &[data-state='checked'] {
     background: $selected;
-    color: #fff;
+    color: var(--bulma-white);
   }
 }
 
@@ -440,7 +445,7 @@ $hover: var(--shade);
     padding: 0.3rem 0.5rem;
     border: 1px solid $control-border;
     border-radius: 6px;
-    background: #fff;
+    background: var(--bulma-white);
     font: inherit;
     color: $ink;
   }

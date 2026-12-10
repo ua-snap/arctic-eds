@@ -10,6 +10,7 @@ import { area, line } from 'd3-shape'
 // labeled or tabled.
 export const palette = {
   ink: '#1d2329',
+  paper: '#ffffff',
   muted: '#59626b',
   grid: '#e8ebee',
   axis: '#c5ccd3',
@@ -29,7 +30,7 @@ export const palette = {
 }
 
 // Chart text is the site's body size, Bulma's is-size-5 (1.25rem), so it
-// reads like the page around it (see docs/anti-slop-checklist.md). The SVG inherits it from the page;
+// reads like the page around it (see docs/anti-slop-context.md). The SVG inherits it from the page;
 // these are the same numbers for layout and for downloaded files.
 export const TEXT_SIZE = 20
 // Distance between two stacked labels.

@@ -17,7 +17,7 @@
   gap: 0.25rem 1.5rem;
   padding: 0.4rem 1rem;
   background: var(--ink);
-  color: #fff;
+  color: var(--bulma-white);
 
   span + span {
     padding-left: 1.5rem;

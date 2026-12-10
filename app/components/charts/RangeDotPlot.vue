@@ -70,7 +70,7 @@
           :cy="barY(i)"
           r="5"
           :fill="colors(i).dot"
-          stroke="#fff"
+          :stroke="palette.paper"
           stroke-width="1.5"
         />
         <text

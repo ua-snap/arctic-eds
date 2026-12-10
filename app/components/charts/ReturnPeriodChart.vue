@@ -68,7 +68,7 @@
           :cy="point[1]"
           r="3.5"
           :fill="s.color"
-          stroke="#fff"
+          :stroke="palette.paper"
           stroke-width="1.5"
         />
       </g>

@@ -1,7 +1,9 @@
 <template>
   <!--
     The terms people meet in a report, each with a short definition. Moved
-    as-is from the home page, where they read as too technical.
+    from the home page, where they read as too technical. Emissions
+    scenario, downscaling and bias correction are left to the glossary's
+    longer entries (and their anchors), so no term is defined twice.
   -->
   <dl class="terms">
     <div v-for="concept in concepts" :key="concept.term">
@@ -27,21 +29,6 @@ const concepts = [
     term: 'Range across models',
     definition:
       'The spread from the lowest to the highest projection. A wide range means the models disagree, which is worth designing around.',
-  },
-  {
-    term: 'Emissions scenario',
-    definition:
-      'An assumed path for future greenhouse gas emissions. Reports use RCP 4.5 (lower), 6.0 and 8.5 (higher).',
-  },
-  {
-    term: 'Downscaling',
-    definition:
-      'Turning coarse global model output into higher-resolution data, for more detail on local conditions.',
-  },
-  {
-    term: 'Bias correction',
-    definition:
-      'Adjusting model output for its systematic errors, so it better matches observations.',
   },
   {
     term: 'Grid cell',
