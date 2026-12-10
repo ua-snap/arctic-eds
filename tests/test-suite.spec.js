@@ -88,7 +88,7 @@ test('Check header links', async ({ page }) => {
   await page.click('.navbar-brand a')
   await expect(page.locator('h1')).toHaveCount(1)
   await expect(page.locator('h1')).toContainText(
-    'Climate projections for engineering design in Alaska'
+    'Use scientific data to support engineering and landscape management'
   )
 })
 
