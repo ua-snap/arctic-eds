@@ -1,10 +1,11 @@
 <template>
   <div ref="box">
     <!--
-      One index on one row: a bar from the lowest to the highest model, a dot
-      per model (unlabeled; spread vertically where they would overlap), a
-      solid line at the ensemble median and a dashed line at the historical
-      baseline, each labeled directly.
+      One row per scenario: a bar from the lowest to the highest model, a dot
+      per model (unlabeled; spread vertically where they would overlap) and a
+      solid mark at the ensemble median, with the scenario and median written
+      above the bar and the range's ends under it. A dashed line at the
+      historical baseline runs through every row.
     -->
     <svg
       ref="svgEl"
@@ -25,80 +26,114 @@
         :stroke="palette.grid"
       />
 
-      <rect
-        v-if="range"
-        class="model-range"
-        :x="xScale(range.min)"
-        :y="rowY - 4"
-        :width="Math.max(0, xScale(range.max) - xScale(range.min))"
-        height="8"
-        rx="4"
-        :fill="accent"
-        fill-opacity="0.22"
-      />
-
-      <g v-if="refs.historical" class="reference-historical">
+      <g v-if="historicalRef" class="reference-historical">
         <line
-          :x1="refs.historical.x"
-          :x2="refs.historical.x"
+          :x1="historicalRef.x"
+          :x2="historicalRef.x"
           :y1="plotTop - 2"
-          :y2="rowBottom"
+          :y2="plotBottom"
           :stroke="palette.muted"
           stroke-width="1.5"
           stroke-dasharray="4 3"
         />
         <text
-          :x="refs.historical.x"
-          :y="refs.historical.y"
-          :text-anchor="refs.historical.anchor"
+          :x="historicalRef.x"
+          :y="TEXT_LINE - 6"
+          :text-anchor="historicalRef.anchor"
           :fill="palette.ink"
         >
           {{ historical.label }}
         </text>
       </g>
 
-      <circle
-        v-for="(dot, i) in dots"
-        :key="i"
-        class="model-point"
-        :cx="dot.x"
-        :cy="rowY + dot.dy"
-        r="4.5"
-        :fill="accent"
-        :stroke="palette.paper"
-        stroke-width="1.5"
-      />
-
-      <g v-if="refs.median" class="reference-median">
-        <line
-          :x1="refs.median.x"
-          :x2="refs.median.x"
-          :y1="plotTop - 2"
-          :y2="rowBottom"
-          :stroke="palette.ink"
-          stroke-width="2"
+      <g
+        v-for="row in laidOut"
+        :key="row.label"
+        class="scenario-row"
+        :data-scenario="row.label"
+      >
+        <!-- Paper behind the labels, so the historical line doesn't run
+          through them. -->
+        <rect
+          :x="plotLeft"
+          :y="row.top + 2"
+          :width="row.labelWidth + 4"
+          :height="TEXT_LINE - 2"
+          :fill="palette.paper"
         />
         <text
-          :x="refs.median.x"
-          :y="refs.median.y"
-          :text-anchor="refs.median.anchor"
+          class="row-label"
+          :x="plotLeft"
+          :y="row.top + TEXT_LINE - 6"
           :fill="palette.ink"
-          font-weight="600"
+          :stroke="palette.paper"
+          stroke-width="4"
+          paint-order="stroke"
         >
-          {{ median.label }}
+          <tspan font-weight="600">{{ row.label }}</tspan>
+          <tspan v-if="row.median.value != null">
+            · median {{ row.median.text }}
+          </tspan>
         </text>
-      </g>
 
-      <g v-if="range" class="range-labels" :fill="palette.ink">
-        <text
-          v-for="label in rangeText"
-          :key="label.text"
-          :x="label.x"
-          :y="rowBottom + TEXT_SIZE - 2"
-          :text-anchor="label.anchor"
-        >
-          {{ label.text }}
-        </text>
+        <rect
+          v-if="row.range"
+          class="model-range"
+          :x="xScale(row.range.min)"
+          :y="row.barY - 4"
+          :width="Math.max(0, xScale(row.range.max) - xScale(row.range.min))"
+          height="8"
+          rx="4"
+          :fill="accent"
+          fill-opacity="0.22"
+        />
+
+        <circle
+          v-for="(dot, i) in row.dots"
+          :key="i"
+          class="model-point"
+          :cx="dot.x"
+          :cy="row.barY + dot.dy"
+          r="4.5"
+          :fill="accent"
+          :stroke="palette.paper"
+          stroke-width="1.5"
+        />
+
+        <line
+          v-if="row.median.value != null"
+          class="reference-median"
+          :x1="xScale(row.median.value)"
+          :x2="xScale(row.median.value)"
+          :y1="row.barY - 20"
+          :y2="row.barY + 20"
+          :stroke="palette.ink"
+          stroke-width="2.5"
+        />
+
+        <g v-if="row.range" class="range-labels" :fill="palette.ink">
+          <rect
+            v-for="label in row.ends"
+            :key="`bg-${label.text}`"
+            :x="label.start - 2"
+            :y="row.barY + 24"
+            :width="label.end - label.start + 4"
+            :height="TEXT_LINE - 4"
+            :fill="palette.paper"
+          />
+          <text
+            v-for="label in row.ends"
+            :key="label.text"
+            :x="label.x"
+            :y="row.barY + 22 + TEXT_SIZE - 2"
+            :text-anchor="label.anchor"
+            :stroke="palette.paper"
+            stroke-width="4"
+            paint-order="stroke"
+          >
+            {{ label.text }}
+          </text>
+        </g>
       </g>
 
       <text
@@ -122,27 +157,41 @@
       </text>
 
       <g class="range-key" :transform="`translate(${plotLeft}, ${keyTop})`">
-        <circle
-          cx="5"
-          cy="-7"
-          r="4.5"
-          :fill="accent"
-          :stroke="palette.paper"
-          stroke-width="1.5"
-        />
-        <text x="14" :fill="palette.ink">One dot per climate model</text>
-        <rect
-          :x="key.x"
-          :y="key.y - 11"
-          width="18"
-          height="8"
-          rx="4"
-          :fill="accent"
-          fill-opacity="0.22"
-        />
-        <text :x="key.x + 24" :y="key.y" :fill="palette.ink">
-          Lowest to highest model
-        </text>
+        <g
+          v-for="item in key.items"
+          :key="item.text"
+          :transform="`translate(${item.x}, ${item.y})`"
+        >
+          <circle
+            v-if="item.kind === 'dot'"
+            cx="5"
+            cy="-7"
+            r="4.5"
+            :fill="accent"
+            :stroke="palette.paper"
+            stroke-width="1.5"
+          />
+          <rect
+            v-else-if="item.kind === 'bar'"
+            x="0"
+            y="-11"
+            width="18"
+            height="8"
+            rx="4"
+            :fill="accent"
+            fill-opacity="0.22"
+          />
+          <line
+            v-else
+            x1="5"
+            x2="5"
+            y1="-17"
+            y2="3"
+            :stroke="palette.ink"
+            stroke-width="2.5"
+          />
+          <text :x="item.sample + 6" :fill="palette.ink">{{ item.text }}</text>
+        </g>
       </g>
     </svg>
 
@@ -177,14 +226,13 @@ const props = defineProps({
   subtitle: String,
   // Drawn under the tick labels, e.g. "Design freezing index (°F·days)".
   axisLabel: String,
-  // Design index of each included model, in display units.
-  values: Array,
-  // { min, max } display strings for the ends of the range.
-  rangeLabels: Object,
-  // { value, label } for the historical baseline and the ensemble median;
-  // a null value leaves that reference out.
+  // One per scenario: { label: 'RCP 4.5', values (each included model's
+  // design index, display units), median: { value, text } with text the
+  // value as written,
+  // rangeLabels: { min, max } display strings, or null }.
+  rows: Array,
+  // { value, label } for the historical baseline; a null value leaves it out.
   historical: Object,
-  median: Object,
   // Shared x domain [min, max], so the plot holds still across inputs.
   domain: Array,
   // The index's color.
@@ -202,26 +250,17 @@ const mounted = ref(false)
 onMounted(() => {
   mounted.value = true
 })
+const measure = (text, weight) => (mounted.value ? textWidth(text, weight) : 0)
 
-// The page's line height (30px) rather than TEXT_LINE: Firefox's text boxes
-// are about that tall, and the two reference labels' boxes must not touch.
-const bandRowHeight = TEXT_LINE + 4
-const plotLeft = 12
-const plotRight = computed(() => width.value - 12)
-
-const range = computed(() =>
-  props.values.length
-    ? { min: Math.min(...props.values), max: Math.max(...props.values) }
-    : null
-)
+const plotLeft = 0
+const plotRight = computed(() => width.value)
 
 const x = computed(() => {
   let [lo, hi] = props.domain ?? []
   if (!props.domain) {
     const all = [
-      ...props.values,
+      ...props.rows.flatMap(row => [...row.values, row.median.value]),
       props.historical.value,
-      props.median.value,
     ].filter(v => v != null)
     lo = all.length ? Math.min(...all) : 0
     hi = all.length ? Math.max(...all) : 1
@@ -250,11 +289,9 @@ const labeledTicks = computed(() => {
     : ticks
 })
 
-// Labels sit in a band above the row, centered on their line and kept inside
-// the plot near either edge. The median's label drops to a second row only
-// when it would overlap the historical one.
-function place(px, text, weight) {
-  const w = mounted.value ? textWidth(text, weight) : 0
+// A label centered on px, kept inside the plot near either edge.
+function place(px, text, weight = 400) {
+  const w = measure(text, weight)
   const anchor =
     px > plotRight.value - w / 2
       ? 'end'
@@ -264,35 +301,20 @@ function place(px, text, weight) {
   const start = anchor === 'start' ? px : anchor === 'end' ? px - w : px - w / 2
   return { x: px, anchor, start, end: start + w }
 }
-const refs = computed(() => {
-  const at = (reference, weight) =>
-    reference.value == null
-      ? null
-      : {
-          ...place(xScale.value(reference.value), reference.label, weight),
-          y: bandRowHeight - 6,
-        }
-  const historical = at(props.historical, 400)
-  const median = at(props.median, 600)
-  if (
-    historical &&
-    median &&
-    median.start < historical.end + 8 &&
-    historical.start < median.end + 8
-  ) {
-    median.y += bandRowHeight
-  }
-  return { historical, median }
-})
-const bandHeight = computed(() =>
-  refs.value.median?.y > bandRowHeight ? 2 * bandRowHeight : bandRowHeight
+
+// The historical label sits in a band above the rows, at its line.
+const historicalRef = computed(() =>
+  props.historical.value == null
+    ? null
+    : place(xScale.value(props.historical.value), props.historical.label)
 )
+const plotTop = computed(() => (historicalRef.value ? TEXT_LINE + 8 : 4))
 
 // Dots that would overlap move to alternating lanes above and below the bar.
 const LANES = [0, -8, 8, -16, 16]
-const dots = computed(() => {
+function spread(values) {
   const placed = []
-  for (const value of [...props.values].sort((a, b) => a - b)) {
+  for (const value of [...values].sort((a, b) => a - b)) {
     const px = xScale.value(value)
     const lane =
       LANES.find(
@@ -301,53 +323,96 @@ const dots = computed(() => {
     placed.push({ x: px, dy: lane })
   }
   return placed
-})
-
-const plotTop = computed(() => bandHeight.value + 4)
-const rowY = computed(() => plotTop.value + 22)
-const rowBottom = computed(() => rowY.value + 22)
-// The range's end labels sit between the row and the axis.
-const axisY = computed(() => rowBottom.value + TEXT_LINE + 4)
-// Tick labels, the axis label, then the key.
-const keyTop = computed(() => axisY.value + TEXT_SIZE - 2 + 2 * TEXT_LINE + 8)
-const height = computed(() => keyTop.value + key.value.y + 8)
+}
 
 // The range's ends are labeled under the bar, or once as "low–high" when
 // the two labels wouldn't fit apart.
-const rangeText = computed(() => {
-  if (!range.value) return []
-  const { min, max } = props.rangeLabels
-  const lo = place(xScale.value(range.value.min), min, 400)
-  const hi = place(xScale.value(range.value.max), max, 400)
-  if (min === max) return [{ text: min, x: lo.x, anchor: lo.anchor }]
+function ends(range, labels) {
+  if (!range) return []
+  const { min, max } = labels
+  const lo = place(xScale.value(range.min), min)
+  const hi = place(xScale.value(range.max), max)
+  if (min === max) return [{ text: min, ...lo }]
   if (hi.start < lo.end + 8) {
-    const both = `${min}–${max}`
-    const mid = place(
-      (xScale.value(range.value.min) + xScale.value(range.value.max)) / 2,
-      both,
-      400
+    const both = place(
+      (xScale.value(range.min) + xScale.value(range.max)) / 2,
+      `${min}–${max}`
     )
-    return [{ text: both, x: mid.x, anchor: mid.anchor }]
+    return [{ text: `${min}–${max}`, ...both }]
   }
   return [
-    { text: min, x: lo.x, anchor: lo.anchor },
-    { text: max, x: hi.x, anchor: hi.anchor },
+    { text: min, ...lo },
+    { text: max, ...hi },
   ]
-})
+}
 
-// The key's second item wraps to its own line when the row is too narrow.
+// Each row: its label line, the bar with room for the dots' lanes, then the
+// range's end labels.
+const ROW_HEIGHT = TEXT_LINE + 26 + 22 + TEXT_LINE + 6
+const laidOut = computed(() =>
+  props.rows.map((row, i) => {
+    const top = plotTop.value + i * ROW_HEIGHT
+    const range = row.values.length
+      ? { min: Math.min(...row.values), max: Math.max(...row.values) }
+      : null
+    return {
+      ...row,
+      top,
+      barY: top + TEXT_LINE + 26,
+      range,
+      dots: spread(row.values),
+      labelWidth:
+        measure(row.label, 600) +
+        (row.median.value == null
+          ? 0
+          : measure(` · median ${row.median.text}`)),
+      ends: ends(range, row.rangeLabels),
+    }
+  })
+)
+const plotBottom = computed(
+  () => plotTop.value + props.rows.length * ROW_HEIGHT - 6
+)
+const axisY = computed(() => plotBottom.value + 4)
+// Tick labels, the axis label, then the key.
+const keyTop = computed(() => axisY.value + TEXT_SIZE - 2 + 2 * TEXT_LINE + 8)
+
+// The key's items run left to right and wrap when the row is too narrow.
 const key = computed(() => {
-  const x = 14 + textWidth('One dot per climate model') + 20
-  const fits = x + 24 + textWidth('Lowest to highest model') <= width.value - 24
-  return fits ? { x, y: 0 } : { x: 0, y: TEXT_LINE }
+  const items = [
+    { kind: 'dot', text: 'One dot per climate model', sample: 10 },
+    { kind: 'bar', text: 'Lowest to highest model', sample: 18 },
+    { kind: 'median', text: 'Ensemble median', sample: 10 },
+  ]
+  let left = 0
+  let row = 0
+  const placed = items.map(item => {
+    const w = item.sample + 6 + measure(item.text)
+    if (left > 0 && left + w > width.value) {
+      left = 0
+      row++
+    }
+    const at = { ...item, x: left, y: row * TEXT_LINE }
+    left += w + 20
+    return at
+  })
+  return { items: placed, rows: row + 1 }
 })
+const height = computed(
+  () => keyTop.value + (key.value.rows - 1) * TEXT_LINE + 8
+)
 
 const ariaLabel = computed(() => {
-  const parts = [props.title, props.median.label, props.historical.label]
-  if (range.value) {
-    parts.push(
-      `${props.values.length} models range from ${props.rangeLabels.min} to ${props.rangeLabels.max}`
-    )
+  const parts = [props.title, props.historical.label]
+  for (const row of props.rows) {
+    const range = row.rangeLabels
+      ? `; ${row.values.length} models range from ${row.rangeLabels.min} to ${row.rangeLabels.max}`
+      : ''
+    const median =
+      row.median.value == null
+        ? 'ensemble median not available'
+        : `ensemble median ${row.median.text}`
+    parts.push(`${row.label}: ${median}${range}`)
   }
   return parts.join('. ') + '.'
 })
