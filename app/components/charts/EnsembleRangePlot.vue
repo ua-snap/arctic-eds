@@ -65,7 +65,7 @@
         :cy="rowY + dot.dy"
         r="4.5"
         :fill="accent"
-        stroke="#fff"
+        :stroke="palette.paper"
         stroke-width="1.5"
       />
 
@@ -127,7 +127,7 @@
           cy="-7"
           r="4.5"
           :fill="accent"
-          stroke="#fff"
+          :stroke="palette.paper"
           stroke-width="1.5"
         />
         <text x="14" :fill="palette.ink">One dot per climate model</text>

@@ -17,12 +17,7 @@
     >
       JPEG
     </button>
-    <button
-      v-if="csv"
-      type="button"
-      class="button is-small is-text"
-      @click="saveCsv"
-    >
+    <button v-if="csv" type="button" class="button is-text" @click="saveCsv">
       CSV
     </button>
     <span v-if="failed" class="has-text-danger" role="alert">
