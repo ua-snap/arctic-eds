@@ -553,8 +553,15 @@ test.describe('Design freezing and thawing index', () => {
     scenario(page, index, key).locator('.projected-value')
   const baseline = (page, index) =>
     figure(page, index).locator('.baseline-value')
-  const change = (page, index, key) =>
-    scenario(page, index, key).locator('.change-value')
+  // The change is in the numbers table's ensemble-median row: the absolute
+  // change, then the percent.
+  const ensembleCells = (page, index, key = 'rcp45') =>
+    section(page).locator(
+      `.design-index-results[data-index="${index}"] tbody.ensemble-rows[data-scenario="${key}"] .ensemble-median td`
+    )
+  const change = (page, index, key) => ensembleCells(page, index, key).nth(1)
+  const percentChange = (page, index, key) =>
+    ensembleCells(page, index, key).nth(2)
   const plot = (page, index) => figure(page, index).locator('svg.chart')
   const plotRow = (page, index, label) =>
     plot(page, index).locator(`.scenario-row[data-scenario="${label}"]`)
@@ -612,13 +619,21 @@ test.describe('Design freezing and thawing index', () => {
     // the baseline). Change +300, +25%.
     await expect(projected(page, 'freezing')).toHaveText('1,500')
     await expect(baseline(page, 'freezing')).toHaveText('1,200')
-    await expect(change(page, 'freezing')).toHaveText('+300 (+25%)')
-    await expect(scenario(page, 'freezing')).toHaveText(
-      /^\s*Moderate warming:\s+median\s+1,500\s+°F·days,\s+change\s+\+300 \(\+25%\)\s*$/
+    await expect(change(page, 'freezing')).toHaveText('+300')
+    await expect(percentChange(page, 'freezing')).toHaveText('+25%')
+    // One sentence, like the other sections' text.
+    const summary = await figure(page, 'freezing')
+      .locator('.design-index-summary')
+      .innerText()
+    expect(summary.replace(/\s+/g, ' ').trim()).toBe(
+      'The historical baseline (1980–2009) design freezing index is 1,200 °F·days. ' +
+        'In a moderate warming scenario the median projection is 1,500 °F·days, ' +
+        'and in a future extremes scenario the median projection is 2,500 °F·days.'
     )
     // RCP 8.5: model design indices 2,100 ... 2,900, median 2,500.
     await expect(projected(page, 'freezing', 'rcp85')).toHaveText('2,500')
-    await expect(change(page, 'freezing', 'rcp85')).toHaveText('+1,300 (+108%)')
+    await expect(change(page, 'freezing', 'rcp85')).toHaveText('+1,300')
+    await expect(percentChange(page, 'freezing', 'rcp85')).toHaveText('+108%')
     // The range is left to the plot.
     await expect(figure(page, 'freezing')).not.toContainText('Range across')
     await expect(baseline(page, 'freezing')).toHaveCount(1)
@@ -628,9 +643,14 @@ test.describe('Design freezing and thawing index', () => {
     await expect(projected(page, 'thawing')).toHaveText('2,000')
     await expect(baseline(page, 'thawing')).toHaveText('0')
     await expect(change(page, 'thawing')).toHaveText('+2,000')
+    await expect(percentChange(page, 'thawing')).toHaveText('—')
+    // The note explaining the missing percent sits with the numbers.
+    await expect(
+      results(page, 'thawing').locator('.design-index-near-zero')
+    ).toHaveCount(1)
     await expect(
       figure(page, 'thawing').locator('.design-index-near-zero')
-    ).toBeVisible()
+    ).toHaveCount(0)
 
     // Every model counts, so nothing is flagged.
     await expect(section(page).locator('.design-index-exclusions')).toHaveCount(
@@ -757,7 +777,7 @@ test.describe('Design freezing and thawing index', () => {
   }) => {
     await openSection(page, freezingIndexNoHistorical)
 
-    await expect(baseline(page, 'freezing')).toHaveText('—')
+    await expect(baseline(page, 'freezing')).toHaveText('not available')
     await expect(change(page, 'freezing')).toHaveText('—')
     await expect(change(page, 'freezing', 'rcp85')).toHaveText('—')
     await expect(
@@ -815,7 +835,8 @@ test.describe('Design freezing and thawing index', () => {
     // 1,500 x 5/9 = 833, 1,200 x 5/9 = 667, 300 x 5/9 = 167.
     await expect(projected(page, 'freezing')).toHaveText('833')
     await expect(baseline(page, 'freezing')).toHaveText('667')
-    await expect(change(page, 'freezing')).toHaveText('+167 (+25%)')
+    await expect(change(page, 'freezing')).toHaveText('+167')
+    await expect(percentChange(page, 'freezing')).toHaveText('+25%')
     await expect(figure(page, 'freezing')).toContainText('°C·days')
   })
 

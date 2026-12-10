@@ -72,39 +72,34 @@
           >
             {{ view.name }}
           </h3>
-          <div class="design-index-summary">
-            <p>
-              Historical baseline
+          <p class="design-index-summary">
+            The historical baseline ({{ baselineText }})
+            {{ view.name.toLowerCase() }} is
+            <template v-if="view.historical.value !== null">
               <span class="baseline-value">{{
-                view.historical.value === null
-                  ? '—'
-                  : display(view.historical.value)
+                display(view.historical.value)
               }}</span>
-              {{ unit.dd }} (Daymet {{ baselineText }})
-            </p>
-            <p
-              v-for="sc in view.scenarios"
-              :key="sc.key"
-              class="design-index-scenario"
-              :data-scenario="sc.key"
-            >
-              {{ sc.label }}:
-              <template v-if="sc.result.projected !== null">
-                median
-                <span class="projected-value">{{
-                  display(sc.result.projected)
-                }}</span>
-                {{ unit.dd }}, change
-                <span class="change-value">{{ sc.changeText }}</span>
-              </template>
-              <span v-else class="projected-value is-unavailable">
-                not available, {{ reasonText(sc.result.projectedReason) }}
-              </span>
-            </p>
-          </div>
-          <p v-if="view.nearZero" class="chart-note design-index-near-zero">
-            No percent change: the historical value is under
-            {{ display(NEAR_ZERO_HISTORICAL) }} {{ unit.dd }}.
+              {{ unit.dd }}.
+            </template>
+            <template v-else>
+              <span class="baseline-value">not available</span>.
+            </template>
+            <template v-for="(sc, i) in view.scenarios" :key="sc.key">
+              {{ i === 0 ? 'In' : ', and in' }}
+              <span class="design-index-scenario" :data-scenario="sc.key">
+                a {{ sc.label.toLowerCase() }} scenario the median projection is
+                <template v-if="sc.result.projected !== null">
+                  <span class="projected-value">{{
+                    display(sc.result.projected)
+                  }}</span>
+                  {{ unit.dd }}</template
+                ><span v-else class="projected-value is-unavailable"
+                  >not available ({{
+                    reasonText(sc.result.projectedReason)
+                  }})</span
+                ></span
+              ></template
+            >.
           </p>
           <EnsembleRangePlot
             :title="`${view.name}, ${unit.dd}: ${inputsText}`"
@@ -225,6 +220,10 @@
               </tr>
             </tbody>
           </table>
+          <p v-if="view.nearZero" class="chart-note design-index-near-zero">
+            No percent change: the historical value is under
+            {{ display(NEAR_ZERO_HISTORICAL) }} {{ unit.dd }}.
+          </p>
         </div>
       </details>
 
