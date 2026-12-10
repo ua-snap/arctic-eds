@@ -15,7 +15,7 @@
 
     <details class="chart-table">
       <summary class="has-text-weight-semibold">Show the numbers</summary>
-      <div class="table-container">
+      <div v-scroll-region class="table-container">
         <table class="table is-narrow is-fullwidth">
           <caption>
             Total annual precipitation,
@@ -125,7 +125,7 @@ const lede = computed(() => {
   const amount = change ? ` ${Math.abs(change)}%` : ''
   return (
     `Annual precipitation ${verb}${amount} by mid-century, from ` +
-    `${fmt(base)} ${unit.value.depth} to ${fmt(mid)} ${unit.value.depth} ` +
+    `${fmt(base)} to ${fmt(mid)} ${unit.value.depthWords} ` +
     '(mean of 5 models and 3 scenarios).'
   )
 })

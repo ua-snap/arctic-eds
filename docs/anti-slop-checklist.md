@@ -127,6 +127,8 @@ whether a number is safe to design with, so precision beats warmth. [S 15]
 - [ ] **Vary sentence length**, and use contractions where they're natural.
       Read it aloud. [S Gate 3]
 - [ ] **No em dashes** in headlines, taglines or buttons. [S Gate 1]
+- [ ] **Spell out units that read as words** in sentences: "6.1 inches",
+      not "6.1 in". Charts and tables keep the symbol. [H]
 
 ## Charts and data
 
@@ -155,6 +157,8 @@ whether a number is safe to design with, so precision beats warmth. [S 15]
 - [ ] Works by keyboard alone, in visual order. [S Gate 4]
 - [ ] No horizontal scroll at 320px wide or at 200% zoom. [S Gate 4]
 - [ ] axe-core run with no critical or serious violations. [S Gate 4]
+- [ ] **Anything that scrolls sideways can be reached by keyboard.** Put
+      `v-scroll-region` on a wide table's wrapper. [H, axe]
 
 ## Before you merge
 

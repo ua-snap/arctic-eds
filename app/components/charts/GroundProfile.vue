@@ -9,7 +9,7 @@
         <span class="swatch" :style="{ background: s.color }"></span>
         {{ s.label }}
       </li>
-      <li v-if="!frozenFits">
+      <li>
         <span
           class="swatch is-area"
           :style="{ background: palette.frozen }"
@@ -33,15 +33,6 @@
         :height="plotBottom - m.top"
         :fill="palette.frozen"
       />
-      <text
-        v-if="frozenFits"
-        :x="m.left + 8"
-        :y="plotBottom - 10"
-        :fill="palette.cool"
-        font-weight="600"
-      >
-        Frozen
-      </text>
 
       <g v-for="tick in x.ticks" :key="tick">
         <line
@@ -132,7 +123,6 @@ import {
   maxTextWidth,
   niceTicks,
   palette,
-  textWidth,
   tickDigits,
 } from '~/utils/chart'
 
@@ -184,24 +174,12 @@ const yScale = computed(() =>
     .range([m.value.top, plotBottom.value])
 )
 
-// Label the frozen band in place only when the word fits inside it;
-// otherwise it moves to the legend rather than running over the lines.
-const frozenFits = computed(
-  () =>
-    xScale.value(props.freezing) - m.value.left >= textWidth('Frozen', 600) + 16
-)
-
+// The shaded band is named in the legend, not inside the chart: the
+// coldest line often runs through the band, so a label there collides
+// with it.
 const exportLegend = computed(() => [
   ...props.series.map(s => ({ label: s.label, color: s.color })),
-  ...(frozenFits.value
-    ? []
-    : [
-        {
-          label: 'Below freezing',
-          color: palette.frozen,
-          outline: palette.axis,
-        },
-      ]),
+  { label: 'Below freezing', color: palette.frozen, outline: palette.axis },
 ])
 
 function points(values) {

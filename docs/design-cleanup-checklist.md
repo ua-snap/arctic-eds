@@ -200,8 +200,7 @@ and site chrome.
       and C."
 - [x] **Table figures.** "Show the numbers" tables are in Plex Sans with
       tabular figures and a semibold caption, not Plex Mono and Overpass.
-- [ ] **Section ledes.** Read each lede aloud for rhythm. Most are generated
-      from the data and read fine.
+- [x] **Section ledes.** Read aloud in the sixth pass; three rewritten.
 
 ## Skill pre-emit checklist: results
 
@@ -239,9 +238,11 @@ the sample. It's clean now, but nothing on it is specific to the product.
 The best candidate is a strip of the real dataset specs (models, grid sizes,
 years) as a table.
 
-- [ ] **Open from the gates:** axe-core run, a keyboard-only pass, checks at
-      768px and 1024px, read-aloud of the section ledes, and a dataset-specs
-      table on the home page.
+- [x] **Open from the gates:** axe-core, keyboard, 768px and 1024px, and the
+      lede read-aloud are done in the sixth pass.
+- [ ] **Dataset-specs table on the home page.** The skill suggests one as
+      proof that the numbers are real. A design addition, not a check:
+      waiting on a decision.
 
 ## Fifth pass: About, Guidance, Glossary, Data sources, Maps
 
@@ -293,3 +294,43 @@ Audited against [anti-slop-checklist.md](anti-slop-checklist.md).
 - [ ] **Guidance copy.** The limitations list leads every item with a bold
       sentence, and the page is long. It reads fine and is the team's own
       writing, so it's left as is; worth a read-through by its authors.
+
+## Sixth pass: the skill's remaining gates
+
+- [x] **axe-core 4.14** (WCAG 2.2 A/AA plus best practice) on all eight
+      pages at 1440px and 375px, with every "Show the numbers" table open.
+      Two violations, both on the report, now fixed:
+      - Wide tables scrolled sideways but couldn't be reached by keyboard
+        (serious). A new `v-scroll-region` directive
+        (`plugins/scroll-region.js`) makes a table wrapper focusable, a
+        region and labeled by its caption, only while it overflows, so
+        tables that fit add no tab stops.
+      - The permafrost table's corner header cell was empty (minor). It now
+        has screen-reader text, "Measure".
+      The rerun found no violations. axe couldn't decide the contrast of
+      chart text (SVG over a plot); that text is ink on white, 15.9:1.
+- [x] **Keyboard only.** Tabbed through every page at both widths: a visible
+      focus ring on every stop, nothing focused off screen, and no traps
+      (the report is 95 stops, skip link to footer). The order follows the
+      page; the only upward moves are the expected ones in the report's
+      columns (contents list to section, chart column to data panel). Also
+      checked by keyboard: the skip link, place search (type, arrow, Enter),
+      era buttons (arrow keys select), "Show the numbers" (Enter), the phone
+      menu, and scrolling a focused wide table.
+- [x] **768px and 1024px.** No page scrolls sideways at 768px. The
+      permafrost "Frozen" label fit its band but sat on the coldest line;
+      the band is now always named "Below freezing" in the legend (in the
+      page and in downloads) instead. 1024px was checked in the fourth pass.
+- [x] **Section ledes read aloud.**
+      - Air temperature said "January +11°F, July +6°F" and "5-model
+        average". Now "January is 11°F warmer and July 6°F warmer… (mean
+        of 5 models, RCP 8.5)", matching the other sections' wording.
+      - Precipitation frequency put the unit "in" beside the word "in"
+        ("6.1 in (GFDL CM3) in 2050–2079"). The era now leads the sentence.
+      - Permafrost dropped its articles and gave no time for the first
+        change. Now "The top of the permafrost deepens from 7.9 ft to
+        19.7 ft below the surface by late century; the ground 1 m down warms
+        past 32°F by mid-century."
+      - Intros spell out "inches" (`depthWords` in `useUnitLabels`); charts
+        and tables keep "in". Checked in both imperial and metric.
+

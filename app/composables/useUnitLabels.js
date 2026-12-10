@@ -14,6 +14,9 @@ export function useUnitLabels() {
       freezing: metric ? 0 : 32,
       // Precipitation, snowfall, runoff: millimeters or inches.
       depth: metric ? 'mm' : 'in',
+      // The same in running text (section intros), where "in" would read as
+      // the word "in".
+      depthWords: metric ? 'mm' : 'inches',
       // Degree days.
       dd: metric ? '°C·days' : '°F·days',
     }

@@ -39,7 +39,12 @@
         Depth in {{ unit.depth }} by duration and annual exceedance probability,
         {{ eraLabel }}, with the 95% confidence interval below each value.
       </p>
-      <div v-for="model in models" :key="model.key" class="table-container">
+      <div
+        v-for="model in models"
+        :key="model.key"
+        v-scroll-region
+        class="table-container"
+      >
         <table class="table is-narrow is-fullwidth">
           <caption>
             {{
@@ -220,7 +225,7 @@ const lede = computed(() => {
     }))
     .sort((a, b) => a.depth - b.depth)
   const digits = unit.value.metric ? 0 : 1
-  const depth = d => `${formatNumber(d, digits)} ${unit.value.depth}`
+  const depth = d => `${formatNumber(d, digits)} ${unit.value.depthWords}`
   const ratio = high.depth / low.depth
   let agreement
   if (ratio >= 1.4) {
@@ -233,9 +238,9 @@ const lede = computed(() => {
     agreement = 'the two models agree closely'
   }
   return (
-    `The ${durationName.value}, 100-year storm is ${depth(low.depth)} ` +
-    `(${low.label}) to ${depth(high.depth)} (${high.label}) in ` +
-    `${eraLabel.value}; ${agreement}.`
+    `In ${eraLabel.value}, the ${durationName.value}, 100-year storm is ` +
+    `${depth(low.depth)} (${low.label}) to ${depth(high.depth)} ` +
+    `(${high.label}); ${agreement}.`
   )
 })
 </script>

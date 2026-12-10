@@ -17,7 +17,7 @@
 
     <details class="chart-table">
       <summary class="has-text-weight-semibold">Show the numbers</summary>
-      <div class="table-container">
+      <div v-scroll-region class="table-container">
         <table class="table is-narrow is-fullwidth">
           <caption>
             Annual snowfall water equivalent,
@@ -130,7 +130,7 @@ const lede = computed(() => {
     ? `, ${Math.abs(change)}% ${verb} than in 1910–2009`
     : ', about the same as in 1910–2009'
   return (
-    `Snowfall averages ${fmt(projected.sfemean)} ${unit.value.depth} of ` +
+    `Snowfall averages ${fmt(projected.sfemean)} ${unit.value.depthWords} of ` +
     `water a year through 2099${amount} (mean of 5 models and 3 scenarios).`
   )
 })

@@ -22,7 +22,12 @@
 
     <details class="chart-table">
       <summary class="has-text-weight-semibold">Show the numbers</summary>
-      <div v-for="index in indices" :key="index.id" class="table-container">
+      <div
+        v-for="index in indices"
+        :key="index.id"
+        v-scroll-region
+        class="table-container"
+      >
         <table class="table is-narrow is-fullwidth">
           <caption>
             {{

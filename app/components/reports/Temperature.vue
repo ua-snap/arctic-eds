@@ -28,7 +28,7 @@
 
     <details class="chart-table">
       <summary class="has-text-weight-semibold">Show the numbers</summary>
-      <div class="table-container">
+      <div v-scroll-region class="table-container">
         <table class="table is-narrow is-fullwidth">
           <caption>
             Monthly mean air temperature, with the minimum to maximum below,
@@ -112,7 +112,7 @@ import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import MonthlyChart from '~/components/charts/MonthlyChart'
-import { formatNumber, formatSigned, palette } from '~/utils/chart'
+import { formatNumber, palette } from '~/utils/chart'
 import { walsh2018 } from '~/data/references'
 
 const { results } = storeToRefs(useReportStore())
@@ -193,10 +193,13 @@ const lede = computed(() => {
   const isWinter = winter.includes(most)
   const other = isWinter ? 'July' : 'January'
   const digits = unit.value.metric ? 1 : 0
-  const delta = month => formatSigned(change(month), digits) + unit.value.temp
+  const delta = month =>
+    `${formatNumber(Math.abs(change(month)), digits)}${unit.value.temp} ` +
+    (change(month) < 0 ? 'cooler' : 'warmer')
   return (
-    `${isWinter ? 'Winters' : 'Summers'} warm most: ${most} ${delta(most)}, ` +
-    `${other} ${delta(other)} by mid-century (RCP 8.5, 5-model average).`
+    `${isWinter ? 'Winters' : 'Summers'} warm most: ${most} is ` +
+    `${delta(most)} and ${other} ${delta(other)} by mid-century ` +
+    '(mean of 5 models, RCP 8.5).'
   )
 })
 

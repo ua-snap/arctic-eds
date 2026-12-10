@@ -17,14 +17,14 @@
 
     <details class="chart-table">
       <summary class="has-text-weight-semibold">Show the numbers</summary>
-      <div class="table-container">
+      <div v-scroll-region class="table-container">
         <table class="table is-narrow is-fullwidth">
           <caption>
             Mean across models and scenarios, with the minimum to maximum below
           </caption>
           <thead>
             <tr>
-              <th scope="col"></th>
+              <th scope="col"><span class="is-sr-only">Measure</span></th>
               <th v-for="era in eras" :key="era.key" scope="col">
                 {{ era.label }}
               </th>
@@ -128,11 +128,13 @@ const lede = computed(() => {
     const verb = last > first ? 'deepens' : last < first ? 'rises' : 'stays'
     const to = verb == 'stays' ? 'at' : 'from'
     clauses.push(
-      `Mean top of permafrost ${verb} ${to} ${formatNumber(first, 1)} ` +
+      `the top of the permafrost ${verb} ${to} ${formatNumber(first, 1)} ` +
         `${lengthUnit.value}` +
         (verb == 'stays'
           ? ''
-          : ` to ${formatNumber(last, 1)} ${lengthUnit.value}`)
+          : ` to ${formatNumber(last, 1)} ${lengthUnit.value}`) +
+        ' below the surface' +
+        (verb == 'stays' ? ' through 2099' : ` ${eras[2].when}`)
     )
   }
 
@@ -141,11 +143,13 @@ const lede = computed(() => {
     era => stat(era.key, 'mean').magt1m > unit.value.freezing
   )
   if (thawed == 0) {
-    clauses.push(`ground at 1 m is above ${freezing} in every period`)
+    clauses.push(`the ground 1 m down is above ${freezing} in every period`)
   } else if (thawed > 0) {
-    clauses.push(`ground at 1 m warms past ${freezing} ${eras[thawed].when}`)
+    clauses.push(
+      `the ground 1 m down warms past ${freezing} ${eras[thawed].when}`
+    )
   } else {
-    clauses.push(`ground at 1 m stays below ${freezing} through 2099`)
+    clauses.push(`the ground 1 m down stays below ${freezing} through 2099`)
   }
 
   const sentence = clauses.join('; ') + '.'
