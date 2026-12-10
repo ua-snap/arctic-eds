@@ -1,5 +1,5 @@
 <template>
-  <div class="container">
+  <div>
     <h1 class="title is-1 is-size-2-mobile mb-5">Statewide climate maps</h1>
     <p class="prose mb-6">
       Precipitation, permafrost and temperature across Alaska. Choose a layer
