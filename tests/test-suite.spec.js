@@ -649,7 +649,7 @@ test.describe('Design freezing and thawing index', () => {
 
     for (const index of ['freezing', 'thawing']) {
       await expect(dots(page, index)).toHaveCount(18)
-      for (const label of ['RCP 4.5', 'RCP 8.5']) {
+      for (const label of ['Moderate warming', 'Future extremes']) {
         await expect(
           plotRow(page, index, label).locator('.model-point')
         ).toHaveCount(9)
@@ -662,16 +662,22 @@ test.describe('Design freezing and thawing index', () => {
         await expect(plot(page, index)).not.toContainText(model)
       }
     }
-    const rcp45 = plotRow(page, 'freezing', 'RCP 4.5')
-    const rcp85 = plotRow(page, 'freezing', 'RCP 8.5')
+    const rcp45 = plotRow(page, 'freezing', 'Moderate warming')
+    const rcp85 = plotRow(page, 'freezing', 'Future extremes')
     await expect(rcp45.locator('.row-label')).toHaveText(
-      /RCP 4.5\s*· median 1,500/
+      /Moderate warming\s*· median 1,500/
     )
     await expect(rcp85.locator('.row-label')).toHaveText(
-      /RCP 8.5\s*· median 2,500/
+      /Future extremes\s*· median 2,500/
     )
-    await expect(rcp45.locator('.range-labels')).toHaveText(/1,100\s*1,900/)
-    await expect(rcp85.locator('.range-labels')).toHaveText(/2,100\s*2,900/)
+    // The range's ends sit beside the bar, or together as "low–high" when
+    // one end has no room.
+    const ends = async row =>
+      (await row.locator('.range-labels text').allTextContents())
+        .map(text => text.trim())
+        .join(' ')
+    expect(await ends(rcp45)).toMatch(/^1,100( |–)1,900$/)
+    expect(await ends(rcp85)).toMatch(/^2,100( |–)2,900$/)
     // One historical line through both rows.
     await expect(
       plot(page, 'freezing').locator('.reference-historical')
@@ -681,7 +687,7 @@ test.describe('Design freezing and thawing index', () => {
     ).toContainText('1,200')
     await expect(plot(page, 'freezing')).toHaveAttribute(
       'aria-label',
-      /Historical baseline 1,200\. RCP 4.5: ensemble median 1,500; 9 models range from 1,100 to 1,900\. RCP 8.5: ensemble median 2,500; 9 models range from 2,100 to 2,900\./
+      /Historical baseline 1,200\. Moderate warming: ensemble median 1,500; 9 models range from 1,100 to 1,900\. Future extremes: ensemble median 2,500; 9 models range from 2,100 to 2,900\./
     )
 
     // The axis stays put when the preset period changes.
@@ -704,10 +710,10 @@ test.describe('Design freezing and thawing index', () => {
 
     // CCSM4 is missing a year under RCP 4.5 only.
     await expect(
-      plotRow(page, 'freezing', 'RCP 4.5').locator('.model-point')
+      plotRow(page, 'freezing', 'Moderate warming').locator('.model-point')
     ).toHaveCount(8)
     await expect(
-      plotRow(page, 'freezing', 'RCP 8.5').locator('.model-point')
+      plotRow(page, 'freezing', 'Future extremes').locator('.model-point')
     ).toHaveCount(9)
     await expect(range(page, 'freezing')).toHaveText('1,100–1,900')
     await expect(scenario(page, 'freezing')).toContainText(
@@ -721,7 +727,9 @@ test.describe('Design freezing and thawing index', () => {
     await expect(projected(page, 'freezing')).toHaveText('1,550')
     const note = section(page).locator('.design-index-exclusions')
     await expect(note).toContainText('8 of 9 models')
-    await expect(note).toContainText('CCSM4 (design freezing index, RCP 4.5)')
+    await expect(note).toContainText(
+      'CCSM4 (design freezing index, Moderate warming)'
+    )
     expect(warnings.some(text => text.includes('CCSM4'))).toBe(true)
 
     await showNumbers(page)
@@ -739,7 +747,7 @@ test.describe('Design freezing and thawing index', () => {
     )
     await expect(historical).toBeVisible()
     const a = await historical.boundingBox()
-    for (const label of ['RCP 4.5', 'RCP 8.5']) {
+    for (const label of ['Moderate warming', 'Future extremes']) {
       const b = await plotRow(page, 'freezing', label)
         .locator('.row-label')
         .boundingBox()
@@ -831,33 +839,17 @@ test.describe('Design freezing and thawing index', () => {
     }
 
     const svg = await read('SVG')
-    expect(svg).toContain('Design freezing index')
-    expect(svg).toContain('RCP 4.5 and 8.5, 2030–2059')
-    expect(svg).toContain('3 most extreme years')
-    expect(svg).toContain('1980–2009')
-    expect(svg).toContain('Historical baseline 1,200')
-    // The subtitle wraps onto several lines; read it as one.
+    // The title wraps onto several lines; read it as one.
     const text = svg.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
     expect(text).toContain(
-      'RCP 4.5 ensemble median 1,500 (9 of 9 models, range 1,100–1,900)'
+      'Design freezing index, °F·days: moderate warming and future extremes, 2030–2059'
     )
-    expect(text).toContain(
-      'RCP 8.5 ensemble median 2,500 (9 of 9 models, range 2,100–2,900)'
-    )
+    expect(svg).toContain('Historical baseline 1,200')
     expect(svg).toContain('One dot per climate model')
-
-    const csv = await read('CSV')
-    expect(csv).toMatch(/^# /)
-    expect(csv).toContain('Models included, RCP 4.5: 9 of 9')
-    expect(csv).toContain('Models included, RCP 8.5: 9 of 9')
-    const header = csv
-      .split('\n')
-      .find(line => line.startsWith('scenario,model,'))
-    expect(header).toBeTruthy()
-    for (const model of MODELS) {
-      expect(csv).toContain(`\nRCP 4.5,${model},`)
-      expect(csv).toContain(`\nRCP 8.5,${model},`)
-    }
+    // No subtitle under the title, and no CSV here: the data panel offers
+    // the data.
+    expect(svg).not.toContain('ensemble median 1,500 (9 of 9 models')
+    await expect(downloads.getByRole('button', { name: 'CSV' })).toHaveCount(0)
   })
 
   test('The detail sections start closed', async ({ page }) => {

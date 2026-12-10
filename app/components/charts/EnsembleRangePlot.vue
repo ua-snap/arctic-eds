@@ -4,7 +4,8 @@
       One row per scenario: a bar from the lowest to the highest model, a dot
       per model (unlabeled; spread vertically where they would overlap) and a
       solid mark at the ensemble median, with the scenario and median written
-      above the bar and the range's ends under it. A dashed line at the
+      above the bar and the range's ends beside it (under it when there's no
+      room beside). A dashed line at the
       historical baseline runs through every row.
     -->
     <svg
@@ -116,7 +117,7 @@
             v-for="label in row.ends"
             :key="`bg-${label.text}`"
             :x="label.start - 2"
-            :y="row.barY + 24"
+            :y="label.y - TEXT_SIZE + 4"
             :width="label.end - label.start + 4"
             :height="TEXT_LINE - 4"
             :fill="palette.paper"
@@ -125,7 +126,7 @@
             v-for="label in row.ends"
             :key="label.text"
             :x="label.x"
-            :y="row.barY + 22 + TEXT_SIZE - 2"
+            :y="label.y"
             :text-anchor="label.anchor"
             :stroke="palette.paper"
             stroke-width="4"
@@ -195,12 +196,7 @@
       </g>
     </svg>
 
-    <ChartDownload
-      :svg="svgEl"
-      :title="title"
-      :subtitle="subtitle"
-      :csv="csv"
-    />
+    <ChartDownload :svg="svgEl" :title="title" />
   </div>
 </template>
 
@@ -222,8 +218,6 @@ import {
 const props = defineProps({
   // Accessible name for the chart, and the title of its downloads.
   title: String,
-  // Context written under the title in downloads.
-  subtitle: String,
   // Drawn under the tick labels, e.g. "Design freezing index (°F·days)".
   axisLabel: String,
   // One per scenario: { label: 'RCP 4.5', values (each included model's
@@ -237,8 +231,6 @@ const props = defineProps({
   domain: Array,
   // The index's color.
   accent: String,
-  // Returns the chart's numbers as CSV text.
-  csv: Function,
 })
 
 const box = ref(null)
@@ -325,54 +317,87 @@ function spread(values) {
   return placed
 }
 
-// The range's ends are labeled under the bar, or once as "low–high" when
-// the two labels wouldn't fit apart.
-function ends(range, labels) {
-  if (!range) return []
+// The range's ends are labeled beside the bar: the low end to its left and
+// the high end to its right. When one of them won't fit there, both go
+// together as "low–high" beside whichever end has room, and failing that
+// under the bar. Returns the labels and whether they sit under the bar.
+const GAP = 10
+function ends(range, labels, barY) {
+  if (!range) return { items: [], below: false }
   const { min, max } = labels
-  const lo = place(xScale.value(range.min), min)
-  const hi = place(xScale.value(range.max), max)
-  if (min === max) return [{ text: min, ...lo }]
-  if (hi.start < lo.end + 8) {
-    const both = place(
-      (xScale.value(range.min) + xScale.value(range.max)) / 2,
-      `${min}–${max}`
-    )
-    return [{ text: `${min}–${max}`, ...both }]
+  const lo = xScale.value(range.min)
+  const hi = xScale.value(range.max)
+  const beside = barY + 7
+  const left = (text, px) => {
+    const w = measure(text)
+    return {
+      text,
+      x: px - GAP,
+      anchor: 'end',
+      start: px - GAP - w,
+      end: px - GAP,
+      y: beside,
+    }
   }
-  return [
-    { text: min, ...lo },
-    { text: max, ...hi },
-  ]
+  const right = (text, px) => {
+    const w = measure(text)
+    return {
+      text,
+      x: px + GAP,
+      anchor: 'start',
+      start: px + GAP,
+      end: px + GAP + w,
+      y: beside,
+    }
+  }
+  const fits = label => label.start >= plotLeft && label.end <= plotRight.value
+  const both = min === max ? min : `${min}–${max}`
+  const options =
+    min === max
+      ? [[right(both, hi)], [left(both, lo)]]
+      : [[left(min, lo), right(max, hi)], [right(both, hi)], [left(both, lo)]]
+  const found = options.find(option => option.every(fits))
+  if (found) return { items: found, below: false }
+  const under = place((lo + hi) / 2, both)
+  return {
+    items: [{ text: both, ...under, y: barY + 22 + TEXT_SIZE - 2 }],
+    below: true,
+  }
 }
 
-// Each row: its label line, the bar with room for the dots' lanes, then the
-// range's end labels.
-const ROW_HEIGHT = TEXT_LINE + 26 + 22 + TEXT_LINE + 6
-const laidOut = computed(() =>
-  props.rows.map((row, i) => {
-    const top = plotTop.value + i * ROW_HEIGHT
+// Each row: its label line, then the bar with room for the dots' lanes, and
+// a line under it when the range's labels had to go there.
+const laidOut = computed(() => {
+  let top = plotTop.value
+  return props.rows.map(row => {
+    const barY = top + TEXT_LINE + 22
     const range = row.values.length
       ? { min: Math.min(...row.values), max: Math.max(...row.values) }
       : null
-    return {
+    const labels = ends(range, row.rangeLabels, barY)
+    const laid = {
       ...row,
       top,
-      barY: top + TEXT_LINE + 26,
+      barY,
       range,
       dots: spread(row.values),
+      ends: labels.items,
       labelWidth:
         measure(row.label, 600) +
         (row.median.value == null
           ? 0
           : measure(` · median ${row.median.text}`)),
-      ends: ends(range, row.rangeLabels),
     }
+    top = barY + 22 + (labels.below ? TEXT_LINE : 0) + 8
+    return laid
   })
-)
-const plotBottom = computed(
-  () => plotTop.value + props.rows.length * ROW_HEIGHT - 6
-)
+})
+const plotBottom = computed(() => {
+  const last = laidOut.value.at(-1)
+  return last
+    ? last.barY + 22 + (last.ends[0]?.y > last.barY + 7 ? TEXT_LINE : 0)
+    : plotTop.value
+})
 const axisY = computed(() => plotBottom.value + 4)
 // Tick labels, the axis label, then the key.
 const keyTop = computed(() => axisY.value + TEXT_SIZE - 2 + 2 * TEXT_LINE + 8)
