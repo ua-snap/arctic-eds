@@ -66,12 +66,6 @@
           class="design-index-figure"
           :data-index="view.key"
         >
-          <h3
-            :id="`design-${view.key}-index`"
-            class="title is-5 mb-2 chart-heading"
-          >
-            {{ view.name }}
-          </h3>
           <p class="design-index-summary">
             The historical baseline ({{ baselineText }})
             {{ view.name.toLowerCase() }} is
@@ -92,7 +86,13 @@
                   <span class="projected-value">{{
                     display(sc.result.projected)
                   }}</span
-                  >&nbsp;{{ unit.dd }}</template
+                  >&nbsp;{{ unit.dd
+                  }}<span
+                    v-if="sc.result.change.percent !== null"
+                    class="percent-value"
+                  >
+                    ({{ percent(sc.result.change.percent) }})</span
+                  ></template
                 ><span v-else class="projected-value is-unavailable"
                   >not available ({{
                     reasonText(sc.result.projectedReason)
@@ -100,6 +100,10 @@
                 ></span
               ></template
             >.
+          </p>
+          <p v-if="view.nearZero" class="chart-note design-index-near-zero">
+            No percent change: the historical value is under
+            {{ display(NEAR_ZERO_HISTORICAL) }} {{ unit.dd }}.
           </p>
           <EnsembleRangePlot
             :title="`${view.name}, ${unit.dd}: ${inputsText}`"
@@ -220,10 +224,6 @@
               </tr>
             </tbody>
           </table>
-          <p v-if="view.nearZero" class="chart-note design-index-near-zero">
-            No percent change: the historical value is under
-            {{ display(NEAR_ZERO_HISTORICAL) }} {{ unit.dd }}.
-          </p>
         </div>
       </details>
 

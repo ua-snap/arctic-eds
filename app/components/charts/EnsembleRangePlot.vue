@@ -405,8 +405,8 @@ const keyTop = computed(() => axisY.value + TEXT_SIZE - 2 + 2 * TEXT_LINE + 8)
 // The key's items run left to right and wrap when the row is too narrow.
 const key = computed(() => {
   const items = [
-    { kind: 'dot', text: 'One dot per climate model', sample: 10 },
-    { kind: 'bar', text: 'Lowest to highest model', sample: 18 },
+    { kind: 'dot', text: 'One dot per projection', sample: 10 },
+    { kind: 'bar', text: 'Range of projections', sample: 18 },
     { kind: 'median', text: 'Ensemble median', sample: 10 },
   ]
   let left = 0

@@ -627,8 +627,8 @@ test.describe('Design freezing and thawing index', () => {
       .innerText()
     expect(summary.replace(/\s+/g, ' ').trim()).toBe(
       'The historical baseline (1980–2009) design freezing index is 1,200 °F·days. ' +
-        'In a moderate warming scenario the median projection is 1,500 °F·days, ' +
-        'and in a future extremes scenario the median projection is 2,500 °F·days.'
+        'In a moderate warming scenario the median projection is 1,500 °F·days (+25%), ' +
+        'and in a future extremes scenario the median projection is 2,500 °F·days (+108%).'
     )
     // RCP 8.5: model design indices 2,100 ... 2,900, median 2,500.
     await expect(projected(page, 'freezing', 'rcp85')).toHaveText('2,500')
@@ -644,13 +644,13 @@ test.describe('Design freezing and thawing index', () => {
     await expect(baseline(page, 'thawing')).toHaveText('0')
     await expect(change(page, 'thawing')).toHaveText('+2,000')
     await expect(percentChange(page, 'thawing')).toHaveText('—')
-    // The note explaining the missing percent sits with the numbers.
-    await expect(
-      results(page, 'thawing').locator('.design-index-near-zero')
-    ).toHaveCount(1)
+    // No percent in the sentence, and a note says why.
+    await expect(figure(page, 'thawing').locator('.percent-value')).toHaveCount(
+      0
+    )
     await expect(
       figure(page, 'thawing').locator('.design-index-near-zero')
-    ).toHaveCount(0)
+    ).toBeVisible()
 
     // Every model counts, so nothing is flagged.
     await expect(section(page).locator('.design-index-exclusions')).toHaveCount(
@@ -858,7 +858,8 @@ test.describe('Design freezing and thawing index', () => {
       'Design freezing index, °F·days: moderate warming and future extremes, 2030–2059'
     )
     expect(svg).toContain('Historical baseline 1,200')
-    expect(svg).toContain('One dot per climate model')
+    expect(svg).toContain('One dot per projection')
+    expect(svg).toContain('Range of projections')
     // No subtitle under the title, and no CSV here: the data panel offers
     // the data.
     expect(svg).not.toContain('ensemble median 1,500 (9 of 9 models')
