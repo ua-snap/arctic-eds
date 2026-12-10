@@ -544,22 +544,9 @@ svg.chart {
   grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: 1.5rem 2rem;
 }
-.design-index-value {
-  margin: 0.25rem 0 0;
+.design-index-summary {
+  margin-bottom: 0.75rem;
   font-variant-numeric: tabular-nums;
-}
-.design-index-value-label {
-  margin-left: 0.25rem;
-}
-.design-index-comparison {
-  margin-bottom: 0.5rem;
-  font-variant-numeric: tabular-nums;
-}
-.design-index-range {
-  margin-bottom: 0.15rem;
-}
-.design-index-sep {
-  margin: 0 0.4rem;
 }
 .design-index-exclusions {
   margin-top: 1rem;

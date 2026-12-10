@@ -555,8 +555,6 @@ test.describe('Design freezing and thawing index', () => {
     figure(page, index).locator('.baseline-value')
   const change = (page, index, key) =>
     scenario(page, index, key).locator('.change-value')
-  const range = (page, index, key) =>
-    scenario(page, index, key).locator('.range-value')
   const plot = (page, index) => figure(page, index).locator('svg.chart')
   const plotRow = (page, index, label) =>
     plot(page, index).locator(`.scenario-row[data-scenario="${label}"]`)
@@ -603,9 +601,7 @@ test.describe('Design freezing and thawing index', () => {
     // default to 2030-2059 and 3 extreme years.
     await expect(section(page).getByRole('radio')).toHaveCount(0)
     await expect(section(page).getByLabel('Period')).toHaveValue('2030-2059')
-    await expect(
-      section(page).getByLabel('Extreme years averaged')
-    ).toHaveValue('3')
+    await expect(section(page).getByLabel('Years averaged')).toHaveValue('3')
     // A 30-year period needs no note about its length.
     await expect(
       section(page).locator('.design-index-period-note')
@@ -617,11 +613,14 @@ test.describe('Design freezing and thawing index', () => {
     await expect(projected(page, 'freezing')).toHaveText('1,500')
     await expect(baseline(page, 'freezing')).toHaveText('1,200')
     await expect(change(page, 'freezing')).toHaveText('+300 (+25%)')
-    await expect(range(page, 'freezing')).toHaveText('1,100–1,900')
+    await expect(scenario(page, 'freezing')).toHaveText(
+      /^\s*Moderate warming:\s+median\s+1,500\s+°F·days,\s+change\s+\+300 \(\+25%\)\s*$/
+    )
     // RCP 8.5: model design indices 2,100 ... 2,900, median 2,500.
     await expect(projected(page, 'freezing', 'rcp85')).toHaveText('2,500')
     await expect(change(page, 'freezing', 'rcp85')).toHaveText('+1,300 (+108%)')
-    await expect(range(page, 'freezing', 'rcp85')).toHaveText('2,100–2,900')
+    // The range is left to the plot.
+    await expect(figure(page, 'freezing')).not.toContainText('Range across')
     await expect(baseline(page, 'freezing')).toHaveCount(1)
 
     // Thawing: every model 2,000 against a zero baseline, so there's an
@@ -715,13 +714,6 @@ test.describe('Design freezing and thawing index', () => {
     await expect(
       plotRow(page, 'freezing', 'Future extremes').locator('.model-point')
     ).toHaveCount(9)
-    await expect(range(page, 'freezing')).toHaveText('1,100–1,900')
-    await expect(scenario(page, 'freezing')).toContainText(
-      'Range across 8 models'
-    )
-    await expect(scenario(page, 'freezing', 'rcp85')).toContainText(
-      'Range across 9 models'
-    )
 
     // The other 8: (1,500 + 1,600) / 2.
     await expect(projected(page, 'freezing')).toHaveText('1,550')
@@ -782,12 +774,12 @@ test.describe('Design freezing and thawing index', () => {
 
   test('A short custom period limits the extreme years', async ({ page }) => {
     await openSection(page)
-    await section(page).getByLabel('Extreme years averaged').selectOption('10')
+    await section(page).getByLabel('Years averaged').selectOption('10')
     await section(page).getByLabel('Period').selectOption('custom')
     await section(page).getByLabel('Start year').selectOption('2040')
     await section(page).getByLabel('End year').selectOption('2044')
 
-    const n = section(page).getByLabel('Extreme years averaged')
+    const n = section(page).getByLabel('Years averaged')
     await expect(n).toHaveValue('5')
     await expect(n.locator('option')).toHaveCount(5)
     await expect(
