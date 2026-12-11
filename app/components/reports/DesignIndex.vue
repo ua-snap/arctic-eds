@@ -152,7 +152,10 @@
             <template v-for="sc in view.scenarios" :key="sc.key">
               <tbody class="scenario-heading">
                 <tr>
-                  <th scope="colgroup" colspan="4">{{ sc.label }}</th>
+                  <th scope="colgroup" colspan="4">
+                    {{ sc.label }}, across {{ sc.result.ensemble.count }}
+                    projections
+                  </th>
                 </tr>
               </tbody>
               <tbody class="ensemble-rows" :data-scenario="sc.key">
@@ -161,7 +164,9 @@
                   :key="stat.key"
                   :class="`ensemble-${stat.key}`"
                 >
-                  <th scope="row">{{ stat.label }}</th>
+                  <th scope="row" class="has-text-weight-normal">
+                    {{ stat.label }}
+                  </th>
                   <td :class="{ 'projected-value': stat.key === 'median' }">
                     {{ maybe(stat.value) }}
                   </td>
@@ -174,7 +179,9 @@
             </template>
             <tbody>
               <tr class="historical-row">
-                <th scope="row">Historical baseline ({{ baselineText }})</th>
+                <th scope="row" class="has-text-weight-normal">
+                  Historical baseline ({{ baselineText }})
+                </th>
                 <td class="baseline-value">
                   {{ maybe(view.historical.value) }}
                 </td>
@@ -364,7 +371,7 @@ const periodText = computed(() =>
 )
 const inputsText = computed(
   () =>
-    `moderate warming and future extremes, ${periodText.value}, mean of the ${n.value} most extreme years per model`
+    `moderate warming and future extremes, ${periodText.value}, mean of the ${n.value} most extreme years per projection`
 )
 
 // °F·days from the API; °C·days are 5/9 of them. Differences convert the same
@@ -439,10 +446,10 @@ const views = computed(() => {
         result,
         changeText: changeText(result.change),
         stats: [
-          ['median', 'Ensemble median', e.median],
-          ['mean', 'Ensemble mean', e.mean],
-          ['min', 'Ensemble minimum', e.min],
-          ['max', 'Ensemble maximum', e.max],
+          ['median', 'Median', e.median],
+          ['mean', 'Mean', e.mean],
+          ['min', 'Minimum', e.min],
+          ['max', 'Maximum', e.max],
         ].map(([key, label, value]) => ({
           key,
           label,
