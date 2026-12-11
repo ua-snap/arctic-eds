@@ -92,10 +92,8 @@ Measured: `audit-css.js` 0 on `DesignIndex.vue` and
   periods so the plot holds still when the period changes.
 - Kept: the historical baseline line stops behind the row labels, which
   sit on paper, so it never runs through the text.
-- Question for the user: the methodology says "Nine climate projections"
-  and the data panel "9 GCMs". Both are fixed, while the table's "across
-  N projections" counts what loaded. Where a model is missing they
-  disagree (8 against nine).
+- Decided with the user: there are always 9 models, so the fixed
+  "Nine climate projections" and "9 GCMs" stay.
 
 ### Pass 5: numbers table on phones (2026-12-11)
 
@@ -125,4 +123,7 @@ every width; the full browser suite passes (62).
       reader's button list can't tell the charts apart. Shared by every
       section; may belong on `remove-ai-slop-design`. Skipped for now
       (2026-12-11).
-- [ ] A lede for the section, if the user comes back to it.
+- [ ] A lede for the section, if the user comes back to it. Not now
+      (2026-12-11).
+- [ ] Where to put the paragraph on the models' offset from Daymet, taken
+      out of the methodology. Not now (2026-12-11).
