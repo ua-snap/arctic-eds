@@ -689,14 +689,14 @@ test.describe('Design freezing and thawing index', () => {
     await expect(rcp85.locator('.row-label')).toHaveText(
       /Future extremes\s*· median 2,500/
     )
-    // The range's ends sit beside the bar, or together as "low–high" when
-    // one end has no room.
+    // Each end of the range is labeled at its end, beside the bar or under
+    // it.
     const ends = async row =>
       (await row.locator('.range-labels text').allTextContents())
         .map(text => text.trim())
         .join(' ')
-    expect(await ends(rcp45)).toMatch(/^1,100( |–)1,900$/)
-    expect(await ends(rcp85)).toMatch(/^2,100( |–)2,900$/)
+    expect(await ends(rcp45)).toBe('1,100 1,900')
+    expect(await ends(rcp85)).toBe('2,100 2,900')
     // One historical line through both rows.
     await expect(
       plot(page, 'freezing').locator('.reference-historical')
