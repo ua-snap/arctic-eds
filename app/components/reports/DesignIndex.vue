@@ -132,13 +132,9 @@
           <table class="table is-narrow is-fullwidth">
             <caption>
               {{
-                view.name
-              }},
-              {{
-                unit.dd
-              }}:
-              {{
-                inputsText
+                `${periodText} ${view.name.toLowerCase()}, ${
+                  unit.dd
+                }: mean of the ${n} most extreme years per projection`
               }}
             </caption>
             <thead>
