@@ -38,6 +38,15 @@
         </template>
       </NuxtErrorBoundary>
       <NuxtErrorBoundary
+        v-if="isDesignIndexPresent"
+        @error="onSectionError('design-index', $event)"
+      >
+        <DesignIndexReport @failed="onDesignIndexFailed" />
+        <template #error>
+          <SectionError :title="label('design-index')" />
+        </template>
+      </NuxtErrorBoundary>
+      <NuxtErrorBoundary
         v-if="isPrecipitationFrequencyPresent"
         @error="onSectionError('precipitation-frequency', $event)"
       >
@@ -114,6 +123,7 @@ import ReportSummary from '~/components/report/ReportSummary'
 import ReportLens from '~/components/ReportLens'
 import TemperatureReport from '~/components/reports/Temperature'
 import DegreeDaysReport from '~/components/reports/DegreeDays'
+import DesignIndexReport from '~/components/reports/DesignIndex'
 import PrecipitationFrequency from '~/components/reports/PrecipitationFrequency'
 import PermafrostReport from '~/components/reports/Permafrost'
 import PrecipitationReport from '~/components/reports/Precipitation'
@@ -148,6 +158,10 @@ const isDegreeDaysPresent = computed(
     isThawingIndexPresent.value
 )
 
+const isDesignIndexPresent = computed(
+  () => isFreezingIndexPresent.value && isThawingIndexPresent.value
+)
+
 // The summary leads with air temperature, the degree days and precipitation.
 const isSummaryPresent = computed(
   () =>
@@ -172,6 +186,11 @@ const sections = computed(() => [
     id: 'temperature-indices',
     label: 'Freezing & thawing index, heating degree days',
     present: isDegreeDaysPresent.value,
+  },
+  {
+    id: 'design-index',
+    label: 'Design freezing & thawing index',
+    present: isDesignIndexPresent.value,
   },
   {
     id: 'precipitation-frequency',
@@ -205,6 +224,16 @@ const failedSections = reactive(new Set())
 function onSectionError(id, error) {
   console.error(`Report section "${id}" failed to render`, error)
   failedSections.add(id)
+}
+
+// The design index loads its own data, and reports when that fails or
+// recovers on a retry.
+function onDesignIndexFailed(failed) {
+  if (failed) {
+    failedSections.add('design-index')
+  } else {
+    failedSections.delete('design-index')
+  }
 }
 
 const label = id => sections.value.find(s => s.id == id)?.label
@@ -504,6 +533,64 @@ svg.chart {
   .range {
     display: block;
     margin-top: 0.2rem;
+  }
+}
+
+// Design index section: a summary above each index's chart, side by side
+// when there's room.
+
+.design-index-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: 1.5rem 2rem;
+}
+.design-index-summary {
+  margin-bottom: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.design-index-exclusions {
+  margin-top: 1rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid $ink;
+}
+// Each scenario's group, and the baseline after them, starts under a
+// darker rule with space above, so the group heading reads apart from the
+// statistics under it.
+.design-index-results {
+  .scenario-heading + .ensemble-rows tr:first-child > * {
+    border-top: 0;
+  }
+  .scenario-heading th,
+  .historical-row > * {
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--rule-strong);
+  }
+  thead + .scenario-heading th {
+    border-top: 0;
+  }
+  // The outer cells sit flush with the caption and the text above.
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 0;
+  }
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: 0;
+  }
+  // On phones the columns sit closer, so the table fits from about 360px.
+  @media screen and (max-width: 768px) {
+    .table th,
+    .table td {
+      padding-left: 0.25em;
+      padding-right: 0.25em;
+    }
+  }
+}
+.design-index-method-text {
+  margin-top: 0.75rem;
+
+  p + p {
+    margin-top: 0.6rem;
   }
 }
 
