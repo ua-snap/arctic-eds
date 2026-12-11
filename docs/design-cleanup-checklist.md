@@ -61,6 +61,25 @@ Baseline: `audit-css.js` 0; section text sizes, overflow and axe 0;
 After: `audit-css.js` 0; section text sizes, overflow and axe 0 at every
 width; the section's browser tests pass.
 
+### Pass 3: numbers table (2026-12-11)
+
+Scope: the "Show the numbers" table only. Baseline: `audit-css.js` 0 on
+`DesignIndex.vue` and `Report.vue`; every cell and caption 20px,
+`tabular-nums`; section axe and page overflow 0 at every width.
+
+- [x] Number columns and their headings right-aligned, so places line up
+      down each column, as the context file's "numbers in aligned digits"
+      asks. This table only; the other report tables stay left-aligned.
+- [x] The table fits its content instead of the full width: no
+      `is-fullwidth`, and "Historical baseline" breaks before its years,
+      which had set the label column at 312px. At 1440px the table is
+      545px instead of 671px, and the caption wraps to it.
+- [x] Decided with the user: a change under 1% stays "0%"; "Historical
+      baseline" keeps its name and wraps.
+
+After: `audit-css.js` 0; section text sizes, overflow and axe 0 at every
+width; the section's browser tests pass.
+
 ## Open items
 
 - [ ] One legend shared by the freezing and thawing plots; the two are
@@ -70,4 +89,8 @@ width; the section's browser tests pass.
       reader's button list can't tell the charts apart. Shared by every
       section; may belong on `remove-ai-slop-design`. Skipped for now
       (2026-12-11).
+- [ ] On phones the table is 373px wide and scrolls inside its region (by
+      85px at 320px, 30px at 375px), so the Change (%) column is cut off
+      until scrolled; right-aligned, its signs and digits are the part cut
+      off. Not taken up in pass 3 (2026-12-11).
 - [ ] A lede for the section, if the user comes back to it.

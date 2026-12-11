@@ -901,7 +901,7 @@ test.describe('Design freezing and thawing index', () => {
       'Moderate warming, across 9 projections'
     )
     await expect(table.locator('.historical-row th')).toHaveText(
-      'Historical baseline (1980–2009)'
+      /Historical baseline\s*\(1980–2009\)/
     )
     // Every statistic's change is from the baseline, 1,200.
     await expect(
