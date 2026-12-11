@@ -750,6 +750,9 @@ test.describe('Design freezing and thawing index', () => {
         'tbody.ensemble-rows[data-scenario="rcp45"] .ensemble-median'
       )
     ).toContainText('1,550')
+    await expect(
+      results(page, 'freezing').locator('tbody.scenario-heading th').first()
+    ).toHaveText('Moderate warming, across 8 projections')
   })
 
   test('The historical label stays clear of the row labels when the values coincide', async ({
@@ -890,12 +893,10 @@ test.describe('Design freezing and thawing index', () => {
     ])
     await expect(
       table.locator('tbody.ensemble-rows[data-scenario="rcp45"] th')
-    ).toHaveText([
-      'Ensemble median',
-      'Ensemble mean',
-      'Ensemble minimum',
-      'Ensemble maximum',
-    ])
+    ).toHaveText(['Median', 'Mean', 'Minimum', 'Maximum'])
+    await expect(table.locator('tbody.scenario-heading th').first()).toHaveText(
+      'Moderate warming, across 9 projections'
+    )
     await expect(table.locator('.historical-row th')).toHaveText(
       'Historical baseline (1980–2009)'
     )

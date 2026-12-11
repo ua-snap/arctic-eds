@@ -553,6 +553,22 @@ svg.chart {
   padding-left: 0.75rem;
   border-left: 3px solid $ink;
 }
+// Each scenario's group, and the baseline after them, starts under a
+// darker rule with space above, so the group heading reads apart from the
+// statistics under it.
+.design-index-results {
+  .scenario-heading + .ensemble-rows tr:first-child > * {
+    border-top: 0;
+  }
+  .scenario-heading th,
+  .historical-row > * {
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--rule-strong);
+  }
+  thead + .scenario-heading th {
+    border-top: 0;
+  }
+}
 .design-index-method-text {
   margin-top: 0.75rem;
 
