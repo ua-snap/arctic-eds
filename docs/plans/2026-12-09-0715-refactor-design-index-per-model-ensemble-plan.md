@@ -97,8 +97,8 @@ Revised again 2026-12-10: both scenarios are shown at once, one row each.
 
 #### Secondary information
 
-- R19. A collapsed "Annual index distributions" section shows each index as exceedance curves. Each model's period values are plotted as value against the share of the period's years at or above that value, along with the Daymet 1980–2009 curve. Each model's top N years are marked. No return-period or probability wording is used.
-- R20. In the distributions section the user can highlight one model. It also has a table of each model's extreme years and their values, and the Daymet extreme years.
+- R19. A collapsed "Annual index distributions" section shows each index as exceedance curves. Each model's period values are plotted as value against the share of the period's years at or above that value, along with the Daymet 1980–2009 curve. Each model's top N years are marked. No return-period or probability wording is used. (Removed 2026-12-11 at the user's direction, to simplify the section: no distributions section, no ExceedanceChart, no extreme-years table. Per-model values stay in "Show the numbers".)
+- R20. In the distributions section the user can highlight one model. It also has a table of each model's extreme years and their values, and the Daymet extreme years. (Removed 2026-12-11 at the user's direction, to simplify the section: no distributions section, no ExceedanceChart, no extreme-years table. Per-model values stay in "Show the numbers".)
 - R21. "Show the numbers" has a table for each index. It lists each model's design index, its change from historical and its own 1980–2009 offset from Daymet, then the ensemble median, mean, minimum and maximum, the included-model count, and the historical value. (Revised 2026-12-10: grouped by scenario, with the historical row once at the end.)
 - R22. A collapsed "Calculation methodology" section explains, in plain language:
   - what freezing and thawing indices are and how they are calculated;
@@ -262,7 +262,7 @@ Revised again 2026-12-10: both scenarios are shown at once, one row each.
     - the historical value.
   - That's 72 cheap calculations, passed through `niceTicks`. A custom period widens the domain only when its values fall outside.
   - Changing N or the units may change the domain, and that's expected. Governs R16.
-- KTD11. **A new `app/components/charts/ExceedanceChart.vue` for the diagnostics.**
+- KTD11. **A new `app/components/charts/ExceedanceChart.vue` for the diagnostics.** (Removed 2026-12-11 at the user's direction, to simplify the section: no distributions section, no ExceedanceChart, no extreme-years table. Per-model values stay in "Show the numbers".)
   - The x axis is the annual index (units). The y axis is the share of the period's years at or above x, from 0 to 100%. Each curve is drawn as steps through its sorted values.
   - Models are thin muted lines. Daymet 1980–2009 is a darker dashed line. The highlighted model uses the accent color, thicker. Top-N years are marked as filled dots on their curves.
   - The y axis is labeled "Share of years in the period at or above this value". It is not called a probability or return period (R19).

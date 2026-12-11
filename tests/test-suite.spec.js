@@ -868,12 +868,11 @@ test.describe('Design freezing and thawing index', () => {
 
   test('The detail sections start closed', async ({ page }) => {
     await openSection(page)
-    const distributions = section(page).locator(
-      'details.design-index-distributions'
-    )
     const method = section(page).locator('details.design-index-method')
-    await expect(distributions).not.toHaveAttribute('open')
     await expect(method).not.toHaveAttribute('open')
+    await expect(
+      section(page).locator('details.design-index-distributions')
+    ).toHaveCount(0)
 
     await showNumbers(page)
     const table = results(page, 'freezing')
@@ -898,20 +897,9 @@ test.describe('Design freezing and thawing index', () => {
       )
     ).toContainText('2,500')
 
-    await distributions.locator('summary').click()
-    // One chart per index and scenario.
-    const charts = distributions.locator('svg.chart')
-    await expect(charts).toHaveCount(4)
-    await expect(charts.first().locator('path.is-highlighted')).toHaveCount(0)
-    await distributions.getByLabel('Highlight model').selectOption('MIROC5')
-    await expect(
-      charts.first().locator('path.is-highlighted[data-series="MIROC5"]')
-    ).toHaveCount(1)
-    // Every series' extreme years are marked: 9 models and Daymet, 3 each.
-    await expect(charts.first().locator('.top-mark')).toHaveCount(30)
-
     await method.locator('summary').click()
     await expect(method).toContainText('calendar year')
+    await expect(method).toContainText('every projection is weighted equally')
   })
 
   test('A narrow screen stacks the plots without side-scrolling', async ({

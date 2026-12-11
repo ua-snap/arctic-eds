@@ -227,108 +227,6 @@
         </div>
       </details>
 
-      <details class="chart-table design-index-distributions">
-        <summary class="has-text-weight-semibold">
-          Annual index distributions
-        </summary>
-        <div class="chart-controls design-index-highlight no-print">
-          <label class="chart-select">
-            <span>Highlight model</span>
-            <select v-model="highlight">
-              <option value="">None</option>
-              <option v-for="model in modelList" :key="model" :value="model">
-                {{ model }}
-              </option>
-            </select>
-          </label>
-        </div>
-        <div
-          v-for="view in views"
-          :key="view.key"
-          class="chart-group"
-          :data-index="view.key"
-        >
-          <h3 class="title is-5 mb-2 chart-heading">
-            Annual {{ view.annualName }}
-          </h3>
-          <div class="design-index-figures">
-            <div
-              v-for="sc in view.scenarios"
-              :key="sc.key"
-              class="design-index-distribution"
-              :data-scenario="sc.key"
-            >
-              <h4 class="title is-5 mb-2">{{ sc.label }}</h4>
-              <ExceedanceChart
-                :title="`Annual ${view.annualName}, ${unit.dd}: ${sc.label}, ${periodText}, and Daymet ${baselineText}`"
-                :axis-label="`Annual ${view.annualName} (${unit.dd})`"
-                :series="sc.distribution"
-                :domain="view.distributionDomain"
-                :highlight="highlight"
-                :accent="view.accent"
-              />
-            </div>
-          </div>
-        </div>
-        <div
-          v-for="view in views"
-          :key="view.key"
-          v-scroll-region
-          class="table-container design-index-years"
-          :data-index="view.key"
-        >
-          <table class="table is-narrow is-fullwidth">
-            <caption>
-              {{
-                view.name
-              }}: the
-              {{
-                n
-              }}
-              most extreme years,
-              {{
-                unit.dd
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Source</th>
-                <th scope="col">Years and values</th>
-              </tr>
-            </thead>
-            <tbody>
-              <template v-for="sc in view.scenarios" :key="sc.key">
-                <tr
-                  v-for="model in sc.result.models"
-                  :key="model.model"
-                  :data-model="model.model"
-                  :data-scenario="sc.key"
-                >
-                  <th scope="row">{{ model.model }}, {{ sc.label }}</th>
-                  <td>
-                    {{
-                      model.value === null
-                        ? reasonText(model.reason)
-                        : yearsText(model.used)
-                    }}
-                  </td>
-                </tr>
-              </template>
-              <tr class="historical-row">
-                <th scope="row">Daymet, {{ baselineText }}</th>
-                <td>
-                  {{
-                    view.historical.value === null
-                      ? reasonText(view.historical.reason)
-                      : yearsText(view.historical.used)
-                  }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
-
       <details class="chart-table design-index-method">
         <summary class="has-text-weight-semibold">
           Calculation methodology
@@ -336,10 +234,14 @@
         <div class="design-index-method-text">
           <p>
             The freezing index is the sum of daily degrees below freezing over a
-            calendar year (January&ndash;December); the thawing index is the sum
-            of daily degrees above freezing. Each is one value per year, in
-            degree days, so a year&rsquo;s freezing index takes in the end of
-            one winter and the start of the next.
+            calendar year; the thawing index is the sum of daily degrees above
+            freezing. A year&rsquo;s freezing index takes in the end of one
+            winter and the start of the next. Splitting winters this way may
+            reduce freezing severity compared to counting individual winters
+            that span calendar years, but the historical baseline and the
+            projections are summed the same way, so the absolute and percent
+            change values are a reasonable basis for adjusting design values
+            toward future conditions.
           </p>
           <p>
             A design index summarizes the most severe years in a period: the
@@ -348,34 +250,25 @@
             30 years of record.
           </p>
           <p>
-            For each of the 9 climate models, the {{ n }} largest annual values
-            in each scenario and the chosen period are averaged to give that
-            model&rsquo;s design index. The value shown for the period is the
-            median of those model design indices. Picking the extreme years
-            within each model, rather than from all models&rsquo; years
-            together, means every model counts once and the projected value is
-            picked the same way as the historical one: {{ n }} years from one
-            record. A model is used only when it has a value for every year of
-            the period.
+            For each of the 9 projections, the {{ n }} largest annual values in
+            each scenario and the chosen period are averaged to give that
+            projection&rsquo;s design index. The value shown for the period is
+            the median of those projection design indices. Picking the extreme
+            years within each projection, rather than from all
+            projections&rsquo; years together, means every projection is
+            weighted equally.
           </p>
           <p>
-            The historical baseline is the mean of the {{ n }} largest annual
-            values from Daymet, an observation-based gridded dataset, for
-            {{ baselineText }}. The model data are bias-adjusted to Daymet.
+            The {{ baselineText }} historical baseline design index is the mean
+            of the {{ n }} largest annual values from an observation-based
+            gridded dataset (Daymet). The projections are bias-adjusted to
+            Daymet.
           </p>
           <p>
-            The number of extreme years and the length of the period work
-            together: averaging {{ n }} of 30 years describes rarer conditions
-            than averaging {{ n }} of 10. Comparing periods of different
-            lengths, or different numbers of extreme years, compares different
-            things.
-          </p>
-          <p>
-            The spread of the model design indices shows how much the models
-            disagree. It is not a confidence interval and does not cover every
-            source of uncertainty. The ensemble median summarizes the models; it
-            is not a prescribed design value, and it is not a conservative
-            bound. Nine models under two emissions scenarios, moderate warming
+            The spread of the design indices is not a confidence interval and
+            does not cover every source of uncertainty. The ensemble median
+            summarizes the models and is not a design value prescription. Nine
+            climate projections under two emissions scenarios, moderate warming
             (RCP 4.5) and future extremes (RCP 8.5), sample only part of the
             range of possible future climates.
           </p>
@@ -421,7 +314,6 @@ import { computed, ref, watch } from 'vue'
 import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import EnsembleRangePlot from '~/components/charts/EnsembleRangePlot'
-import ExceedanceChart from '~/components/charts/ExceedanceChart'
 import { formatNumber, formatSigned, palette } from '~/utils/chart'
 import { mizukami2022, mizukami2022Data } from '~/data/references'
 import { useDesignIndex } from '~/composables/useDesignIndex'
@@ -466,7 +358,6 @@ const periodKey = ref('2030-2059')
 const customStart = ref(2030)
 const customEnd = ref(2059)
 const n = ref(3)
-const highlight = ref('')
 
 const periodOptions = [
   ...PERIOD_PRESETS.map(([start, end]) => ({
@@ -543,21 +434,16 @@ function changeText(change) {
 function offsetCell(offset) {
   return offset.absolute === null ? '—' : changeText(offset)
 }
-function yearsText(used) {
-  return used.map(v => `${v.year}: ${display(v.dd)}`).join(', ')
-}
 
 const indices = [
   {
     key: 'freezing',
     name: 'Design freezing index',
-    annualName: 'freezing index',
     accent: palette.cool,
   },
   {
     key: 'thawing',
     name: 'Design thawing index',
-    annualName: 'thawing index',
     accent: palette.warm,
   },
 ]
@@ -565,45 +451,6 @@ const indices = [
 const modelList = computed(() =>
   ready.value ? modelNames(state.freezing) : []
 )
-
-// Every year of each complete series, with its extreme years marked.
-function distribution(series, scenario, result) {
-  const yearsOf = (years, start, end, used) => {
-    const top = new Set(used.map(v => v.year))
-    return range(start, end).map(year => ({
-      year,
-      value: convert(years[String(year)].dd),
-      top: top.has(year),
-    }))
-  }
-  const curves = result.models
-    .filter(model => model.value !== null)
-    .map(model => ({
-      key: model.model,
-      label: model.model,
-      kind: 'model',
-      values: yearsOf(
-        series[model.model][scenario],
-        period.value.start,
-        period.value.end,
-        model.used
-      ),
-    }))
-  if (result.historical.value !== null) {
-    curves.push({
-      key: 'daymet',
-      label: `Daymet ${baselineText}`,
-      kind: 'historical',
-      values: yearsOf(
-        series.daymet.modeled_baseline,
-        BASELINE_START,
-        BASELINE_END,
-        result.historical.used
-      ),
-    })
-  }
-  return curves
-}
 
 // Each plot's axis covers every preset under both scenarios, so it holds
 // still when the preset changes.
@@ -641,7 +488,6 @@ const views = computed(() => {
           .map(model => convert(model.value)),
         rangeLabels:
           e.min === null ? null : { min: display(e.min), max: display(e.max) },
-        distribution: distribution(series, sc.key, result),
       }
     })
     // Daymet is the same whichever scenario.
@@ -651,9 +497,6 @@ const views = computed(() => {
         ? 'Historical baseline not available'
         : `Historical baseline ${display(historical.value)}`
     const domain = domains.value[index.key]
-    const distributionValues = byScenario.flatMap(sc =>
-      sc.distribution.flatMap(curve => curve.values.map(v => v.value))
-    )
     return {
       ...index,
       historical,
@@ -680,9 +523,6 @@ const views = computed(() => {
         label: historicalLabel,
       },
       domain: domain && domain.map(convert),
-      distributionDomain: distributionValues.length
-        ? [Math.min(...distributionValues), Math.max(...distributionValues)]
-        : null,
     }
   })
 })
