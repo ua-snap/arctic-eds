@@ -143,76 +143,42 @@
             </caption>
             <thead>
               <tr>
-                <th scope="col">Climate model</th>
+                <th scope="col"><span class="is-sr-only">Statistic</span></th>
                 <th scope="col">Design index</th>
                 <th scope="col">Change</th>
                 <th scope="col">Change (%)</th>
-                <th scope="col">Own {{ baselineText }} offset from Daymet</th>
               </tr>
             </thead>
             <template v-for="sc in view.scenarios" :key="sc.key">
               <tbody class="scenario-heading">
                 <tr>
-                  <th scope="colgroup" colspan="5">{{ sc.label }}</th>
-                </tr>
-              </tbody>
-              <tbody class="model-rows" :data-scenario="sc.key">
-                <tr
-                  v-for="model in sc.result.models"
-                  :key="model.model"
-                  :data-model="model.model"
-                >
-                  <th scope="row">{{ model.model }}</th>
-                  <template v-if="model.value !== null">
-                    <td>{{ display(model.value) }}</td>
-                    <td>{{ signed(model.change.absolute) }}</td>
-                    <td>{{ percent(model.change.percent) }}</td>
-                    <td>{{ offsetCell(model.offset) }}</td>
-                  </template>
-                  <td v-else colspan="4">{{ reasonText(model.reason) }}</td>
+                  <th scope="colgroup" colspan="4">{{ sc.label }}</th>
                 </tr>
               </tbody>
               <tbody class="ensemble-rows" :data-scenario="sc.key">
-                <tr class="ensemble-median">
-                  <th scope="row">
-                    Ensemble median ({{ sc.result.ensemble.count }} of
-                    {{ sc.result.ensemble.of }} models)
-                  </th>
-                  <td class="projected-value">
-                    {{ maybe(sc.result.ensemble.median) }}
+                <tr
+                  v-for="stat in sc.stats"
+                  :key="stat.key"
+                  :class="`ensemble-${stat.key}`"
+                >
+                  <th scope="row">{{ stat.label }}</th>
+                  <td :class="{ 'projected-value': stat.key === 'median' }">
+                    {{ maybe(stat.value) }}
                   </td>
-                  <td>{{ signed(sc.result.change.absolute) }}</td>
-                  <td class="percent-change">
-                    {{ percent(sc.result.change.percent) }}
+                  <td>{{ signed(stat.change.absolute) }}</td>
+                  <td :class="{ 'percent-change': stat.key === 'median' }">
+                    {{ percent(stat.change.percent) }}
                   </td>
-                  <td>{{ offsetCell(sc.result.offset) }}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Ensemble mean</th>
-                  <td>{{ maybe(sc.result.ensemble.mean) }}</td>
-                  <td colspan="3"></td>
-                </tr>
-                <tr>
-                  <th scope="row">Ensemble minimum</th>
-                  <td>{{ maybe(sc.result.ensemble.min) }}</td>
-                  <td colspan="3"></td>
-                </tr>
-                <tr>
-                  <th scope="row">Ensemble maximum</th>
-                  <td>{{ maybe(sc.result.ensemble.max) }}</td>
-                  <td colspan="3"></td>
                 </tr>
               </tbody>
             </template>
             <tbody>
               <tr class="historical-row">
-                <th scope="row">
-                  Historical baseline (Daymet {{ baselineText }})
-                </th>
+                <th scope="row">Historical baseline ({{ baselineText }})</th>
                 <td class="baseline-value">
                   {{ maybe(view.historical.value) }}
                 </td>
-                <td colspan="3"></td>
+                <td colspan="2"></td>
               </tr>
             </tbody>
           </table>
@@ -313,6 +279,7 @@ import {
   BASELINE_START,
   NEAR_ZERO_HISTORICAL,
   PERIOD_PRESETS,
+  change,
   designIndexResult,
   modelNames,
   reasonText,
@@ -422,9 +389,6 @@ function changeText(change) {
   const pct = change.percent === null ? '' : ` (${percent(change.percent)})`
   return signed(change.absolute) + pct
 }
-function offsetCell(offset) {
-  return offset.absolute === null ? '—' : changeText(offset)
-}
 
 const indices = [
   {
@@ -474,6 +438,20 @@ const views = computed(() => {
         ...sc,
         result,
         changeText: changeText(result.change),
+        stats: [
+          ['median', 'Ensemble median', e.median],
+          ['mean', 'Ensemble mean', e.mean],
+          ['min', 'Ensemble minimum', e.min],
+          ['max', 'Ensemble maximum', e.max],
+        ].map(([key, label, value]) => ({
+          key,
+          label,
+          value,
+          change:
+            key === 'median'
+              ? result.change
+              : change(value, result.historical.value),
+        })),
         values: result.models
           .filter(model => model.value !== null)
           .map(model => convert(model.value)),
