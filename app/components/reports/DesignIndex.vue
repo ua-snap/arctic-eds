@@ -242,8 +242,8 @@
             30 years of record.
           </p>
           <p>
-            For each of the 9 projections, the {{ n }} largest annual values in
-            each scenario and the chosen period are averaged to give that
+            For each of the projections, the {{ n }} largest annual values in
+            each scenario and future period are averaged to compute that
             projection&rsquo;s design index. The value shown for the period is
             the median of those projection design indices. Picking the extreme
             years within each projection, rather than from all
@@ -253,25 +253,15 @@
           <p>
             The {{ baselineText }} historical baseline design index is the mean
             of the {{ n }} largest annual values from an observation-based
-            gridded dataset (Daymet). The projections are bias-adjusted to
-            Daymet.
-          </p>
-          <p class="design-index-offset">
-            The model data are bias-adjusted to Daymet over the whole
-            distribution, but each model&rsquo;s most extreme
-            {{ baselineText }} years need not match Daymet&rsquo;s, and each
-            scenario&rsquo;s runs have their own historical years. So a
-            model&rsquo;s own {{ baselineText }} design index can differ from
-            Daymet&rsquo;s, and that offset is part of each change shown.
-            {{ offsetSummary }}
+            gridded dataset. The projections are bias-adjusted to this baseline.
           </p>
           <p>
             The spread of the design indices is not a confidence interval and
             does not cover every source of uncertainty. The ensemble median
-            summarizes the models and is not a design value prescription. Nine
-            climate projections under two emissions scenarios, moderate warming
-            (RCP 4.5) and future extremes (RCP 8.5), sample only part of the
-            range of possible future climates.
+            summarizes the projections and is not a design value prescription.
+            Nine climate projections under two emissions scenarios, moderate
+            warming and future extremes, sample only part of the range of
+            possible future climates.
           </p>
         </div>
       </details>
@@ -572,7 +562,8 @@ function rangeText(values) {
 }
 
 // How far the models' own 1980–2009 values sit from Daymet's, across every
-// model run of both scenarios.
+// model run of both scenarios. Not shown for now: its place on the page is
+// still to be decided.
 const offsetSummary = computed(() => {
   const clauses = views.value
     .map(view => ({
