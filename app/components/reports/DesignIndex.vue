@@ -119,14 +119,6 @@
       <p v-if="exclusionText" class="design-index-exclusions" role="status">
         {{ exclusionText }}
       </p>
-      <p class="chart-note design-index-caveat">
-        The spread of the dots shows how far the models disagree; it is not a
-        confidence interval. Each change is the projection minus Daymet&rsquo;s
-        {{ baselineText }} value. {{ offsetSummary }} The model data are
-        bias-adjusted to Daymet, but their most extreme years needn&rsquo;t
-        match Daymet&rsquo;s, and each scenario&rsquo;s model runs have their
-        own historical years.
-      </p>
 
       <details class="chart-table">
         <summary class="has-text-weight-semibold">Show the numbers</summary>
@@ -263,6 +255,15 @@
             of the {{ n }} largest annual values from an observation-based
             gridded dataset (Daymet). The projections are bias-adjusted to
             Daymet.
+          </p>
+          <p class="design-index-offset">
+            The model data are bias-adjusted to Daymet over the whole
+            distribution, but each model&rsquo;s most extreme
+            {{ baselineText }} years need not match Daymet&rsquo;s, and each
+            scenario&rsquo;s runs have their own historical years. So a
+            model&rsquo;s own {{ baselineText }} design index can differ from
+            Daymet&rsquo;s, and that offset is part of each change shown.
+            {{ offsetSummary }}
           </p>
           <p>
             The spread of the design indices is not a confidence interval and
@@ -583,20 +584,12 @@ const offsetSummary = computed(() => {
     .filter(({ pcts }) => pcts.length)
     .map(
       ({ view, pcts }) =>
-        `their ${view.name.toLowerCase()} by ${rangeText(pcts)}`
+        `${rangeText(pcts)} for the ${view.name.toLowerCase()}`
     )
-  if (clauses.length === 0) {
-    return (
-      `Each model’s own ${baselineText} value also differs from Daymet’s, ` +
-      'so part of each change comes from the model’s starting point rather ' +
-      'than projected climate change.'
-    )
-  }
+  if (clauses.length === 0) return ''
   return (
-    `Across both scenarios’ model runs, the models’ own ${baselineText} ` +
-    `values differ from Daymet’s: ${clauses.join(', and ')}. That much of ` +
-    'each change comes from the model’s starting point rather than ' +
-    'projected climate change.'
+    `Here, across both scenarios, the models’ own values differ from ` +
+    `Daymet’s by ${clauses.join(' and ')}.`
   )
 })
 
