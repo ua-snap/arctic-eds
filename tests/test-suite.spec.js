@@ -745,7 +745,11 @@ test.describe('Design freezing and thawing index', () => {
     expect(warnings.some(text => text.includes('CCSM4'))).toBe(true)
 
     await showNumbers(page)
-    await expect(results(page, 'freezing')).toContainText('(8 of 9 models)')
+    await expect(
+      results(page, 'freezing').locator(
+        'tbody.ensemble-rows[data-scenario="rcp45"] .ensemble-median'
+      )
+    ).toContainText('1,550')
   })
 
   test('The historical label stays clear of the row labels when the values coincide', async ({
@@ -876,16 +880,36 @@ test.describe('Design freezing and thawing index', () => {
 
     await showNumbers(page)
     const table = results(page, 'freezing')
-    await expect(table.locator('tbody.model-rows tr')).toHaveCount(18)
-    for (const label of [
-      'Ensemble median (9 of 9 models)',
+    // Only the ensemble statistics and the baseline: no row per model.
+    await expect(table.locator('[data-model]')).toHaveCount(0)
+    await expect(table.locator('thead th')).toHaveText([
+      'Statistic',
+      'Design index',
+      'Change',
+      'Change (%)',
+    ])
+    await expect(
+      table.locator('tbody.ensemble-rows[data-scenario="rcp45"] th')
+    ).toHaveText([
+      'Ensemble median',
       'Ensemble mean',
       'Ensemble minimum',
       'Ensemble maximum',
-      'Historical baseline',
-    ]) {
-      await expect(table).toContainText(label)
-    }
+    ])
+    await expect(table.locator('.historical-row th')).toHaveText(
+      'Historical baseline (1980–2009)'
+    )
+    // Every statistic's change is from the baseline, 1,200.
+    await expect(
+      table.locator(
+        'tbody.ensemble-rows[data-scenario="rcp45"] .ensemble-min td'
+      )
+    ).toHaveText(['1,100', '−100', '−8%'])
+    await expect(
+      table.locator(
+        'tbody.ensemble-rows[data-scenario="rcp45"] .ensemble-max td'
+      )
+    ).toHaveText(['1,900', '+700', '+58%'])
     await expect(
       table.locator(
         'tbody.ensemble-rows[data-scenario="rcp45"] .ensemble-median'
