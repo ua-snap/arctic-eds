@@ -11,7 +11,7 @@
         <div class="column is-one-third">
           <slot name="legend"></slot>
         </div>
-        <div class="column content is-size-6">
+        <div class="column content">
           <slot name="explanation"></slot>
         </div>
       </div>

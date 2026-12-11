@@ -1,22 +1,34 @@
 <template>
-  <div class="headerbanner no-print">
-    University of Alaska
-    Fairbanks&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;Scenarios Network
-    for Alaska + Arctic Planning
+  <div class="header-banner no-print">
+    <span>University of Alaska Fairbanks</span>
+    <span>Scenarios Network for Alaska + Arctic Planning</span>
   </div>
 </template>
 
 <script setup></script>
 
 <style lang="scss" scoped>
-.headerbanner {
-  font-size: 0.95rem;
-  text-align: center;
-  letter-spacing: 0.35ex;
-  text-transform: uppercase;
-  padding: 10px 0;
-  margin-bottom: 5px;
-  color: white;
-  background-color: #312e30;
+// The two institutions, separated by space and a thin rule rather than
+// hand-spaced pipes.
+.header-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  padding: 0.4rem 1rem;
+  background: var(--ink);
+  color: var(--bulma-white);
+
+  span + span {
+    padding-left: 1.5rem;
+    border-left: 1px solid #5f6870;
+  }
+
+  @media screen and (max-width: 768px) {
+    span + span {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
 }
 </style>

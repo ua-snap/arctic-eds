@@ -42,15 +42,16 @@ function convertTemperature(units, value) {
 function convertMillimetersInches(units, variable, value) {
   // If the variable is precip_frequency, we want the metric and
   // imperial units to be set to 2 decimal places to match
-  // the DOT Projected Precipitation application.
+  // the DOT Projected Precipitation application. Monthly hydrology values
+  // are often well under an inch, so they keep 2 decimal places too.
   if (units == 'metric') {
-    if (variable == 'precip_frequency') {
+    if (variable == 'precip_frequency' || variable == 'hydrology') {
       return (value * 25.4).toFixed(2)
     } else {
       return (value * 25.4).toFixed(0)
     }
   } else {
-    if (variable == 'precip_frequency') {
+    if (variable == 'precip_frequency' || variable == 'hydrology') {
       return (value / 25.4).toFixed(2)
     } else {
       return (value / 25.4).toFixed(1)
@@ -286,7 +287,7 @@ export const useReportStore = defineStore('report', () => {
   async function apiFetch(url) {
     let fetched
     if (config.public.mockApi) {
-      // Loaded on demand so the 2 MB fixture stays out of the main bundle.
+      // Loaded on demand so the 500 KB fixture stays out of the main bundle.
       const { default: mock } = await import('~/assets/mock.json')
 
       // Copy mock to results so we don't modify mock directly.

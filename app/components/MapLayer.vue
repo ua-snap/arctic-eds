@@ -1,56 +1,24 @@
 <template>
-  <div
-    role="button"
-    tabindex="0"
+  <!--
+    One layer choice beside a map. The shown layer is marked with a bar and
+    semibold text, like the report's contents list; aria-pressed tells
+    screen readers which one is on.
+  -->
+  <button
+    type="button"
+    class="map-layer"
+    :class="{ 'is-active': active }"
     :aria-pressed="active ? 'true' : 'false'"
     @click="toggleLayer"
-    @keydown.enter.prevent="toggleLayer"
-    @keydown.space.prevent="toggleLayer"
-    class="layer columns"
-    :class="{ active: active }"
   >
-    <span class="column description">
-      <div class="layer-title">
-        <slot name="title">{{ layer.title }}</slot>
-      </div>
-      <div class="subtext"><slot name="subtext"></slot></div>
+    <span class="is-block" :class="{ 'has-text-weight-semibold': active }">
+      <slot name="title">{{ layer.title }}</slot>
     </span>
-    <span class="column is-1 if-active" aria-hidden="true">
-      <div v-if="active">&#x25b6;</div>
+    <span class="is-block">
+      <slot name="subtext"></slot>
     </span>
-  </div>
+  </button>
 </template>
-
-<style lang="scss" scoped>
-.layer {
-  line-height: 1.2;
-  font-size: 1.25rem;
-  cursor: pointer;
-  padding-right: 0;
-
-  // A lighter tint of the turquoise accent, with a full-strength bar at
-  // the side, keeps the text well above 4.5:1 contrast (WCAG 1.4.3).
-  &.active {
-    font-weight: 600;
-    background-color: #d3dcd9;
-    box-shadow: inset 6px 0 0 #8ba09a;
-  }
-
-  .if-active {
-    display: flex;
-    align-items: center;
-    font-size: 125%;
-  }
-
-  .subtext {
-    display: block;
-    margin-top: 0;
-    padding-top: 0;
-
-    font-weight: 400;
-  }
-}
-</style>
 
 <script setup>
 import { computed, nextTick, onMounted } from 'vue'
@@ -89,3 +57,26 @@ onMounted(() => {
   }
 })
 </script>
+
+<style lang="scss" scoped>
+.map-layer {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-left: 3px solid var(--rule);
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--shade);
+  }
+  &.is-active {
+    border-left-color: var(--ink);
+  }
+}
+</style>
