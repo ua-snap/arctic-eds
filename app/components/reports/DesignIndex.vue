@@ -129,7 +129,7 @@
           class="table-container design-index-results"
           :data-index="view.key"
         >
-          <table class="table is-narrow is-fullwidth">
+          <table class="table is-narrow">
             <caption>
               {{
                 `${periodText} ${view.name.toLowerCase()}, ${
@@ -140,9 +140,9 @@
             <thead>
               <tr>
                 <th scope="col"><span class="is-sr-only">Statistic</span></th>
-                <th scope="col">Design index</th>
-                <th scope="col">Change</th>
-                <th scope="col">Change (%)</th>
+                <th scope="col" class="has-text-right">Design index</th>
+                <th scope="col" class="has-text-right">Change</th>
+                <th scope="col" class="has-text-right">Change (%)</th>
               </tr>
             </thead>
             <template v-for="sc in view.scenarios" :key="sc.key">
@@ -163,11 +163,19 @@
                   <th scope="row" class="has-text-weight-normal">
                     {{ stat.label }}
                   </th>
-                  <td :class="{ 'projected-value': stat.key === 'median' }">
+                  <td
+                    class="has-text-right"
+                    :class="{ 'projected-value': stat.key === 'median' }"
+                  >
                     {{ maybe(stat.value) }}
                   </td>
-                  <td>{{ signed(stat.change.absolute) }}</td>
-                  <td :class="{ 'percent-change': stat.key === 'median' }">
+                  <td class="has-text-right">
+                    {{ signed(stat.change.absolute) }}
+                  </td>
+                  <td
+                    class="has-text-right"
+                    :class="{ 'percent-change': stat.key === 'median' }"
+                  >
                     {{ percent(stat.change.percent) }}
                   </td>
                 </tr>
@@ -176,9 +184,9 @@
             <tbody>
               <tr class="historical-row">
                 <th scope="row" class="has-text-weight-normal">
-                  Historical baseline ({{ baselineText }})
+                  Historical baseline<br />({{ baselineText }})
                 </th>
-                <td class="baseline-value">
+                <td class="baseline-value has-text-right">
                   {{ maybe(view.historical.value) }}
                 </td>
                 <td colspan="2"></td>
