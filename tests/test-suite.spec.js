@@ -883,6 +883,9 @@ test.describe('Design freezing and thawing index', () => {
 
     await showNumbers(page)
     const table = results(page, 'freezing')
+    await expect(table.locator('caption')).toHaveText(
+      '2030–2059 design freezing index, °F·days: mean of the 3 most extreme years per projection'
+    )
     // Only the ensemble statistics and the baseline: no row per model.
     await expect(table.locator('[data-model]')).toHaveCount(0)
     await expect(table.locator('thead th')).toHaveText([
