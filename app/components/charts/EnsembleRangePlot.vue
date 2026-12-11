@@ -81,12 +81,10 @@
           v-if="row.range"
           class="model-range"
           :x="xScale(row.range.min)"
-          :y="row.barY - 4"
+          :y="row.barY - 1.5"
           :width="Math.max(0, xScale(row.range.max) - xScale(row.range.min))"
-          height="8"
-          rx="4"
+          height="3"
           :fill="accent"
-          fill-opacity="0.22"
         />
 
         <circle
@@ -175,12 +173,10 @@
           <rect
             v-else-if="item.kind === 'bar'"
             x="0"
-            y="-11"
+            y="-8.5"
             width="18"
-            height="8"
-            rx="4"
+            height="3"
             :fill="accent"
-            fill-opacity="0.22"
           />
           <line
             v-else
