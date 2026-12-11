@@ -87,6 +87,17 @@
           :fill="accent"
         />
 
+        <line
+          v-if="row.median.value != null"
+          class="reference-median"
+          :x1="xScale(row.median.value)"
+          :x2="xScale(row.median.value)"
+          :y1="row.barY - row.up + 2"
+          :y2="row.barY + row.down - 2"
+          :stroke="palette.ink"
+          stroke-width="2.5"
+        />
+
         <circle
           v-for="(dot, i) in row.dots"
           :key="i"
@@ -97,17 +108,6 @@
           :fill="accent"
           :stroke="palette.paper"
           stroke-width="1.5"
-        />
-
-        <line
-          v-if="row.median.value != null"
-          class="reference-median"
-          :x1="xScale(row.median.value)"
-          :x2="xScale(row.median.value)"
-          :y1="row.barY - 20"
-          :y2="row.barY + 20"
-          :stroke="palette.ink"
-          stroke-width="2.5"
         />
 
         <g v-if="row.range" class="range-labels" :fill="palette.ink">
@@ -298,67 +298,81 @@ const historicalRef = computed(() =>
 )
 const plotTop = computed(() => (historicalRef.value ? TEXT_LINE + 8 : 4))
 
-// Dots that would overlap move to alternating lanes above and below the bar.
-const LANES = [0, -8, 8, -16, 16]
+// Dots that would overlap stack into lanes above and below the bar, nearest
+// lane first, with as many lanes as the values need. A dot is 9px across
+// with a 1.5px ring.
+const DOT = 10.5
+const LANE = 9
 function spread(values) {
   const placed = []
   for (const value of [...values].sort((a, b) => a - b)) {
     const px = xScale.value(value)
-    const lane =
-      LANES.find(
-        dy => !placed.some(d => d.dy === dy && Math.abs(d.x - px) < 9)
-      ) ?? 0
-    placed.push({ x: px, dy: lane })
+    for (let i = 0; ; i++) {
+      // 0, -9, 9, -18, 18, …
+      const dy = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * LANE
+      if (!placed.some(d => Math.hypot(d.x - px, d.dy - dy) < DOT)) {
+        placed.push({ x: px, dy })
+        break
+      }
+    }
   }
   return placed
 }
 
-// The range's ends are labeled beside the bar: the low end to its left and
-// the high end to its right. When one of them won't fit there, both go
-// together as "low–high" beside whichever end has room, and failing that
-// under the bar. Returns the labels and whether they sit under the bar.
+// Each end of the range is labeled at that end: beside the bar, the low end
+// to its left and the high end to its right, or, when either won't fit
+// there, both under the bar at their ends. Returns the labels and whether
+// they sit under the bar.
 const GAP = 10
-function ends(range, labels, barY) {
+function ends(range, labels, barY, down) {
   if (!range) return { items: [], below: false }
   const { min, max } = labels
   const lo = xScale.value(range.min)
   const hi = xScale.value(range.max)
+  const label = (text, start, y) => {
+    const w = measure(text)
+    return { text, x: start, anchor: 'start', start, end: start + w, y }
+  }
+  const fits = item => item.start >= plotLeft && item.end <= plotRight.value
+
   const beside = barY + 7
-  const left = (text, px) => {
-    const w = measure(text)
-    return {
-      text,
-      x: px - GAP,
-      anchor: 'end',
-      start: px - GAP - w,
-      end: px - GAP,
-      y: beside,
-    }
-  }
-  const right = (text, px) => {
-    const w = measure(text)
-    return {
-      text,
-      x: px + GAP,
-      anchor: 'start',
-      start: px + GAP,
-      end: px + GAP + w,
-      y: beside,
-    }
-  }
-  const fits = label => label.start >= plotLeft && label.end <= plotRight.value
-  const both = min === max ? min : `${min}–${max}`
-  const options =
+  const besides =
     min === max
-      ? [[right(both, hi)], [left(both, lo)]]
-      : [[left(min, lo), right(max, hi)], [right(both, hi)], [left(both, lo)]]
-  const found = options.find(option => option.every(fits))
+      ? [
+          [label(min, hi + GAP, beside)],
+          [label(min, lo - GAP - measure(min), beside)],
+        ]
+      : [
+          [
+            label(min, lo - GAP - measure(min), beside),
+            label(max, hi + GAP, beside),
+          ],
+        ]
+  const found = besides.find(option => option.every(fits))
   if (found) return { items: found, below: false }
-  const under = place((lo + hi) / 2, both)
-  return {
-    items: [{ text: both, ...under, y: barY + 22 + TEXT_SIZE - 2 }],
-    below: true,
+
+  const y = barY + down + TEXT_SIZE - 2
+  if (min === max) {
+    return {
+      items: [{ text: min, ...place((lo + hi) / 2, min), y }],
+      below: true,
+    }
   }
+  // Centered on their ends, kept inside the plot, and pushed apart when the
+  // bar is too short for both.
+  const wl = measure(min)
+  const wh = measure(max)
+  let a = Math.max(plotLeft, lo - wl / 2)
+  let b = Math.min(plotRight.value - wh, hi - wh / 2)
+  if (a + wl + GAP > b) {
+    const mid = Math.min(
+      Math.max((lo + hi) / 2, plotLeft + wl + GAP / 2),
+      plotRight.value - wh - GAP / 2
+    )
+    a = mid - GAP / 2 - wl
+    b = mid + GAP / 2
+  }
+  return { items: [label(min, a, y), label(max, b, y)], below: true }
 }
 
 // Each row: its label line, then the bar with room for the dots' lanes, and
@@ -366,32 +380,38 @@ function ends(range, labels, barY) {
 const laidOut = computed(() => {
   let top = plotTop.value
   return props.rows.map(row => {
-    const barY = top + TEXT_LINE + 22
+    const dots = spread(row.values)
+    const up = Math.max(22, ...dots.map(d => 6 - d.dy))
+    const down = Math.max(22, ...dots.map(d => 6 + d.dy))
+    const barY = top + TEXT_LINE + up
     const range = row.values.length
       ? { min: Math.min(...row.values), max: Math.max(...row.values) }
       : null
-    const labels = ends(range, row.rangeLabels, barY)
+    const labels = ends(range, row.rangeLabels, barY, down)
     const laid = {
       ...row,
       top,
       barY,
+      up,
+      down,
       range,
-      dots: spread(row.values),
+      dots,
       ends: labels.items,
+      below: labels.below,
       labelWidth:
         measure(row.label, 600) +
         (row.median.value == null
           ? 0
           : measure(` · median ${row.median.text}`)),
     }
-    top = barY + 22 + (labels.below ? TEXT_LINE : 0) + 8
+    top = barY + down + (labels.below ? TEXT_LINE : 0) + 8
     return laid
   })
 })
 const plotBottom = computed(() => {
   const last = laidOut.value.at(-1)
   return last
-    ? last.barY + 22 + (last.ends[0]?.y > last.barY + 7 ? TEXT_LINE : 0)
+    ? last.barY + last.down + (last.below ? TEXT_LINE : 0)
     : plotTop.value
 })
 const axisY = computed(() => plotBottom.value + 4)
