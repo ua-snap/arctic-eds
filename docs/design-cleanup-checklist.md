@@ -80,6 +80,42 @@ Scope: the "Show the numbers" table only. Baseline: `audit-css.js` 0 on
 After: `audit-css.js` 0; section text sizes, overflow and axe 0 at every
 width; the section's browser tests pass.
 
+### Pass 4: final audit of the whole module (2026-12-11)
+
+Scope: the whole section, every disclosure open, at commit 5f20de6.
+Measured: `audit-css.js` 0 on `DesignIndex.vue` and
+`EnsembleRangePlot.vue`; section text sizes, page overflow and axe 0 at
+320, 375, 768 and 1440px on both places. Nothing new to fix; judgment calls:
+
+- Kept: the thawing plot's axis runs to 7,000 °F·days, so about a third
+  of it is empty for 2030–2059 at Fairbanks. The domain is shared across
+  periods so the plot holds still when the period changes.
+- Kept: the historical baseline line stops behind the row labels, which
+  sit on paper, so it never runs through the text.
+- Question for the user: the methodology says "Nine climate projections"
+  and the data panel "9 GCMs". Both are fixed, while the table's "across
+  N projections" counts what loaded. Where a model is missing they
+  disagree (8 against nine).
+
+### Pass 5: numbers table on phones (2026-12-11)
+
+Baseline: on phones the table was 373px wide and scrolled inside its
+region (by 85px at 320px, 30px at 375px), so Change (%) was cut off. Each
+column was already as narrow as its longest word; the 80px of cell padding
+was the slack.
+
+- [x] The outer cells have no outside padding, so the row labels line up
+      with the caption and the text above at every width.
+- [x] Up to 768px, the cell padding on each side is 0.25em (5px) instead
+      of 0.5em. The table fits from 360px up, in Chromium and Firefox; at
+      320px it still scrolls, by 35px.
+- [x] Tried and reverted: keeping "(1980–2009)" on one line. It widened
+      the label column so the table scrolled again at 360 and 375px, so
+      the years may still break after the en dash on phones.
+
+After: `audit-css.js` 0; section text sizes, page overflow and axe 0 at
+every width; the full browser suite passes (62).
+
 ## Open items
 
 - [ ] One legend shared by the freezing and thawing plots; the two are
@@ -89,8 +125,4 @@ width; the section's browser tests pass.
       reader's button list can't tell the charts apart. Shared by every
       section; may belong on `remove-ai-slop-design`. Skipped for now
       (2026-12-11).
-- [ ] On phones the table is 373px wide and scrolls inside its region (by
-      85px at 320px, 30px at 375px), so the Change (%) column is cut off
-      until scrolled; right-aligned, its signs and digits are the part cut
-      off. Not taken up in pass 3 (2026-12-11).
 - [ ] A lede for the section, if the user comes back to it.

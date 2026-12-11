@@ -568,6 +568,23 @@ svg.chart {
   thead + .scenario-heading th {
     border-top: 0;
   }
+  // The outer cells sit flush with the caption and the text above.
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 0;
+  }
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: 0;
+  }
+  // On phones the columns sit closer, so the table fits from about 360px.
+  @media screen and (max-width: 768px) {
+    .table th,
+    .table td {
+      padding-left: 0.25em;
+      padding-right: 0.25em;
+    }
+  }
 }
 .design-index-method-text {
   margin-top: 0.75rem;
