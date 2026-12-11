@@ -46,35 +46,7 @@
     </details>
 
     <template #panel>
-      <DataPanel
-        topic="snowfall"
-        :downloads="[{ endpoint: 'snow/snowfallequivalent' }]"
-        note="Decadal means of annual snowfall water equivalent, 1910–2099, every model and scenario · CSV, ~5 kB, metric units"
-        :made="[
-          [
-            'Models',
-            '5 GCMs: NCAR CCSM4, GFDL CM3, GISS E2-R, MRI CGCM3, IPSL CM5A-LR',
-          ],
-          ['Scenarios', 'RCP 4.5, 6.0, 8.5'],
-          ['Baseline', 'CRU TS 3.1, 1910–2009'],
-          ['Grid', '771 m'],
-          [
-            'Method',
-            'Snow-day fraction × precipitation, delta method to a PRISM 1971–2000 climatology',
-          ],
-        ]"
-        :sources="[
-          {
-            label: 'Historical Decadal Averages of Monthly Snowfall Equivalent',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/557db5d5-dbeb-470a-a9c4-b80d78aa8668',
-          },
-          {
-            label: 'Projected Decadal Averages of Monthly Snowfall Equivalent',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/7c0c1a65-794e-4770-aa72-4628d357808e',
-          },
-        ]"
-        :references="[mcafee2013, littell2018]"
-      />
+      <DataPanel dataset="snowfall" />
     </template>
   </ReportSection>
 </template>
@@ -86,7 +58,6 @@ import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import RangeDotPlot from '~/components/charts/RangeDotPlot'
 import { formatNumber, formatPercentChange } from '~/utils/chart'
-import { littell2018, mcafee2013 } from '~/data/references'
 
 const { results } = storeToRefs(useReportStore())
 const unit = useUnitLabels()

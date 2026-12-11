@@ -44,35 +44,7 @@
     </details>
 
     <template #panel>
-      <DataPanel
-        topic="precipitation"
-        :downloads="[{ endpoint: 'precipitation' }]"
-        note="Annual totals for 1901–2015 and 2010–2099, every model and scenario · CSV, ~42 kB, metric units"
-        :made="[
-          [
-            'Models',
-            '5 GCMs: NCAR CCSM4, GFDL CM3, GISS E2-R, MRI CGCM3, IPSL CM5A-LR',
-          ],
-          ['Scenarios', 'RCP 4.5, 6.0, 8.5'],
-          ['Baseline', 'CRU TS 4.0, 1901–2015'],
-          ['Grid', '2 km'],
-          [
-            'Method',
-            'Statistical downscaling, delta method to a PRISM 1961–1990 climatology',
-          ],
-        ]"
-        :sources="[
-          {
-            label: 'Historical Monthly and Derived Precipitation Products',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/9eeef879-42ee-4bbe-a54e-435716ad0c90',
-          },
-          {
-            label: 'Projected Monthly and Derived Precipitation Products',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/f44595c8-5384-4c02-9ab4-f7a9c43e92eb',
-          },
-        ]"
-        :references="[walsh2018]"
-      />
+      <DataPanel dataset="precipitation" />
     </template>
   </ReportSection>
 </template>
@@ -84,7 +56,6 @@ import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import RangeDotPlot from '~/components/charts/RangeDotPlot'
 import { formatNumber, formatPercentChange } from '~/utils/chart'
-import { walsh2018 } from '~/data/references'
 
 const { results } = storeToRefs(useReportStore())
 const unit = useUnitLabels()

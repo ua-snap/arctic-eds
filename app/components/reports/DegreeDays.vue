@@ -58,43 +58,7 @@
     </details>
 
     <template #panel>
-      <DataPanel
-        topic="degree day"
-        :downloads="downloads"
-        note="Annual values per model, 1980–2099 · one CSV per index, ~73 kB each, °F·days"
-        :calculations="[
-          {
-            label: 'Design freezing index',
-            href: 'https://ua-snap.github.io/ardac/lab/?path=design_freezing_index%2Fdesign_freezing_index_module.ipynb',
-          },
-          {
-            label: 'Design thawing index',
-            href: 'https://ua-snap.github.io/ardac/lab?path=design_thawing_index%2Fdesign_thawing_index_module.ipynb',
-          },
-          {
-            label: 'Frost depth (Modified Berggren)',
-            href: 'https://ua-snap.github.io/ardac/lab?path=frost_depth%2FModified+Berggren+Frost+Depth.ipynb',
-          },
-        ]"
-        :made="[
-          [
-            'Models',
-            '9 GCMs chosen to bracket cooler/hotter and drier/wetter futures',
-          ],
-          ['Scenarios', 'RCP 4.5, 8.5'],
-          ['Baseline', 'Daymet, 1980–2009'],
-          ['Grid', '12 km'],
-          ['Method', 'Bias-corrected spatial disaggregation (BCSD)'],
-        ]"
-        :sources="[
-          {
-            label:
-              'Degree Days: Freezing Index, Thawing Index, Heating Degree Days',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/f9831074-cd3f-4c06-8601-687bd2911b7e',
-          },
-        ]"
-        :references="[mizukami2022, mizukami2022Data]"
-      />
+      <DataPanel dataset="degree-days" :downloads="downloads" />
     </template>
   </ReportSection>
 </template>
@@ -106,7 +70,6 @@ import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import RangeDotPlot from '~/components/charts/RangeDotPlot'
 import { formatNumber, formatPercentChange } from '~/utils/chart'
-import { mizukami2022, mizukami2022Data } from '~/data/references'
 
 const {
   results,
