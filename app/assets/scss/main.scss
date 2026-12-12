@@ -71,6 +71,21 @@ a:where([href]) {
   outline: none !important;
 }
 
+// Bulma keeps each breadcrumb item on one line, so a long one, such as a
+// dataset's title or a report's coordinates, runs off a phone's screen
+// (WCAG 1.4.10 Reflow). Let items wrap, starting at the left edge, with
+// the "/" before an item on its first line.
+.breadcrumb {
+  white-space: normal;
+
+  li {
+    align-items: baseline;
+  }
+  a {
+    justify-content: flex-start;
+  }
+}
+
 // Leaflet maps must shrink with the viewport (WCAG 1.4.10 Reflow).
 .leaflet-container {
   max-width: 100%;

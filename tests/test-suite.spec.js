@@ -92,25 +92,78 @@ test('Check header links', async ({ page }) => {
   )
 })
 
-test('Check maps', async ({ page }) => {
-  const mapUrl = url + '/maps'
-  await gotoHydrated(page, mapUrl)
+test('Dataset page shows the grid cell and statewide maps', async ({
+  page,
+}) => {
+  await gotoHydrated(page, url + '/data/air-temperature/64.8378/-147.7164')
   await page.setViewportSize({ width: 1728, height: 1078 })
 
-  // Wait to ensure all map tiles are loaded.
-  await page.waitForTimeout(30000)
+  await expect(page.locator('h1')).toHaveCount(1)
+  await expect(page.locator('h1')).toContainText(
+    'Downscaled monthly air temperature'
+  )
+  await expect(page.locator('.breadcrumb')).toContainText('Report for')
 
-  let elements = await page.$$('#precipitation .leaflet-tile-loaded')
-  let count = elements.length
-  expect(count).toBeGreaterThan(40)
+  // The grid-cell map's base tiles, and the statewide map's two images:
+  // the base map and the data layer.
+  await expect(
+    page.locator('.grid-cell-map .leaflet-tile-loaded').first()
+  ).toBeVisible({ timeout: 30000 })
+  // The cell, its 8 neighbors and the point.
+  await expect(page.locator('.grid-cell-map path')).toHaveCount(10)
+  await expect(page.locator('.statewide-map img')).toHaveCount(2)
+  // The statewide map's value at the point, in words.
+  await expect(page.locator('figcaption:has(.map-legend)')).toContainText(
+    /At 64\.8378°N, 147\.7164°W: −?\d+\.\d°F/,
+    { timeout: 30000 }
+  )
+  await page.click('.segmented-option:has-text("2040–2069")')
+  await expect(page.locator('.statewide-map img').nth(1)).toHaveAttribute(
+    'src',
+    /temp_midcentury_era/
+  )
 
-  elements = await page.$$('#permafrost .leaflet-tile-loaded')
-  count = elements.length
-  expect(count).toBeGreaterThan(40)
+  await expect(page.locator('a:has-text("Download CSV")')).toHaveAttribute(
+    'href',
+    /tas2km\/point\/64\.8378\/-147\.7164\?format=csv/
+  )
+  await expect(page.locator('#cite-title')).toBeVisible()
+})
 
-  elements = await page.$$('#temperature .leaflet-tile-loaded')
-  count = elements.length
-  expect(count).toBeGreaterThan(40)
+test('Dataset page without a place', async ({ page }) => {
+  await gotoHydrated(page, url + '/data/hydrology')
+
+  await expect(page.locator('h1')).toContainText('VIC hydrologic model output')
+  await expect(page.locator('.breadcrumb')).toContainText('Data sources')
+  // Fairbanks as an example cell, so the grid's size is still on a map.
+  await expect(page.locator('.grid-cell-map')).toContainText(
+    'Fairbanks, as an example'
+  )
+  await expect(page.locator('.grid-cell-map path')).toHaveCount(10)
+  await expect(page.locator('a[href*="format=csv"]')).toHaveCount(0)
+})
+
+test('Data sources lists every dataset page', async ({ page }) => {
+  await gotoHydrated(page, url + '/data-sources')
+  await expect(page.locator('.source-list dt a[href^="/data/"]')).toHaveCount(7)
+})
+
+test('Lens pages link each dataset to its page', async ({ page }) => {
+  await gotoHydrated(page, url + '/for/roads')
+  const answer = page.locator('.question-list dd').last()
+  await expect(answer.locator('a')).toHaveCount(2)
+  await expect(answer.locator('a').first()).toHaveAttribute(
+    'href',
+    '/data/degree-days'
+  )
+  await page.click('.topic-list dt a:has-text("Permafrost")')
+  await expect(page).toHaveURL(/\/data\/permafrost$/)
+  await expect(page.locator('h1')).toContainText('GIPL permafrost')
+})
+
+test('The retired Maps page redirects to Data sources', async ({ page }) => {
+  await gotoHydrated(page, url + '/maps')
+  await expect(page).toHaveURL(/\/data-sources$/)
 })
 
 test('Select Anchorage and load report', async ({ page }) => {
@@ -415,6 +468,46 @@ const fulfillReport = (page, body, options = {}) =>
       ...options,
     })
   )
+
+test('Report sidebar links to the dataset page', async ({ page }) => {
+  await fulfillReport(page, reportFixture)
+  await gotoHydrated(page, resilienceReportUrl)
+
+  const panel = page.locator('#temperature .data-panel')
+  await expect(panel).toContainText('About the dataset')
+  await expect(panel).toContainText('Spatial resolution')
+  await expect(panel.locator('a:has-text("Download CSV")')).toBeVisible()
+  await panel.locator('a:has-text("See details")').click()
+  await expect(page).toHaveURL(/\/data\/air-temperature\/64\.8378\/-147\.7164$/)
+  await expect(page.locator('h1')).toContainText(
+    'Downscaled monthly air temperature'
+  )
+})
+
+test('Back from a dataset page returns to the report section', async ({
+  page,
+}) => {
+  await fulfillReport(page, reportFixture)
+  await gotoHydrated(page, resilienceReportUrl)
+
+  // Scrolling to a section puts it in the address.
+  const section = page.locator('#snowfall')
+  await section.evaluate(el => el.scrollIntoView({ block: 'start' }))
+  await expect(page).toHaveURL(/#snowfall$/)
+
+  await section.locator('.data-panel a:has-text("See details")').click()
+  await expect(page).toHaveURL(/\/data\/snowfall\//)
+
+  await page.goBack()
+  await expect(page).toHaveURL(/\/report\/64\.8378\/-147\.7164#snowfall$/)
+  await expect(section.locator('h2').first()).toBeInViewport()
+})
+
+test('A report link to a section opens at that section', async ({ page }) => {
+  await fulfillReport(page, reportFixture)
+  await gotoHydrated(page, resilienceReportUrl + '#hydrology')
+  await expect(page.locator('#hydrology h2').first()).toBeInViewport()
+})
 
 test('Malformed JSON shows an error instead of breaking the app', async ({
   page,

@@ -3,7 +3,9 @@
 // only changes which report sections are suggested first.
 
 // The datasets behind the report, keyed for reuse by topics. `section` is
-// the id of the report heading the dataset appears under.
+// the id of the report heading the dataset appears under; `dataset` is the
+// slug of its page at /data/<slug> (app/data/datasets.js), which the three
+// degree-day indices share.
 export const datasets = {
   exceedanceProbability: {
     name: 'Annual exceedance probability',
@@ -11,48 +13,56 @@ export const datasets = {
     detail:
       '2 models, RCP 8.5 · adjusted to NOAA Atlas 14 · 481 m grid · 2020–2049, 2050–2079, 2080–2099',
     section: 'precipitation-frequency',
+    dataset: 'precipitation-frequency',
   },
   precipitation: {
     name: 'Annual precipitation',
     what: 'Total precipitation per year, with the minimum, mean and maximum across models.',
     detail: '5 models, RCP 4.5, 6.0 and 8.5 · baseline 1901–2015 · 2 km grid',
     section: 'annual-precipitation',
+    dataset: 'precipitation',
   },
   snowfall: {
     name: 'Snowfall',
     what: 'Annual snowfall, as water equivalent, averaged by decade.',
     detail: '5 models, RCP 4.5, 6.0 and 8.5 · baseline 1910–2009 · 771 m grid',
     section: 'snowfall',
+    dataset: 'snowfall',
   },
   hydrology: {
     name: 'Runoff, snowmelt & soil moisture',
     what: 'Monthly runoff, snowmelt, snowpack, evapotranspiration and soil moisture in three layers down to 3 m, by decade.',
     detail: 'Hydrologic model driven by 9 models, RCP 4.5 and 8.5 · 12 km grid',
     section: 'hydrology',
+    dataset: 'hydrology',
   },
   temperature: {
     name: 'Air temperature',
     what: 'Monthly and annual minimum, mean and maximum air temperature.',
     detail: '5 models, RCP 4.5, 6.0 and 8.5 · baseline 1901–2015 · 2 km grid',
     section: 'temperature',
+    dataset: 'air-temperature',
   },
   freezingIndex: {
     name: 'Freezing index',
     what: 'Seasonal degree-days below freezing, per year and model. Sets frost penetration.',
     detail: '9 models, RCP 4.5 and 8.5 · baseline 1980–2009 · 12 km grid',
     section: 'freezing-index',
+    dataset: 'degree-days',
   },
   thawingIndex: {
     name: 'Thawing index',
     what: 'Seasonal degree-days above freezing, per year and model. Drives thaw depth.',
     detail: '9 models, RCP 4.5 and 8.5 · baseline 1980–2009 · 12 km grid',
     section: 'thawing-index',
+    dataset: 'degree-days',
   },
   heatingDegreeDays: {
     name: 'Heating degree days',
     what: 'Annual heating demand, per year and model.',
     detail: '9 models, RCP 4.5 and 8.5 · baseline 1980–2009 · 12 km grid',
     section: 'heating-degree-days',
+    dataset: 'degree-days',
   },
   permafrost: {
     name: 'Permafrost & ground temperature',
@@ -60,6 +70,7 @@ export const datasets = {
     detail:
       'Permafrost model driven by 2 models and a 5-model average, RCP 4.5 and 8.5 · 1 km grid · 2021–2120',
     section: 'permafrost',
+    dataset: 'permafrost',
   },
 }
 

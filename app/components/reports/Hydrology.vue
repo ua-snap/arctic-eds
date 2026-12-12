@@ -77,30 +77,7 @@
     </details>
 
     <template #panel>
-      <DataPanel
-        topic="hydrology"
-        :downloads="[{ endpoint: 'hydrology/point' }]"
-        note="Decadal averages of monthly runoff, evapotranspiration, snowmelt, snow and ice water equivalent, soil moisture in 3 layers, precipitation and temperature, 1950–2099, per model and scenario · CSV, ~235 kB, metric units"
-        :made="[
-          ['Model', 'Variable Infiltration Capacity (VIC) hydrologic model'],
-          [
-            'Driven by',
-            '9 GCMs chosen to bracket cooler/hotter and drier/wetter futures',
-          ],
-          ['Scenarios', 'RCP 4.5, 8.5'],
-          ['Baseline', 'Daymet, 1950–2009 (modeled)'],
-          ['Grid', '12 km'],
-          ['Method', 'Bias-corrected spatial disaggregation (BCSD)'],
-        ]"
-        :sources="[
-          {
-            label:
-              'Alaska VIC Hydrologic Model Output (1950–2099): Decadal Averages of Monthly Summaries',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/2610188c-aa38-4f47-8987-b36ec72cdd0d',
-          },
-        ]"
-        :references="[mizukami2022Data, mizukami2022]"
-      />
+      <DataPanel dataset="hydrology" />
     </template>
   </ReportSection>
 </template>
@@ -113,7 +90,6 @@ import DataPanel from '~/components/report/DataPanel'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import MonthlyChart from '~/components/charts/MonthlyChart'
 import { formatNumber, palette } from '~/utils/chart'
-import { mizukami2022, mizukami2022Data } from '~/data/references'
 
 const { results } = storeToRefs(useReportStore())
 const unit = useUnitLabels()

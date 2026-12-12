@@ -68,14 +68,14 @@ scripts; this file holds only what is specific to this site. Date changes.
   amber and red out of the interface.
 - **Where tokens live:** `app/assets/scss/bulma-subset.scss`,
   `app/assets/scss/main.scss`, the chart palette in `app/utils/chart.js`,
-  and the map legends in `app/data/map_content.js`. Pass all four to
+  and the dataset pages' map legends in `app/data/map_content.js`. Pass all four to
   `audit-css.js --tokens`.
 
 ## Layout
 
 - **Page column:** home page `container is-max-widescreen` (1152px,
   centered, text left-aligned); text pages `is-max-desktop` (960px). The
-  Maps page is full width.
+  dataset pages (`/data/<slug>`) are `is-max-widescreen`. (2026-12-11)
 - Columns are in `rem` so they grow with 20px type. The report's data
   panel moves under its chart below 1408px for this reason.
 - Anything that scrolls sideways gets `v-scroll-region` so it can be
@@ -95,7 +95,9 @@ scripts; this file holds only what is specific to this site. Date changes.
 
 - **Dev server:** `npm run dev`; set `MOCK_API=1` to work without the API.
 - **Pages to audit:** `/`, `/for/roads`, `/report/64.8378/-147.716`,
-  `/about`, `/guidance`, `/glossary`, `/data-sources`, `/maps`.
+  `/about`, `/guidance`, `/glossary`, `/data-sources`,
+  `/data/air-temperature/64.8378/-147.716`. The Maps page was retired;
+  `/maps` redirects to `/data-sources`. (2026-12-11)
 - **Tests:** `npm test` (Playwright). Known failures with `MOCK_API=1`: the
   five mock-API resilience tests per browser (malformed JSON, server error
   retry, missing report section, missing nested key, place with no data),
