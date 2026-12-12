@@ -34,7 +34,7 @@
 
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
-import { getBaseMapAndLayers } from '~/stores/map'
+import { alaskaAlbers, getNationalMapOptions } from '~/stores/map'
 import { palette } from '~/utils/chart'
 
 const props = defineProps({
@@ -51,18 +51,20 @@ const props = defineProps({
   neighbors: Boolean,
 })
 
-const config = useRuntimeConfig()
 const mapEl = ref(null)
 let map
 let outlines
 let resizeObserver
+let albers
 
 // The corners of the cell, or of the neighbor `dx` cells east and `dy`
 // cells north of it. Drawn as a polygon so it follows the map projection.
 function corners(cell, dx = 0, dy = 0) {
   if (cell.meters) {
-    // A square in Alaska Albers, so its sides are true lengths.
-    const projection = map.options.crs.projection
+    // A square in Alaska Albers, the data's own grid, so its sides are
+    // true lengths. On the Web Mercator base map it's turned slightly, as
+    // the data's grid is.
+    const projection = albers.projection
     const point = projection.project(L.latLng(cell.lat, cell.lon))
     const centre = L.point(
       point.x + dx * cell.meters,
@@ -106,10 +108,9 @@ onMounted(async () => {
   // Skip it if the page was left while Leaflet was loading.
   if (!mapEl.value) return
 
-  const options = getBaseMapAndLayers(config.public.geoserverUrl)
-  delete options.maxBounds
+  albers = alaskaAlbers()
   // Fractional zooms, so the cells fill the map at any size.
-  map = L.map(mapEl.value, { ...options, zoomSnap: 0 })
+  map = L.map(mapEl.value, { ...getNationalMapOptions(), zoomSnap: 0 })
 
   // Neighbors first, so the cells' own outlines are drawn over them. The
   // map is fitted to everything drawn.
@@ -168,10 +169,11 @@ onUnmounted(() => {
   border: 1px solid var(--rule);
   background: var(--shade);
 }
+// One entry per line, so each swatch's label is read beside it.
 .grid-cell-legend {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  flex-direction: column;
+  gap: 0.25rem;
   margin-top: 0.5rem;
 
   li {

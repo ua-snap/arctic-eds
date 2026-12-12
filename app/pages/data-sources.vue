@@ -26,8 +26,13 @@
             >
           </dt>
           <dd>{{ dataset.authors }} · {{ dataset.cell.label }} grid</dd>
-          <dd v-for="source in dataset.sources" :key="source.href">
-            Catalog record: <a :href="source.href">{{ source.label }}</a>
+          <dd>
+            Metadata and source data downloads:
+            <ul>
+              <li v-for="source in dataset.sources" :key="source.href">
+                <a :href="source.href">{{ source.label }}</a>
+              </li>
+            </ul>
           </dd>
         </template>
       </dl>
@@ -42,7 +47,7 @@ useHead({ title: 'Data sources · Arctic-EDS' })
 </script>
 
 <style lang="scss" scoped>
-// Datasets split by rules, each with its catalog records under it.
+// Datasets split by rules, each with its metadata and downloads under it.
 .source-list {
   dt {
     padding-top: 1rem;

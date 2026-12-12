@@ -2,11 +2,11 @@
   <!--
     The panel beside each report section: the dataset, its download and its
     grid size. Everything else about the dataset (facts, cautions, maps,
-    calculations, sources, citations) is on its own page, linked first.
+    sources, citations) is on its own page, linked first.
   -->
   <aside class="data-panel" :aria-label="`About the ${info.title} data`">
     <h3 class="title is-5 mb-3 panel-heading">About the dataset</h3>
-    <p>{{ info.title }}, {{ info.authors }}.</p>
+    <p>{{ info.title }}.</p>
     <p class="panel-details has-text-weight-semibold no-print">
       <NuxtLink :to="detailsLink"
         >See details, maps and how to use it&nbsp;<span aria-hidden="true"

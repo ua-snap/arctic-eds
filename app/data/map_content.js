@@ -1,6 +1,13 @@
 // WMS layers and their legends for the dataset pages' statewide and
 // grid-cell maps, referenced by id from app/data/datasets.js. Legend labels
 // are HTML.
+//
+// A layer's `pointQuery` is the WCPS expression its Rasdaman style colors
+// the map by (the style's WcpsQueryFragment in the WMS capabilities, or the
+// layer's dimensions when the style has none), with {xy} where the point's
+// X and Y go. getLayerValue() in app/stores/map.js runs it for one point, so
+// the page can give the map's value there in words; `units` is what it
+// returns. If a style's query changes on the server, change it here too.
 export default {
   layers: {
     precipitation: [
@@ -11,6 +18,9 @@ export default {
         wmsLayerName: 'annual_precip_totals_mm',
         style: 'precip_mm_historical_era',
         legend: 'precipitation',
+        pointQuery:
+          '(condense + over $t year(79:108) using $c[year($t), model(0), scenario(0), {xy}]) / 30',
+        units: 'mm',
       },
       {
         id: 'midcentury_era_precip',
@@ -20,6 +30,9 @@ export default {
         wmsLayerName: 'annual_precip_totals_mm',
         style: 'precip_mm_midcentury_era',
         legend: 'precipitation',
+        pointQuery:
+          '(condense + over $t year(139:168) using $c[year($t), model(6), scenario(3), {xy}]) / 30',
+        units: 'mm',
       },
       {
         id: 'historical_mean_annual_snowfall',
@@ -33,6 +46,8 @@ export default {
         },
         style: 'snowfall_mm',
         legend: 'snowfall',
+        pointQuery: '$c[model(0), scenario(0), decade(0), {xy}]',
+        units: 'mm',
       },
       {
         id: 'future_mean_annual_snowfall',
@@ -46,6 +61,8 @@ export default {
         },
         style: 'snowfall_mm',
         legend: 'snowfall',
+        pointQuery: '$c[model(5), scenario(3), decade(18), {xy}]',
+        units: 'mm',
       },
     ],
     temperature: [
@@ -56,6 +73,9 @@ export default {
         wmsLayerName: 'annual_mean_temp',
         style: 'temp_historical_era',
         legend: 'temperature',
+        pointQuery:
+          '(condense + over $t year(79:108) using $c[year($t), model(0), scenario(0), {xy}]) / 30',
+        units: 'degC',
       },
       {
         id: 'midcentury_era_annual_mean_temp',
@@ -64,6 +84,9 @@ export default {
         wmsLayerName: 'annual_mean_temp',
         style: 'temp_midcentury_era',
         legend: 'temperature',
+        pointQuery:
+          '(condense + over $t year(139:168) using $c[year($t), model(6), scenario(3), {xy}]) / 30',
+        units: 'degC',
       },
     ],
     temperature_indices: [
@@ -125,6 +148,9 @@ export default {
         wmsLayerName: 'crrel_gipl_outputs_nc_wms',
         style: 'arctic_eds_gipl_magt1m_nearcentury',
         legend: 'magt',
+        pointQuery:
+          '(condense + over $t time(0:29) using $c[time($t), model(0), scenario(1), {xy}]).magt1m_degC / 30',
+        units: 'degC',
       },
       {
         id: 'gipl_magt_1m_2071_2100',
@@ -134,6 +160,9 @@ export default {
         wmsLayerName: 'crrel_gipl_outputs_nc_wms',
         style: 'arctic_eds_gipl_magt1m_latecentury',
         legend: 'magt',
+        pointQuery:
+          '(condense + over $t time(50:79) using $c[time($t), model(0), scenario(1), {xy}]).magt1m_degC / 30',
+        units: 'degC',
       },
     ],
   },
@@ -141,53 +170,53 @@ export default {
     precipitation: [
       {
         color: '#8c510a',
-        label: '&ge;0in, &lt;10in',
+        label: '0&ndash;10 in',
       },
       {
         color: '#d8b365',
-        label: '&ge;10in, &lt;20in',
+        label: '10&ndash;20 in',
       },
       {
         color: '#f6e8c3',
-        label: '&ge;20in, &lt;50in',
+        label: '20&ndash;50 in',
       },
       {
         color: '#c7eae5',
-        label: '&ge;50in, &lt;100in',
+        label: '50&ndash;100 in',
       },
       {
         color: '#5ab4ac',
-        label: '&ge;100in, &lt;200in',
+        label: '100&ndash;200 in',
       },
       {
         color: '#01665e',
-        label: '&ge;200in',
+        label: '&ge;200 in',
       },
     ],
     snowfall: [
       {
         color: '#edf8fb',
-        label: '&ge;0in, &lt;2.5in',
+        label: '0&ndash;2.5 in',
       },
       {
         color: '#bfd3e6',
-        label: '&ge;2.5in, &lt;5in',
+        label: '2.5&ndash;5 in',
       },
       {
         color: '#9ebcda',
-        label: '&ge;5in, &lt;10in',
+        label: '5&ndash;10 in',
       },
       {
         color: '#8c96c6',
-        label: '&ge;10in, &lt;20in',
+        label: '10&ndash;20 in',
       },
       {
         color: '#8856a7',
-        label: '&ge;20in, &lt;50in',
+        label: '20&ndash;50 in',
       },
       {
         color: '#810f7c',
-        label: '&ge;50in',
+        label: '&ge;50 in',
       },
     ],
     temperature: [
@@ -197,27 +226,27 @@ export default {
       },
       {
         color: '#4393c3',
-        label: '&ge;10&deg;F, &lt;15&deg;F',
+        label: '10&ndash;15&deg;F',
       },
       {
         color: '#92c5de',
-        label: '&ge;15&deg;F, &lt;20&deg;F',
+        label: '15&ndash;20&deg;F',
       },
       {
         color: '#d1e5f0',
-        label: '&ge;20&deg;F, &lt;25&deg;F',
+        label: '20&ndash;25&deg;F',
       },
       {
         color: '#fddbc7',
-        label: '&ge;25&deg;F, &lt;30&deg;F',
+        label: '25&ndash;30&deg;F',
       },
       {
         color: '#f4a582',
-        label: '&ge;30&deg;F, &lt;35&deg;F',
+        label: '30&ndash;35&deg;F',
       },
       {
         color: '#d6604d',
-        label: '&ge;35&deg;F, &lt;40&deg;F',
+        label: '35&ndash;40&deg;F',
       },
       {
         color: '#b2182b',
@@ -227,83 +256,83 @@ export default {
     freezing_index: [
       {
         color: '#eff3ff',
-        label: '&ge;0&deg;F&sdot;days, &lt;1000&deg;F&sdot;days',
+        label: '0&ndash;1,000&deg;F&sdot;days',
       },
       {
         color: '#c6dbef',
-        label: '&ge;1000&deg;F&sdot;days, &lt;2000&deg;F&sdot;days',
+        label: '1,000&ndash;2,000&deg;F&sdot;days',
       },
       {
         color: '#9ecae1',
-        label: '&ge;2000&deg;F&sdot;days, &lt;3000&deg;F&sdot;days',
+        label: '2,000&ndash;3,000&deg;F&sdot;days',
       },
       {
         color: '#6baed6',
-        label: '&ge;3000&deg;F&sdot;days, &lt;4000&deg;F&sdot;days',
+        label: '3,000&ndash;4,000&deg;F&sdot;days',
       },
       {
         color: '#4292c6',
-        label: '&ge;4000&deg;F&sdot;days, &lt;5000&deg;F&sdot;days',
+        label: '4,000&ndash;5,000&deg;F&sdot;days',
       },
       {
         color: '#2171b5',
-        label: '&ge;5000&deg;F&sdot;days, &lt;6000&deg;F&sdot;days',
+        label: '5,000&ndash;6,000&deg;F&sdot;days',
       },
       {
         color: '#084594',
-        label: '&ge;6000&deg;F&sdot;days',
+        label: '&ge;6,000&deg;F&sdot;days',
       },
     ],
     thawing_index: [
       {
         color: '#feedde',
-        label: '&ge;0&deg;F&sdot;days, &lt;1000&deg;F&sdot;days',
+        label: '0&ndash;1,000&deg;F&sdot;days',
       },
       {
         color: '#fdbe85',
-        label: '&ge;1000&deg;F&sdot;days, &lt;2000&deg;F&sdot;days',
+        label: '1,000&ndash;2,000&deg;F&sdot;days',
       },
       {
         color: '#fd8d3c',
-        label: '&ge;2000&deg;F&sdot;days, &lt;3000&deg;F&sdot;days',
+        label: '2,000&ndash;3,000&deg;F&sdot;days',
       },
       {
         color: '#e6550d',
-        label: '&ge;3000&deg;F&sdot;days, &lt;4000&deg;F&sdot;days',
+        label: '3,000&ndash;4,000&deg;F&sdot;days',
       },
       {
         color: '#a63603',
-        label: '&ge;4000&deg;F&sdot;days',
+        label: '&ge;4,000&deg;F&sdot;days',
       },
     ],
     heating_degree_days: [
       {
         color: '#eff3ff',
-        label: '&ge;0&deg;F&sdot;days, &lt;2500&deg;F&sdot;days',
+        label: '0&ndash;2,500&deg;F&sdot;days',
       },
       {
         color: '#c6dbef',
-        label: '&ge;2500&deg;F&sdot;days, &lt;5000&deg;F&sdot;days',
+        label: '2,500&ndash;5,000&deg;F&sdot;days',
       },
       {
         color: '#9ecae1',
-        label: '&ge;5000&deg;F&sdot;days, &lt;7500&deg;F&sdot;days',
+        label: '5,000&ndash;7,500&deg;F&sdot;days',
       },
       {
         color: '#6baed6',
-        label: '&ge;7500&deg;F&sdot;days, &lt;10000&deg;F&sdot;days',
+        label: '7,500&ndash;10,000&deg;F&sdot;days',
       },
       {
         color: '#4292c6',
-        label: '&ge;10000&deg;F&sdot;days, &lt;12500&deg;F&sdot;days',
+        label: '10,000&ndash;12,500&deg;F&sdot;days',
       },
       {
         color: '#2171b5',
-        label: '&ge;12500&deg;F&sdot;days, &lt;15000&deg;F&sdot;days',
+        label: '12,500&ndash;15,000&deg;F&sdot;days',
       },
       {
         color: '#084594',
-        label: '&ge;15000&deg;F&sdot;days',
+        label: '&ge;15,000&deg;F&sdot;days',
       },
     ],
     magt: [
@@ -313,15 +342,15 @@ export default {
       },
       {
         color: '#b2abd2',
-        label: '&ge;25&deg;F, &lt;30&deg;F',
+        label: '25&ndash;30&deg;F',
       },
       {
         color: '#f7f7f7',
-        label: '&ge;30&deg;F, &lt;35&deg;F',
+        label: '30&ndash;35&deg;F',
       },
       {
         color: '#fdb863',
-        label: '&ge;35&deg;F, &lt;40&deg;F',
+        label: '35&ndash;40&deg;F',
       },
       {
         color: '#e66101',

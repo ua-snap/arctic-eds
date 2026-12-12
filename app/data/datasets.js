@@ -19,28 +19,6 @@ const catalog =
 
 export const contactEmail = 'uaf-snap-data-tools@alaska.edu'
 
-const ardac = path => `https://ua-snap.github.io/ardac/lab?path=${path}`
-
-const calculations = {
-  frostDepth: {
-    label: 'Frost depth (Modified Berggren)',
-    href: ardac('frost_depth%2FModified+Berggren+Frost+Depth.ipynb'),
-  },
-  designFreezingIndex: {
-    label: 'Design freezing index',
-    // Linked with "lab/", as before; the other notebooks use "lab".
-    href: 'https://ua-snap.github.io/ardac/lab/?path=design_freezing_index%2Fdesign_freezing_index_module.ipynb',
-  },
-  designThawingIndex: {
-    label: 'Design thawing index',
-    href: ardac('design_thawing_index%2Fdesign_thawing_index_module.ipynb'),
-  },
-  designDischarge: {
-    label: 'Design discharge',
-    href: ardac('design_discharge%2Fdesign_discharge.ipynb'),
-  },
-}
-
 const fiveModels =
   '5 GCMs: NCAR CCSM4, GFDL CM3, GISS E2-R, MRI CGCM3, IPSL CM5A-LR'
 const nineModels =
@@ -73,7 +51,6 @@ export const datasets = [
       'The baseline is modeled, so it won’t match a nearby weather station exactly. Compare projections with the modeled baseline, not with station records.',
       'The delta method shifts a fixed historical pattern by each model’s change. It doesn’t add local weather detail the models don’t have.',
     ],
-    calculations: [calculations.frostDepth],
     sources: [
       {
         label: 'Historical Monthly and Derived Temperature Products',
@@ -128,11 +105,6 @@ export const datasets = [
       'Each year in the CSV is one model’s simulated year, not a forecast for that calendar year. Compare 30-year periods, not single years.',
       'The 9 models were picked to span cooler, hotter, drier and wetter futures. Design to the spread, not only the average.',
     ],
-    calculations: [
-      calculations.designFreezingIndex,
-      calculations.designThawingIndex,
-      calculations.frostDepth,
-    ],
     sources: [
       {
         label:
@@ -167,7 +139,6 @@ export const datasets = [
       'Changes come from the climate models; the baseline depths are NOAA Atlas 14’s, so they match Atlas 14 at this point.',
       'Durations under 60 minutes aren’t available: they can’t be statistically validated.',
     ],
-    calculations: [calculations.designDischarge],
     sources: [
       {
         label: 'Annual maximum precipitation projections for Alaska',
@@ -203,7 +174,6 @@ export const datasets = [
       'Use it to judge the trend and the risk, not in place of a geotechnical investigation.',
       'It is driven by 2 models and a 5-model average, so it shows less spread than the real uncertainty.',
     ],
-    calculations: [],
     sources: [
       {
         label: 'GIPL Permafrost Model Output',
@@ -251,7 +221,6 @@ export const datasets = [
       'Annual totals swing a lot from year to year. Compare the means of 30-year periods.',
       'The models disagree more on precipitation than on temperature. Check the minimum and maximum across models, not only the mean.',
     ],
-    calculations: [],
     sources: [
       {
         label: 'Historical Monthly and Derived Precipitation Products',
@@ -303,7 +272,6 @@ export const datasets = [
       'It splits precipitation into rain and snow by temperature. It isn’t a snowpack model, so it doesn’t include melt, drifting or settling.',
       'Values are decadal means, which smooth out the big snow years that drive design loads.',
     ],
-    calculations: [],
     sources: [
       {
         label: 'Historical Decadal Averages of Monthly Snowfall Equivalent',
@@ -352,7 +320,6 @@ export const datasets = [
       'Decadal averages of monthly values smooth out single floods. Don’t use them for peak-flow design.',
       'One cell covers about 144 km², so its soils, slopes and vegetation are averaged together.',
     ],
-    calculations: [],
     sources: [
       {
         label:

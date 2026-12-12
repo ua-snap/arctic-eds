@@ -112,6 +112,11 @@ test('Dataset page shows the grid cell and statewide maps', async ({
   // The cell, its 8 neighbors and the point.
   await expect(page.locator('.grid-cell-map path')).toHaveCount(10)
   await expect(page.locator('.statewide-map img')).toHaveCount(2)
+  // The statewide map's value at the point, in words.
+  await expect(page.locator('figcaption:has(.map-legend)')).toContainText(
+    /At 64\.8378°N, 147\.7164°W: −?\d+\.\d°F/,
+    { timeout: 30000 }
+  )
   await page.click('.segmented-option:has-text("2040–2069")')
   await expect(page.locator('.statewide-map img').nth(1)).toHaveAttribute(
     'src',
@@ -460,6 +465,31 @@ test('Report sidebar links to the dataset page', async ({ page }) => {
   await expect(page.locator('h1')).toContainText(
     'Downscaled monthly air temperature'
   )
+})
+
+test('Back from a dataset page returns to the report section', async ({
+  page,
+}) => {
+  await fulfillReport(page, reportFixture)
+  await gotoHydrated(page, resilienceReportUrl)
+
+  // Scrolling to a section puts it in the address.
+  const section = page.locator('#snowfall')
+  await section.evaluate(el => el.scrollIntoView({ block: 'start' }))
+  await expect(page).toHaveURL(/#snowfall$/)
+
+  await section.locator('.data-panel a:has-text("See details")').click()
+  await expect(page).toHaveURL(/\/data\/snowfall\//)
+
+  await page.goBack()
+  await expect(page).toHaveURL(/\/report\/64\.8378\/-147\.7164#snowfall$/)
+  await expect(section.locator('h2').first()).toBeInViewport()
+})
+
+test('A report link to a section opens at that section', async ({ page }) => {
+  await fulfillReport(page, reportFixture)
+  await gotoHydrated(page, resilienceReportUrl + '#hydrology')
+  await expect(page.locator('#hydrology h2').first()).toBeInViewport()
 })
 
 test('Malformed JSON shows an error instead of breaking the app', async ({

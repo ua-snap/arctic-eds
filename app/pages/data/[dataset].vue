@@ -24,7 +24,7 @@
     <!-- The dataset across Alaska, and the grid cell at the page's place. -->
     <section class="dataset-block" aria-labelledby="maps-title">
       <h2 id="maps-title" class="title is-3">
-        {{ hasPlace ? `Grid cell at ${placeLabel}` : 'Grid cells' }}
+        {{ mapsTitle }}
       </h2>
       <div class="dataset-maps" :class="{ 'is-single': !hasLayers }">
         <div class="dataset-map-column">
@@ -54,9 +54,11 @@
             Every value in this dataset describes a whole grid cell
             {{ cellText }} across, {{ areaText }}, not an exact point.
             <template v-if="point">
-              The heavy outline is a cell that size centered on
-              {{ placeLabel }}, with its neighbors around it. The
-              dataset&rsquo;s own cell edges may be offset by up to half a cell.
+              The heavy outline is a {{ dataset.cell.label }} square centered on
+              {{ placeLabel }}, with the squares around it. The dataset&rsquo;s
+              own cells line up on a fixed grid, so the cell your value comes
+              from may be shifted from this outline by up to
+              {{ halfCellText }} in each direction.
             </template>
             <template v-else>
               <NuxtLink to="/">Get a report</NuxtLink> for a place to see its
@@ -91,6 +93,9 @@
           </ClientOnly>
           <figcaption>
             <p class="mt-3">{{ layerOption.caption }}.</p>
+            <p v-if="pointValueText" class="mt-2" aria-live="polite">
+              {{ pointValueText }}
+            </p>
             <ul class="map-legend">
               <li v-for="item in legend" :key="item.color">
                 <span
@@ -124,15 +129,15 @@
         </li>
       </ul>
       <p class="mt-4">
-        Not sure it fits your project? We&rsquo;re glad to talk it through:
-        email <a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a
-        >. For the limits that apply to all these data, see
-        <NuxtLink to="/guidance">Guidance</NuxtLink>.
+        If you&rsquo;re not sure it fits your project, email
+        <a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a> and
+        we&rsquo;ll talk it through. For the limits that apply to all these
+        data, see <NuxtLink to="/guidance">Guidance</NuxtLink>.
       </p>
     </section>
 
     <section class="dataset-block" aria-labelledby="get-title">
-      <h2 id="get-title" class="title is-3">Get and use the data</h2>
+      <h2 id="get-title" class="title is-3">Get the data</h2>
 
       <h3 class="title is-5 mb-2">Download</h3>
       <template v-if="point">
@@ -156,22 +161,7 @@
         and models.
       </p>
 
-      <template v-if="dataset.calculations.length">
-        <h3 class="title is-5 mb-2 mt-5">Use it in a calculation</h3>
-        <ul class="dataset-list">
-          <li v-for="calc in dataset.calculations" :key="calc.href">
-            <a :href="calc.href" target="_blank" rel="noopener"
-              >{{ calc.label }}&nbsp;<span aria-hidden="true">&nearr;</span
-              ><span class="is-sr-only"> (opens in a new tab)</span></a
-            >
-          </li>
-        </ul>
-        <p class="mt-2">
-          ARDAC notebooks that run on these data in your browser.
-        </p>
-      </template>
-
-      <h3 class="title is-5 mb-2 mt-5">Catalog records</h3>
+      <h3 class="title is-5 mb-2 mt-5">Metadata and source data downloads</h3>
       <ul class="dataset-list">
         <li v-for="source in dataset.sources" :key="source.href">
           <a :href="source.href"
@@ -213,7 +203,8 @@ import {
   findDataset,
 } from '~/data/datasets'
 import mapContent from '~/data/map_content'
-import { palette } from '~/utils/chart'
+import { getLayerValue } from '~/stores/map'
+import { formatNumber, palette } from '~/utils/chart'
 
 const route = useRoute()
 const store = useReportStore()
@@ -254,9 +245,22 @@ const csvUrl = useCsvUrl()
 
 const cellText = computed(() => cellWidthText(dataset.value.cell))
 const areaText = computed(() => cellAreaText(dataset.value.cell))
+// How far the outline can be from the dataset's own cell: half a cell.
+const halfCellText = computed(() =>
+  cellWidthText({ meters: Math.round(dataset.value.cell.meters / 2) })
+)
 
 // The statewide map's layer, chosen from the dataset's own.
 const hasLayers = computed(() => dataset.value.layers.length > 0)
+
+// Names both maps the section can hold: the grid cell, shown when the page
+// has a place (otherwise only its size, in words), and the statewide map,
+// shown when the dataset has layers.
+const mapsTitle = computed(() => {
+  const local = hasPlace.value ? 'Grid cell' : 'Grid size'
+  if (hasLayers.value) return `${local} and statewide map`
+  return hasPlace.value ? `Grid cell at ${placeLabel.value}` : local
+})
 const layerId = ref(dataset.value?.layers[0]?.id)
 watch(dataset, value => (layerId.value = value?.layers[0]?.id))
 const layerOption = computed(() =>
@@ -268,14 +272,65 @@ const legend = computed(() =>
   layer.value ? mapContent.legends[layer.value.legend] : []
 )
 
+// The statewide map's value at the page's point, in words, so it isn't
+// only a color. Looked up again when the layer or the point changes; a
+// reply for a layer no longer shown is dropped.
+const config = useRuntimeConfig()
+const pointValue = ref()
+let lookup = 0
+async function lookUpPointValue() {
+  // Counted before anything else, so a reply still on its way is dropped
+  // even when there's nothing new to look up (no point any more).
+  const id = ++lookup
+  pointValue.value = undefined
+  if (!layer.value?.pointQuery || !point.value) return
+  const shown = layer.value
+  try {
+    const value = await getLayerValue(
+      shown,
+      point.value,
+      config.public.rasdamanUrl
+    )
+    if (id == lookup) pointValue.value = { layer: shown, value }
+  } catch (error) {
+    console.error('Failed to look up the map value', error)
+  }
+}
+onMounted(() => {
+  watch([layer, point], lookUpPointValue, { immediate: true })
+})
+
+// Imperial, as the legends are, with metric after it. Rounded first, so
+// a value just below zero reads 0.0, not −0.0; + 0 turns −0 into 0.
+function formatValue(value, units) {
+  const show = (v, digits) =>
+    formatNumber(Number(v.toFixed(digits)) + 0, digits)
+  if (units == 'degC') {
+    return `${show((value * 9) / 5 + 32, 1)}°F (${show(value, 1)}°C)`
+  }
+  return `${show(value / 25.4, 1)} inches (${show(value, 0)} millimeters)`
+}
+const pointValueText = computed(() => {
+  if (!pointValue.value) return ''
+  const { layer: shown, value } = pointValue.value
+  if (value === null) return `This map has no value at ${placeLabel.value}.`
+  return `At ${placeLabel.value}: ${formatValue(value, shown.units)}.`
+})
+
 // A community's name and point come from the places list.
-onMounted(async () => {
+// Watched, not only fetched on mount: going from one dataset page to
+// another reuses this page, so a community can arrive without a remount.
+// fetchPlaces() fetches only once.
+async function loadPlaces() {
   if (!placeId.value) return
   try {
     await store.fetchPlaces()
   } catch (error) {
     console.error('Failed to fetch places', error)
   }
+}
+onMounted(() => {
+  watch(placeId, loadPlaces, { immediate: true })
 })
 
 useHead({
@@ -325,11 +380,13 @@ useHead({
     aspect-ratio: 4 / 3;
   }
 }
+// One entry per line, so each swatch's label is read beside it.
 .map-legend {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  flex-direction: column;
+  gap: 0.25rem;
   margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
 
   li {
     display: flex;

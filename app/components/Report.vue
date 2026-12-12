@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive } from 'vue'
+import { computed, nextTick, onMounted, reactive } from 'vue'
 import { storeToRefs } from 'pinia'
 import ReportHeader from '~/components/report/ReportHeader'
 import ReportToc from '~/components/report/ReportToc'
@@ -264,8 +264,25 @@ async function fetchReport() {
   }
 }
 
-onMounted(() => {
-  fetchReport()
+// The report renders only once its data has loaded, after the router has
+// already tried to scroll to the address's fragment and found nothing. So
+// go to it here: the section a link points to, or the one being read
+// before going to a dataset page and coming Back (ReportToc keeps it in
+// the address).
+async function scrollToSection() {
+  const id = decodeURIComponent(window.location.hash.slice(1))
+  // Only a section in the contents: other fragments, such as the home
+  // page's "#results", open at the top so the place's name shows.
+  if (!entries.value.some(entry => entry.id === id)) return
+  // Once the sections have rendered. Not on an animation frame: a page
+  // opened in a background tab gets none until it's shown.
+  await nextTick()
+  document.getElementById(id)?.scrollIntoView({ block: 'start' })
+}
+
+onMounted(async () => {
+  await fetchReport()
+  if (!state.error) scrollToSection()
 })
 </script>
 
