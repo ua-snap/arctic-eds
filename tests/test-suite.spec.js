@@ -135,7 +135,11 @@ test('Dataset page without a place', async ({ page }) => {
 
   await expect(page.locator('h1')).toContainText('VIC hydrologic model output')
   await expect(page.locator('.breadcrumb')).toContainText('Data sources')
-  await expect(page.locator('.grid-cell-map')).toHaveCount(0)
+  // Fairbanks as an example cell, so the grid's size is still on a map.
+  await expect(page.locator('.grid-cell-map')).toContainText(
+    'Fairbanks, as an example'
+  )
+  await expect(page.locator('.grid-cell-map path')).toHaveCount(10)
   await expect(page.locator('a[href*="format=csv"]')).toHaveCount(0)
 })
 

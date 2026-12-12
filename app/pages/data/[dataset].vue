@@ -19,6 +19,13 @@
       </h1>
       <p class="subtitle is-4">{{ dataset.authors }}</p>
       <p>{{ dataset.summary }}</p>
+      <!-- Models, scenarios, baseline, grid and method, under the intro. -->
+      <dl class="dataset-facts mt-5">
+        <template v-for="[term, detail] in dataset.facts" :key="term">
+          <dt class="has-text-weight-semibold">{{ term }}</dt>
+          <dd>{{ detail }}</dd>
+        </template>
+      </dl>
     </header>
 
     <!-- The dataset across Alaska, and the grid cell at the page's place. -->
@@ -28,16 +35,18 @@
       </h2>
       <div class="dataset-maps" :class="{ 'is-single': !hasLayers }">
         <div class="dataset-map-column">
-          <template v-if="point">
+          <template v-if="gridPoint">
             <ClientOnly>
               <GridCellMap
-                :key="dataset.slug"
-                :label="`Map of the ${cellText} grid cell around ${placeLabel}, with the cells next to it`"
-                :point="point"
-                :point-label="placeLabel"
+                :key="`${dataset.slug} ${gridPoint.lat} ${gridPoint.lon}`"
+                :label="`Map of a ${cellText} grid cell around ${gridPlace}, with the cells next to it`"
+                :point="gridPoint"
+                :point-label="
+                  isExample ? `${gridPlace}, as an example` : gridPlace
+                "
                 :cells="[
                   {
-                    ...point,
+                    ...gridPoint,
                     meters: dataset.cell.meters,
                     label: `${dataset.cell.label} grid cell`,
                     color: palette.ink,
@@ -50,19 +59,19 @@
               </template>
             </ClientOnly>
           </template>
-          <p :class="{ 'mt-3': point }">
+          <p :class="{ 'mt-3': gridPoint }">
             Every value in this dataset describes a whole grid cell
             {{ cellText }} across, {{ areaText }}, not an exact point.
-            <template v-if="point">
+            <template v-if="isExample">
+              The map shows one as an example: a {{ dataset.cell.label }} square
+              centered on {{ gridPlace }}, with the squares around it.
+            </template>
+            <template v-else-if="point">
               The heavy outline is a {{ dataset.cell.label }} square centered on
               {{ placeLabel }}, with the squares around it. The dataset&rsquo;s
               own cells line up on a fixed grid, so the cell your value comes
               from may be shifted from this outline by up to
               {{ halfCellText }} in each direction.
-            </template>
-            <template v-else>
-              <NuxtLink to="/">Get a report</NuxtLink> for a place to see its
-              cell on a map.
             </template>
           </p>
         </div>
@@ -109,16 +118,6 @@
           </figcaption>
         </figure>
       </div>
-    </section>
-
-    <section class="dataset-block" aria-labelledby="facts-title">
-      <h2 id="facts-title" class="title is-3">Facts</h2>
-      <dl class="dataset-facts">
-        <template v-for="[term, detail] in dataset.facts" :key="term">
-          <dt class="has-text-weight-semibold">{{ term }}</dt>
-          <dd>{{ detail }}</dd>
-        </template>
-      </dl>
     </section>
 
     <section class="dataset-block" aria-labelledby="cautions-title">
@@ -206,6 +205,7 @@ import {
 } from '~/data/datasets'
 import mapContent from '~/data/map_content'
 import { getLayerValue } from '~/stores/map'
+import { exampleSite } from '~/data/home'
 import { formatNumber, palette } from '~/utils/chart'
 
 const route = useRoute()
@@ -258,6 +258,17 @@ const hasLayers = computed(() => dataset.value.layers.length > 0)
 // Names both maps the section can hold: the grid cell, shown when the page
 // has a place (otherwise only its size, in words), and the statewide map,
 // shown when the dataset has layers.
+// The grid-cell map's point: the page's own, or, on a page with no place,
+// Fairbanks as an example, so the grid's size is still shown on a map.
+// Not while a community's point is still loading.
+const isExample = computed(() => !hasPlace.value)
+const gridPoint = computed(() =>
+  isExample.value ? exampleSite.point : point.value
+)
+const gridPlace = computed(() =>
+  isExample.value ? exampleSite.name : placeLabel.value
+)
+
 const mapsTitle = computed(() => {
   const local = hasPlace.value ? 'Grid cell' : 'Grid size'
   if (hasLayers.value) return `${local} and statewide map`
