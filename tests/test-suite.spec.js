@@ -144,6 +144,19 @@ test('Data sources lists every dataset page', async ({ page }) => {
   await expect(page.locator('.source-list dt a[href^="/data/"]')).toHaveCount(7)
 })
 
+test('Lens pages link each dataset to its page', async ({ page }) => {
+  await gotoHydrated(page, url + '/for/roads')
+  const answer = page.locator('.question-list dd').last()
+  await expect(answer.locator('a')).toHaveCount(2)
+  await expect(answer.locator('a').first()).toHaveAttribute(
+    'href',
+    '/data/degree-days'
+  )
+  await page.click('.topic-list dt a:has-text("Permafrost")')
+  await expect(page).toHaveURL(/\/data\/permafrost$/)
+  await expect(page.locator('h1')).toContainText('GIPL permafrost')
+})
+
 test('The retired Maps page redirects to Data sources', async ({ page }) => {
   await gotoHydrated(page, url + '/maps')
   await expect(page).toHaveURL(/\/data-sources$/)
