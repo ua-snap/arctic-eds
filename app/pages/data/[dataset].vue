@@ -122,7 +122,9 @@
     </section>
 
     <section class="dataset-block" aria-labelledby="cautions-title">
-      <h2 id="cautions-title" class="title is-3">Before you use it</h2>
+      <h2 id="cautions-title" class="title is-3">
+        Key limitations and considerations
+      </h2>
       <ul class="dataset-list">
         <li v-for="caution in dataset.cautions" :key="caution">
           {{ caution }}
