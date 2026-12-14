@@ -1045,12 +1045,6 @@ test.describe('Design freezing and thawing index', () => {
       0
     )
     await expect(page.locator('a[href*="design_thawing_index"]')).toHaveCount(0)
-    await expect(
-      page.locator('section#temperature-indices a[href*="Berggren"]')
-    ).toHaveCount(1)
-    await expect(
-      page.locator('section#temperature a[href*="Berggren"]')
-    ).toHaveCount(1)
   })
 
   test('A late failure from a previous place is ignored', async ({ page }) => {

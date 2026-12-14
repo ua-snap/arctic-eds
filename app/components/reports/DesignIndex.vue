@@ -245,34 +245,7 @@
     </template>
 
     <template #panel>
-      <DataPanel
-        topic="design index"
-        :downloads="downloads"
-        note="Annual values per model, 1950–2099, and Daymet, 1980–2017 · one CSV per index, °F·days"
-        :made="[
-          [
-            'Models',
-            '9 GCMs, one design index per model, summarized by the ensemble median',
-          ],
-          [
-            'Scenarios',
-            'Moderate warming (RCP 4.5), future extremes (RCP 8.5)',
-          ],
-          ['Baseline', `Daymet, ${baselineText}`],
-          [
-            'Method',
-            'Mean of each model’s N largest annual values in the period; the end year is included',
-          ],
-        ]"
-        :sources="[
-          {
-            label:
-              'Degree Days: Freezing Index, Thawing Index, Heating Degree Days',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/f9831074-cd3f-4c06-8601-687bd2911b7e',
-          },
-        ]"
-        :references="[mizukami2022, mizukami2022Data]"
-      />
+      <DataPanel dataset="degree-days" :downloads="downloads" />
     </template>
   </ReportSection>
 </template>
@@ -283,7 +256,6 @@ import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import EnsembleRangePlot from '~/components/charts/EnsembleRangePlot'
 import { formatNumber, formatSigned, palette } from '~/utils/chart'
-import { mizukami2022, mizukami2022Data } from '~/data/references'
 import { useDesignIndex } from '~/composables/useDesignIndex'
 import {
   BASELINE_END,
