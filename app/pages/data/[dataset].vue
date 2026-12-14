@@ -124,11 +124,21 @@
       <h2 id="cautions-title" class="title is-3">
         Key limitations and considerations
       </h2>
-      <ul class="dataset-list">
-        <li v-for="caution in dataset.cautions" :key="caution">
-          {{ caution }}
-        </li>
-      </ul>
+      <!--
+        Drafted, not yet reviewed: set apart, with the warning first, until
+        the team has checked each item. Remove the wrapper then.
+      -->
+      <div class="draft-block">
+        <p class="has-text-weight-semibold mb-3">
+          This has been auto-generated, we need human review on each of these.
+          These are placeholders only.
+        </p>
+        <ul class="dataset-list">
+          <li v-for="caution in dataset.cautions" :key="caution">
+            {{ caution }}
+          </li>
+        </ul>
+      </div>
       <p class="mt-4">
         If you&rsquo;re not sure it fits your project, email
         <a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a> and
@@ -417,6 +427,15 @@ useHead({
   display: grid;
   grid-template-columns: 9rem minmax(0, 1fr);
   gap: 0.5rem 1rem;
+}
+// Text still waiting for review: indented on a shaded panel with a heavy
+// rule down its left edge. Neutral colors, since orange and red mean
+// warmer data on this site.
+.draft-block {
+  padding: 1.25rem 1.5rem;
+  margin-left: 1rem;
+  background: var(--shade);
+  border-left: 4px solid var(--rule-strong);
 }
 .dataset-list li + li {
   margin-top: 0.5rem;
