@@ -892,23 +892,29 @@ test.describe('Design freezing and thawing index', () => {
     )
   })
 
-  test('A short custom period limits the extreme years', async ({ page }) => {
+  test('A custom period is at least 10 years, and at most 5 are averaged', async ({
+    page,
+  }) => {
     await openSection(page)
-    await section(page).getByLabel('Years averaged').selectOption('10')
+    const n = section(page).getByLabel('Years averaged')
+    await expect(n.locator('option')).toHaveCount(5)
+    await expect(section(page).locator('.design-index-min-note')).toHaveCount(0)
+
     await section(page).getByLabel('Period').selectOption('custom')
     await section(page).getByLabel('Start year').selectOption('2040')
-    await section(page).getByLabel('End year').selectOption('2044')
-
-    const n = section(page).getByLabel('Years averaged')
-    await expect(n).toHaveValue('5')
-    await expect(n.locator('option')).toHaveCount(5)
+    const end = section(page).getByLabel('End year')
+    await expect(end.locator('option').first()).toHaveText('2049')
+    await expect(end.locator('option[value="2048"]')).toHaveCount(0)
+    await end.selectOption('2049')
+    await expect(section(page).locator('.design-index-min-note')).toContainText(
+      'Custom periods are at least 10 years long. A best practice for using climate projections'
+    )
     await expect(
       section(page).locator('.design-index-period-note')
-    ).toContainText('This period has 5 years')
-    // 2040-2044 holds none of the RCP 4.5 plants: every model is 1,000.
-    // Under RCP 8.5 the 2040-2042 plants count.
-    await expect(projected(page, 'freezing')).toHaveText('1,000')
-    await expect(projected(page, 'freezing', 'rcp85')).not.toHaveText('1,000')
+    ).toContainText('This period has 10 years')
+    await expect(
+      section(page).getByLabel('Start year').locator('option').last()
+    ).toHaveText('2090')
   })
 
   test('End year follows a later start year', async ({ page }) => {
@@ -920,9 +926,10 @@ test.describe('Design freezing and thawing index', () => {
     await expect(projected(page, 'freezing')).toHaveText('1,500')
     await section(page).getByLabel('Start year').selectOption('2070')
 
-    await expect(section(page).getByLabel('End year')).toHaveValue('2070')
+    // At least 10 years: 2070-2079.
+    await expect(section(page).getByLabel('End year')).toHaveValue('2079')
     await expect(
-      section(page).getByLabel('End year').locator('option[value="2069"]')
+      section(page).getByLabel('End year').locator('option[value="2078"]')
     ).toHaveCount(0)
   })
 

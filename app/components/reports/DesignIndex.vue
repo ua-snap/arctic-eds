@@ -40,9 +40,13 @@
         </select>
       </label>
     </div>
+    <p v-if="periodKey === 'custom'" class="chart-note design-index-min-note">
+      Custom periods are at least {{ MIN_YEARS }} years long. A best practice
+      for using climate projections is to summarize across longer durations of
+      time to be resilient to model variability and natural climate uncertainty.
+    </p>
     <p v-if="periodLength !== 30" class="chart-note design-index-period-note">
-      This period has {{ periodLength }}
-      {{ periodLength === 1 ? 'year' : 'years' }}. Averaging the {{ n }} most
+      This period has {{ periodLength }} years. Averaging the {{ n }} most
       extreme of them covers a different share of the period than {{ n }} of 30
       years does, so the result isn&rsquo;t directly comparable with a 30-year
       period.
@@ -280,7 +284,10 @@ const scenarios = [
 ]
 const FIRST_YEAR = 2018
 const LAST_YEAR = 2099
-const MAX_N = 10
+// A custom period is at least MIN_YEARS long, and at most MAX_N of its
+// most extreme years are averaged.
+const MIN_YEARS = 10
+const MAX_N = 5
 
 const baselineText = `${BASELINE_START}–${BASELINE_END}`
 
@@ -325,18 +332,19 @@ watch(periodKey, (key, previous) => {
   }
 })
 
-const startYears = range(FIRST_YEAR, LAST_YEAR)
-const endYears = computed(() => range(customStart.value, LAST_YEAR))
+const startYears = range(FIRST_YEAR, LAST_YEAR - MIN_YEARS + 1)
+const endYears = computed(() =>
+  range(customStart.value + MIN_YEARS - 1, LAST_YEAR)
+)
+// A later start year pushes the end year out to keep the minimum length.
 watch(customStart, start => {
-  if (customEnd.value < start) customEnd.value = start
+  if (customEnd.value < start + MIN_YEARS - 1) {
+    customEnd.value = start + MIN_YEARS - 1
+  }
 })
 
 const periodLength = computed(() => period.value.end - period.value.start + 1)
-const counts = computed(() => range(1, Math.min(MAX_N, periodLength.value)))
-// A shorter period can't average more years than it has.
-watch(periodLength, length => {
-  if (n.value > length) n.value = length
-})
+const counts = range(1, MAX_N)
 
 const ready = computed(() => Boolean(state.freezing && state.thawing))
 

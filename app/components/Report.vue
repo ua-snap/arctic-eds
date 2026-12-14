@@ -522,6 +522,10 @@ svg.chart {
   grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: 1.5rem 2rem;
 }
+// A note about the period sits apart from the summaries under it.
+.chart-note + .design-index-figures {
+  margin-top: 0.75rem;
+}
 .design-index-summary {
   margin-bottom: 0.75rem;
   font-variant-numeric: tabular-nums;
