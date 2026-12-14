@@ -181,7 +181,7 @@ export const datasets = [
     cautions: [
       'These curves are provisional. Values may change as the curation is reviewed; check back before using them in a final design.',
       'Conventional IDF curves count only precipitation. Where snowmelt drives the largest events, rain plus snowmelt can exceed precipitation, so a culvert or drainage design based on precipitation alone may be too small.',
-      'Each curve is fit to about 30 water years of annual maxima. The 200- and 500-year depths extrapolate far past that record; use the shaded ranges, which widen at the long return periods.',
+      'Each curve is fit to the annual maxima of about 30 water years, or 15 for the near-term CESM2-LE curves. The 500-year depth extrapolates far past that record; use the shaded ranges, which widen at the long return periods.',
       'The WRF medium and high scenarios re-run the historical weather in a warmer climate. They show how today’s storms change with warming, not changes in how often storms arrive or where they track.',
       'The CESM2-LE curves come from four ensemble members. Their range shows some of the natural variability, not the full uncertainty.',
       'Curves are available for named communities only, not for every point in Alaska.',

@@ -26,11 +26,15 @@
       :periods="periods"
       :series="series"
       :unit="unit.depth"
+      :digits="unit.metric ? 0 : 1"
       :domain="domain"
     />
     <p class="chart-note">
       {{ durationName }} depth, RCP 8.5, {{ eraLabel }}. Shading is each
-      model&rsquo;s 95% confidence interval.
+      model&rsquo;s 95% confidence interval. The dashed line marks the 100-year
+      event, with a 1% chance of happening in any year (1% annual exceedance
+      probability), a common design benchmark; the values beside it are the ones
+      in the sentence above.
     </p>
 
     <details class="chart-table">

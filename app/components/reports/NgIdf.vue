@@ -2,6 +2,7 @@
   <ReportSection id="ng-idf" title="Rain & snowmelt extremes (NG-IDF)">
     <template #lede>{{ lede }}</template>
 
+    <p v-if="design" class="design-finding mb-4">{{ design }}</p>
     <div class="chart-controls">
       <SegmentedControl
         v-model="variable"
@@ -29,11 +30,15 @@
       :periods="periods"
       :series="series"
       :unit="unit.depth"
+      :digits="unit.metric ? 0 : 1"
       :domain="domain"
     />
     <p class="chart-note">
       {{ variableNote }} {{ bandNote }}
-      These curves are provisional.
+      The dashed line marks the 100-year event, with a 1% chance of happening in
+      any year (1% annual exceedance probability), a common design benchmark;
+      the values beside it are the ones in the sentence above. These curves are
+      provisional.
     </p>
 
     <details class="chart-table">
@@ -353,17 +358,69 @@ const lede = computed(() => {
   const fut = years(curves[curves.length - 1].key)
   const low = Math.min(...futures)
   const high = Math.max(...futures)
+  // A range only when its ends read differently once rounded, so two
+  // scenarios that agree don't read "4.5 in to 4.5 in (−5% to −5%)".
+  const lowText = `${depth(low)} (${formatPercentChange(past, low)})`
+  const highText = `${depth(high)} (${formatPercentChange(past, high)})`
   const future =
-    futures.length > 1
-      ? `${depth(low)} to ${depth(high)} (${formatPercentChange(
+    lowText == highText
+      ? lowText
+      : `${depth(low)} to ${depth(high)} (${formatPercentChange(
           past,
           low
         )} to ${formatPercentChange(past, high)})`
-      : `${depth(low)} (${formatPercentChange(past, low)})`
   return (
     `The ${durationName(duration.value)}, 100-year total of ${what} is ` +
     `${depth(past)} historically (${years(curves[0].key)}) and ${future} ` +
     `for ${fut}.`
   )
 })
+
+// Whether a design from conventional precipitation IDF curves would be
+// underdesigned (rain plus snowmelt is larger) or overdesigned
+// (precipitation is larger), as in Yan et al. (2018). Compared at the
+// 100-year return period and the duration shown, on the historical curve
+// of the projection shown, so it matches the chart. Not tied to the
+// variable toggle, since it compares the two.
+// Differences under 10% of the precipitation depth read as neutral: small
+// next to the curves' own uncertainty, and too small to call a design
+// under- or overdesigned. This cutoff is ours, not the paper's.
+const neutralShare = 0.1
+const design = computed(() => {
+  const key = projection.value.curves[0].key
+  const ng = point(key, duration.value, 100, 'ng')?.depth
+  const precip = point(key, duration.value, 100, 'precipitation')?.depth
+  if (ng == null || precip == null || precip <= 0) return ''
+
+  // Rounded as in the headline sentence above it: whole millimeters, or
+  // tenths of an inch.
+  const depth = d => formatNumber(d, unit.value.metric ? 0 : 1)
+  const share = (ng - precip) / precip
+  const when = `Historically (${years(key)}), the ${durationName(
+    duration.value
+  )}, 100-year total of rain plus snowmelt here is`
+  if (Math.abs(share) < neutralShare) {
+    return (
+      `${when} within ${neutralShare * 100}% of precipitation alone ` +
+      `(${depth(ng)} and ${depth(precip)} ${unit.value.depth}), so ` +
+      'precipitation IDF curves give about the same design value.'
+    )
+  }
+  const difference =
+    `${depth(Math.abs(ng - precip))} ${unit.value.depth} ` +
+    `(${formatNumber(Math.abs(share) * 100)}%)`
+  return share > 0
+    ? `${when} ${difference} more than precipitation alone, so a design ` +
+        'based on precipitation IDF curves would be underdesigned.'
+    : `${when} ${difference} less than precipitation alone, so a design ` +
+        'based on precipitation IDF curves would be overdesigned.'
+})
 </script>
+
+<style lang="scss" scoped>
+// The design finding compares both variables, so it sits above the
+// controls that switch between them.
+.design-finding {
+  font-weight: 600;
+}
+</style>

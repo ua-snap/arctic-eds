@@ -1,7 +1,9 @@
 <template>
   <!--
     Depth against return period (log scale) for each model, with its 95%
-    confidence interval shaded, and the 100-year event marked.
+    confidence interval shaded, and the 100-year event marked. Each curve's
+    value is labeled on the marker line, where it matches the section's
+    sentence; the curves' names go at their right ends.
   -->
   <div ref="box">
     <svg
@@ -66,11 +68,33 @@
           :key="periods[i]"
           :cx="point[0]"
           :cy="point[1]"
-          r="3.5"
+          :r="i === markerIndex ? 5 : 3.5"
           :fill="s.color"
           :stroke="palette.paper"
           stroke-width="1.5"
         />
+      </g>
+
+      <!-- Each curve's value at the marker, just right of the line, in the
+           curve's color on a paper box so it reads over the curves and
+           shading. The colors all reach 4.5:1 on paper. -->
+      <g v-for="label in markerLabels" :key="`marker-${label.key}`">
+        <rect
+          :x="xScale(marker) + 4"
+          :y="label.y - (TEXT_LINE - 4) / 2"
+          :width="label.width + 10"
+          :height="TEXT_LINE - 4"
+          :fill="palette.paper"
+        />
+        <text
+          :x="xScale(marker) + 9"
+          :y="label.y"
+          dominant-baseline="middle"
+          :fill="label.color"
+          font-weight="600"
+        >
+          {{ label.text }}
+        </text>
       </g>
 
       <!-- Wide: each label at its line's end. Narrow: a key above the plot,
@@ -158,8 +182,12 @@ const props = defineProps({
   series: Array,
   // Depth unit, e.g. "in".
   unit: String,
-  // Return period to mark with a dashed line.
+  // Return period to mark with a dashed line and label each curve's value
+  // at.
   marker: { type: Number, default: 100 },
+  // Decimal places for the values at the marker, to match the section's
+  // sentence: e.g. 0 for millimeters, 1 for inches.
+  digits: { type: Number, default: 1 },
   // Optional fixed y domain [min, max], so the axis holds still while
   // controls swap the data.
   domain: Array,
@@ -236,14 +264,10 @@ function points(values) {
   return values.map((v, i) => [xScale.value(props.periods[i]), yScale.value(v)])
 }
 
-const endTexts = computed(() =>
-  props.series.map(
-    s =>
-      `${s.label} ${formatNumber(s.values[s.values.length - 1], 1)} ${
-        props.unit
-      }`
-  )
-)
+// The curves' names, at their right ends (or in the key on a phone).
+// Their values are labeled at the marker instead, not at the far end,
+// so they match the 100-year figures the section's sentence quotes.
+const endTexts = computed(() => props.series.map(s => s.label))
 
 const stackedLabels = computed(() =>
   props.series
@@ -254,6 +278,36 @@ const stackedLabels = computed(() =>
     }))
     .sort((a, b) => b.last - a.last)
 )
+
+// Each curve's value at the marker, spread apart where curves are close,
+// and kept below the marker's own label at the top.
+const markerIndex = computed(() => props.periods.indexOf(props.marker))
+const markerLabels = computed(() => {
+  if (markerIndex.value < 0) return []
+  const labels = props.series
+    .map((s, key) => ({
+      key,
+      color: s.color,
+      value: s.values[markerIndex.value],
+    }))
+    .filter(l => Number.isFinite(l.value))
+    .map(l => {
+      const text = `${formatNumber(l.value, props.digits)} ${props.unit}`
+      return {
+        key: l.key,
+        color: l.color,
+        text,
+        width: textWidth(text, 600),
+        y: yScale.value(l.value),
+      }
+    })
+  return spreadLabels(
+    labels,
+    TEXT_LINE,
+    m.value.top + 18 + TEXT_LINE,
+    fullHeight.value - m.value.bottom
+  )
+})
 
 const endLabels = computed(() =>
   spreadLabels(
