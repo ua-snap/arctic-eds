@@ -238,9 +238,11 @@ function convert(mm) {
   return unit.value.metric ? mm : mm / 25.4
 }
 
-// One curve's depth and shaded range at a return period, converted.
-function point(key, d, period) {
-  const p = data.value[`${d}h`]?.[key]?.return_periods?.[String(period)]
+// One curve's depth and shaded range at a return period, converted. For
+// the variable shown, unless another is asked for.
+function point(key, d, period, of = variable.value) {
+  const p =
+    idf.value.data?.[of]?.[`${d}h`]?.[key]?.return_periods?.[String(period)]
   if (!p) return null
   const lower = p.ci_lower ?? p.member_min
   const upper = p.ci_upper ?? p.member_max
@@ -265,15 +267,20 @@ const series = computed(() =>
   })
 )
 
-// The y-axis spans every projection at this duration and variable, so it
-// holds still while the projection changes.
+// The y-axis spans both variables and every projection at this duration,
+// so it holds still while switching between rain plus snowmelt and
+// precipitation or between projections, and the curves can be compared by
+// eye. It rescales only with the duration. Curves this place lacks are
+// skipped.
 const domain = computed(() => {
   const values = []
-  for (const option of sourceOptions.value) {
-    for (const c of projections[option.value].curves) {
-      for (const period of periods.value) {
-        const v = point(c.key, duration.value, period)
-        if (v) values.push(v.depth, v.upper)
+  for (const { value: of } of variableOptions) {
+    for (const p of Object.values(projections)) {
+      for (const c of p.curves) {
+        for (const period of periods.value) {
+          const v = point(c.key, duration.value, period, of)
+          if (v) values.push(v.depth, v.upper)
+        }
       }
     }
   }
