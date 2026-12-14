@@ -59,7 +59,7 @@
           :x="plotLeft"
           :y="row.top + 2"
           :width="row.labelWidth + 4"
-          :height="TEXT_LINE - 2"
+          :height="row.labelLines * TEXT_LINE - 2"
           :fill="palette.paper"
         />
         <text
@@ -72,9 +72,13 @@
           paint-order="stroke"
         >
           <tspan font-weight="600">{{ row.label }}</tspan>
-          <tspan v-if="row.median.value != null">
-            · median {{ row.median.text }}
-          </tspan>
+          <tspan v-if="row.note">{{ ` (${row.note})` }}</tspan>
+          <template v-if="row.median.value != null">
+            <tspan v-if="row.labelLines > 1" :x="plotLeft" :dy="TEXT_LINE">
+              median {{ row.median.text }}
+            </tspan>
+            <tspan v-else>{{ ` · median ${row.median.text}` }}</tspan>
+          </template>
         </text>
 
         <rect
@@ -216,7 +220,8 @@ const props = defineProps({
   title: String,
   // Drawn under the tick labels, e.g. "Design freezing index (°F·days)".
   axisLabel: String,
-  // One per scenario: { label: 'RCP 4.5', values (each included model's
+  // One per scenario: { label: 'Moderate warming', note: 'RCP 4.5' (set
+  // after the label in regular weight, optional), values (each included model's
   // design index, display units), median: { value, text } with text the
   // value as written,
   // rangeLabels: { min, max } display strings, or null }.
@@ -383,7 +388,14 @@ const laidOut = computed(() => {
     const dots = spread(row.values)
     const up = Math.max(22, ...dots.map(d => 6 - d.dy))
     const down = Math.max(22, ...dots.map(d => 6 + d.dy))
-    const barY = top + TEXT_LINE + up
+    // The label, its note and the median on one line, or the median on a
+    // second line when they don't fit across the plot.
+    const name =
+      measure(row.label, 600) + (row.note ? measure(` (${row.note})`) : 0)
+    const median =
+      row.median.value == null ? 0 : measure(` · median ${row.median.text}`)
+    const labelLines = name + median > plotRight.value - plotLeft ? 2 : 1
+    const barY = top + labelLines * TEXT_LINE + up
     const range = row.values.length
       ? { min: Math.min(...row.values), max: Math.max(...row.values) }
       : null
@@ -398,11 +410,11 @@ const laidOut = computed(() => {
       dots,
       ends: labels.items,
       below: labels.below,
+      labelLines,
       labelWidth:
-        measure(row.label, 600) +
-        (row.median.value == null
-          ? 0
-          : measure(` · median ${row.median.text}`)),
+        labelLines > 1
+          ? Math.max(name, measure(`median ${row.median.text}`))
+          : name + median,
     }
     top = barY + down + (labels.below ? TEXT_LINE : 0) + 8
     return laid

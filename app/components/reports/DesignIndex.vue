@@ -461,6 +461,7 @@ const views = computed(() => {
       ),
       rows: byScenario.map(sc => ({
         label: sc.label,
+        note: sc.rcp,
         values: sc.values,
         rangeLabels: sc.rangeLabels,
         median: {
