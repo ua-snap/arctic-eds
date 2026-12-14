@@ -77,7 +77,7 @@
             <tspan v-if="row.labelLines > 1" :x="plotLeft" :dy="TEXT_LINE">
               median {{ row.median.text }}
             </tspan>
-            <tspan v-else>{{ ` · median ${row.median.text}` }}</tspan>
+            <tspan v-else>{{ ` median ${row.median.text}` }}</tspan>
           </template>
         </text>
 
@@ -393,7 +393,7 @@ const laidOut = computed(() => {
     const name =
       measure(row.label, 600) + (row.note ? measure(` (${row.note})`) : 0)
     const median =
-      row.median.value == null ? 0 : measure(` · median ${row.median.text}`)
+      row.median.value == null ? 0 : measure(` median ${row.median.text}`)
     const labelLines = name + median > plotRight.value - plotLeft ? 2 : 1
     const barY = top + labelLines * TEXT_LINE + up
     const range = row.values.length

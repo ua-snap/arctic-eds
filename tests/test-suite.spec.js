@@ -777,10 +777,10 @@ test.describe('Design freezing and thawing index', () => {
     const rcp45 = plotRow(page, 'freezing', 'Moderate warming')
     const rcp85 = plotRow(page, 'freezing', 'Future extremes')
     await expect(rcp45.locator('.row-label')).toHaveText(
-      /Moderate warming\s+\(RCP 4\.5\)\s*· median 1,500/
+      /Moderate warming\s+\(RCP 4\.5\)\s+median 1,500/
     )
     await expect(rcp85.locator('.row-label')).toHaveText(
-      /Future extremes\s+\(RCP 8\.5\)\s*· median 2,500/
+      /Future extremes\s+\(RCP 8\.5\)\s+median 2,500/
     )
     // Each end of the range is labeled at its end, beside the bar or under
     // it.
