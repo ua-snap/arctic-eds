@@ -892,12 +892,12 @@ test.describe('Design freezing and thawing index', () => {
     )
   })
 
-  test('A custom period is at least 10 years, and at most 5 are averaged', async ({
+  test('A custom period is at least 10 years, and 2 to 5 are averaged', async ({
     page,
   }) => {
     await openSection(page)
     const n = section(page).getByLabel('Years averaged')
-    await expect(n.locator('option')).toHaveCount(5)
+    await expect(n.locator('option')).toHaveText(['2', '3', '4', '5'])
     await expect(section(page).locator('.design-index-min-note')).toHaveCount(0)
 
     await section(page).getByLabel('Period').selectOption('custom')

@@ -284,9 +284,10 @@ const scenarios = [
 ]
 const FIRST_YEAR = 2018
 const LAST_YEAR = 2099
-// A custom period is at least MIN_YEARS long, and at most MAX_N of its
+// A custom period is at least MIN_YEARS long, and MIN_N to MAX_N of its
 // most extreme years are averaged.
 const MIN_YEARS = 10
+const MIN_N = 2
 const MAX_N = 5
 
 const baselineText = `${BASELINE_START}–${BASELINE_END}`
@@ -344,7 +345,7 @@ watch(customStart, start => {
 })
 
 const periodLength = computed(() => period.value.end - period.value.start + 1)
-const counts = range(1, MAX_N)
+const counts = range(MIN_N, MAX_N)
 
 const ready = computed(() => Boolean(state.freezing && state.thawing))
 
