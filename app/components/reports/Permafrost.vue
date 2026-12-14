@@ -44,25 +44,7 @@
     </details>
 
     <template #panel>
-      <DataPanel
-        topic="permafrost"
-        :downloads="[{ endpoint: 'permafrost/point' }]"
-        note="Annual ground temperature at 7 depths, permafrost top and base, talik thickness, per model and scenario · CSV, ~48 kB, metric units"
-        :made="[
-          ['Model', 'GIPL 2.0 permafrost model (UAF Geophysical Institute)'],
-          ['Driven by', 'GFDL CM3, NCAR CCSM4, 5-model average'],
-          ['Scenarios', 'RCP 4.5, 8.5'],
-          ['Years', '2021–2100'],
-          ['Grid', '1 km'],
-        ]"
-        :sources="[
-          {
-            label: 'GIPL Permafrost Model Output',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/c24a957b-8a56-40bf-bc09-43a567182d36',
-          },
-        ]"
-        :references="[marchenko2008]"
-      />
+      <DataPanel dataset="permafrost" />
     </template>
   </ReportSection>
 </template>
@@ -74,7 +56,6 @@ import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import GroundProfile from '~/components/charts/GroundProfile'
 import { formatNumber, palette } from '~/utils/chart'
-import { marchenko2008 } from '~/data/references'
 
 const { results } = storeToRefs(useReportStore())
 const unit = useUnitLabels()

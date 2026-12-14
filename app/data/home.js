@@ -22,4 +22,6 @@ export const exampleSite = {
   name: 'Fairbanks',
   // The point report, so the full report shows the same grid cells.
   path: '/report/64.8378/-147.716',
+  // Also the example grid cell on a dataset page that has no place.
+  point: { lat: 64.8378, lon: -147.716 },
 }

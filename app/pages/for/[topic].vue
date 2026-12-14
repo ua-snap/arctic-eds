@@ -56,7 +56,14 @@
           <dt class="has-text-weight-semibold">{{ question.text }}</dt>
           <dd>
             <span class="question-answered">Answered by: </span>
-            {{ question.datasets.map(key => datasets[key].name).join(', ') }}
+            <template v-for="(key, index) in question.datasets" :key="key"
+              ><NuxtLink :to="`/data/${datasets[key].dataset}`">{{
+                datasets[key].name
+              }}</NuxtLink
+              ><template v-if="index < question.datasets.length - 1"
+                >,
+              </template></template
+            >
           </dd>
         </div>
       </dl>
@@ -67,7 +74,9 @@
       <dl class="topic-list">
         <div v-for="key in topic.datasets" :key="key">
           <dt class="is-size-5 has-text-weight-semibold">
-            {{ datasets[key].name }}
+            <NuxtLink :to="`/data/${datasets[key].dataset}`">{{
+              datasets[key].name
+            }}</NuxtLink>
           </dt>
           <dd>{{ datasets[key].what }}</dd>
           <dd class="mt-1">

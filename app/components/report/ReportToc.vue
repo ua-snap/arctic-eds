@@ -37,10 +37,30 @@ function updateActive() {
       current = entry.id
     }
   }
-  activeId.value = current
+  if (current !== activeId.value) {
+    activeId.value = current
+    rememberSection(current)
+  }
 }
 function onScroll() {
   frame ??= requestAnimationFrame(updateActive)
+}
+
+// Keep the section being read in the address as its fragment, so Back from
+// a dataset page (or a reload, or a copied link) returns to it; Report.vue
+// scrolls there once the report has loaded. This replaces the history
+// entry rather than adding one, so scrolling doesn't fill up Back. Vue
+// Router keeps the entry's path in history.state.current and uses it when
+// the next page is pushed, so that's updated too.
+function rememberSection(id) {
+  const url = new URL(window.location.href)
+  url.hash = id
+  const path = url.pathname + url.search + url.hash
+  window.history.replaceState(
+    { ...window.history.state, current: path },
+    '',
+    url
+  )
 }
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })

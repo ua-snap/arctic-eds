@@ -91,8 +91,9 @@
           that can vary in elevation, slope, aspect and nearness to water.
           Modeled baselines won&rsquo;t match a nearby weather station exactly.
           All projections are
-          <Term target="bias_correction">bias corrected</Term>; see each
-          dataset&rsquo;s references for its method. Read more on
+          <Term target="bias_correction">bias corrected</Term>; each
+          section&rsquo;s dataset details give its method and cautions. Read
+          more on
           <NuxtLink to="/guidance">interpreting and using these data</NuxtLink>.
         </p>
       </aside>
@@ -106,7 +107,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive } from 'vue'
+import { computed, nextTick, onMounted, reactive } from 'vue'
 import { storeToRefs } from 'pinia'
 import ReportHeader from '~/components/report/ReportHeader'
 import ReportToc from '~/components/report/ReportToc'
@@ -263,8 +264,25 @@ async function fetchReport() {
   }
 }
 
-onMounted(() => {
-  fetchReport()
+// The report renders only once its data has loaded, after the router has
+// already tried to scroll to the address's fragment and found nothing. So
+// go to it here: the section a link points to, or the one being read
+// before going to a dataset page and coming Back (ReportToc keeps it in
+// the address).
+async function scrollToSection() {
+  const id = decodeURIComponent(window.location.hash.slice(1))
+  // Only a section in the contents: other fragments, such as the home
+  // page's "#results", open at the top so the place's name shows.
+  if (!entries.value.some(entry => entry.id === id)) return
+  // Once the sections have rendered. Not on an animation frame: a page
+  // opened in a background tab gets none until it's shown.
+  await nextTick()
+  document.getElementById(id)?.scrollIntoView({ block: 'start' })
+}
+
+onMounted(async () => {
+  await fetchReport()
+  if (!state.error) scrollToSection()
 })
 </script>
 
@@ -275,9 +293,7 @@ onMounted(() => {
 $line: var(--rule);
 $ink: var(--ink);
 $primary: var(--bulma-primary);
-$selected: var(--ink);
 $control-border: var(--rule-strong);
-$hover: var(--shade);
 
 .report-layout {
   display: grid;
@@ -346,44 +362,6 @@ $hover: var(--shade);
   text-decoration: underline;
   text-underline-offset: 0.15em;
   cursor: pointer;
-}
-
-// Segmented controls (units, eras, variables)
-
-.segmented-field {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.segmented {
-  display: inline-flex;
-  flex-wrap: wrap;
-  max-width: 100%;
-  // The 1px gaps show the border color between options, so the dividers
-  // stay right when the options wrap onto a second row on a phone.
-  gap: 1px;
-  border: 1px solid $control-border;
-  border-radius: 6px;
-  overflow: hidden;
-  background: $control-border;
-}
-.segmented-option {
-  flex: 1 1 auto;
-  padding: 0.35rem 0.8rem;
-  border: 0;
-  background: var(--bulma-white);
-  font: inherit;
-  color: $ink;
-  white-space: nowrap;
-  cursor: pointer;
-
-  &:hover {
-    background: $hover;
-  }
-  &[data-state='checked'] {
-    background: $selected;
-    color: var(--bulma-white);
-  }
 }
 
 // Contents list
@@ -538,33 +516,8 @@ svg.chart {
 .panel-note {
   margin-top: 0.5rem;
 }
-.calc-links {
-  li + li {
-    margin-top: 0.4rem;
-  }
-  a {
-    color: $primary;
-  }
-}
-.made {
-  display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
-  gap: 0.45rem 0.75rem;
-}
-.sources {
-  li + li {
-    margin-top: 0.4rem;
-  }
-  a {
-    color: $primary;
-  }
-}
-.citation {
+.panel-details {
   margin-top: 0.75rem;
-
-  a {
-    color: $primary;
-  }
 }
 
 .report-about {

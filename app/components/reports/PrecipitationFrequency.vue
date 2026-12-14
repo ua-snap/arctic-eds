@@ -81,39 +81,7 @@
     </details>
 
     <template #panel>
-      <DataPanel
-        topic="annual exceedance probability"
-        :downloads="[{ endpoint: 'precipitation/frequency/point' }]"
-        note="Depth by duration × return period, per model and era, with 95% confidence intervals · CSV"
-        :calculations="[
-          {
-            label: 'Design discharge',
-            href: 'https://ua-snap.github.io/ardac/lab?path=design_discharge%2Fdesign_discharge.ipynb',
-          },
-        ]"
-        :made="[
-          ['Models', 'GFDL CM3, NCAR CCSM4'],
-          ['Scenario', 'RCP 8.5'],
-          ['Baseline', 'NOAA Atlas 14, Vol. 7 (Alaska)'],
-          ['Grid', '481 m'],
-          [
-            'Method',
-            'WRF dynamical downscaling, then delta method to Atlas 14',
-          ],
-          ['Coverage', '60 min–60 days; 2- to 1,000-year return periods'],
-        ]"
-        :sources="[
-          {
-            label: 'Annual maximum precipitation projections for Alaska',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/304b6d89-961e-417d-b6ba-4139c7fe5ff6',
-          },
-          {
-            label: 'Methods report (PDF)',
-            href: 'https://uaf-snap.org/wp-content/uploads/2021/05/dot-precip_FINAL-REPORT_20210526.pdf',
-          },
-        ]"
-        :references="[bieniek2022]"
-      />
+      <DataPanel dataset="precipitation-frequency" />
     </template>
   </ReportSection>
 </template>
@@ -126,7 +94,6 @@ import DataPanel from '~/components/report/DataPanel'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import ReturnPeriodChart from '~/components/charts/ReturnPeriodChart'
 import { formatNumber, palette } from '~/utils/chart'
-import { bieniek2022 } from '~/data/references'
 
 const { results } = storeToRefs(useReportStore())
 const unit = useUnitLabels()

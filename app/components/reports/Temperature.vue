@@ -66,41 +66,7 @@
     </details>
 
     <template #panel>
-      <DataPanel
-        topic="air temperature"
-        :downloads="[{ endpoint: 'tas2km/point' }]"
-        note="Monthly min / mean / max for 1901–2015 and 2006–2100, every model and scenario · CSV, ~363 kB, metric units"
-        :calculations="[
-          {
-            label: 'Frost depth (Modified Berggren)',
-            href: 'https://ua-snap.github.io/ardac/lab?path=frost_depth%2FModified+Berggren+Frost+Depth.ipynb',
-          },
-        ]"
-        :made="[
-          [
-            'Models',
-            '5 GCMs: NCAR CCSM4, GFDL CM3, GISS E2-R, MRI CGCM3, IPSL CM5A-LR',
-          ],
-          ['Scenarios', 'RCP 4.5, 6.0, 8.5'],
-          ['Baseline', 'CRU TS 4.0, 1901–2015'],
-          ['Grid', '2 km'],
-          [
-            'Method',
-            'Statistical downscaling, delta method to a PRISM 1961–1990 climatology',
-          ],
-        ]"
-        :sources="[
-          {
-            label: 'Historical Monthly and Derived Temperature Products',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/3b2b24ff-4916-4d92-95b7-c6b2fcefd381',
-          },
-          {
-            label: 'Projected Monthly and Derived Temperature Products',
-            href: 'https://catalog.snap.uaf.edu/geonetwork/srv/eng/catalog.search#/metadata/ba834996-ad15-4785-9b43-ef2af86a5ad9',
-          },
-        ]"
-        :references="[walsh2018]"
-      />
+      <DataPanel dataset="air-temperature" />
     </template>
   </ReportSection>
 </template>
@@ -113,7 +79,6 @@ import DataPanel from '~/components/report/DataPanel'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import MonthlyChart from '~/components/charts/MonthlyChart'
 import { formatNumber, palette } from '~/utils/chart'
-import { walsh2018 } from '~/data/references'
 
 const { results } = storeToRefs(useReportStore())
 const unit = useUnitLabels()

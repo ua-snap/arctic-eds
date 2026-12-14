@@ -123,11 +123,18 @@ export default defineNuxtConfig({
 
   hooks: {
     // Router customizations, previously `router.extendRoutes` in Nuxt 2:
-    // two extra paths render the report page, and unknown paths go home.
+    // two extra paths render the report page, two more give a dataset page
+    // the report's place, and unknown paths go home.
     'pages:extend'(pages) {
       const report = pages.find(page => page.path === '/report')
       if (!report) {
         throw new Error('pages/report.vue not found; cannot add report routes')
+      }
+      const dataset = pages.find(page => page.path === '/data/:dataset()')
+      if (!dataset) {
+        throw new Error(
+          'pages/data/[dataset].vue not found; cannot add dataset routes'
+        )
       }
       pages.push(
         {
@@ -140,6 +147,20 @@ export default defineNuxtConfig({
           path: '/report/:lat/:lng',
           file: report.file,
         },
+        // The same params as the report, so the report store finds the
+        // place the same way.
+        {
+          name: 'data-community',
+          path: '/data/:dataset/community/:communityId',
+          file: dataset.file,
+        },
+        {
+          name: 'data-latlng',
+          path: '/data/:dataset/:lat/:lng',
+          file: dataset.file,
+        },
+        // The Maps page was retired; its maps are on the dataset pages.
+        { name: 'maps', path: '/maps', redirect: '/data-sources' },
         { name: 'default', path: '/:pathMatch(.*)*', redirect: '/' }
       )
     },

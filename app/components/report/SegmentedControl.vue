@@ -45,3 +45,44 @@ defineProps({
 const model = defineModel()
 const labelId = useId()
 </script>
+
+<style lang="scss">
+// Unscoped, so the classes reach Reka UI's elements. The control is used on
+// the report and the dataset pages, so its styles live with it.
+
+.segmented-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  // The 1px gaps show the border color between options, so the dividers
+  // stay right when the options wrap onto a second row on a phone.
+  gap: 1px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--rule-strong);
+}
+.segmented-option {
+  flex: 1 1 auto;
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  background: var(--bulma-white);
+  font: inherit;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--shade);
+  }
+  &[data-state='checked'] {
+    background: var(--ink);
+    color: var(--bulma-white);
+  }
+}
+</style>
