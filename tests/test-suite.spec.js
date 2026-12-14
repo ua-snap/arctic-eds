@@ -701,6 +701,16 @@ test.describe('Design freezing and thawing index', () => {
     // default to 2030-2059 and 3 extreme years.
     await expect(section(page).getByRole('radio')).toHaveCount(0)
     await expect(section(page).getByLabel('Period')).toHaveValue('2030-2059')
+    await expect(
+      section(page).getByLabel('Period').locator('option')
+    ).toHaveText([
+      '2030–2059',
+      '2040–2069',
+      '2050–2079',
+      '2060–2089',
+      '2070–2099',
+      'Custom',
+    ])
     await expect(section(page).getByLabel('Years averaged')).toHaveValue('3')
     // A 30-year period needs no note about its length.
     await expect(

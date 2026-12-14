@@ -341,11 +341,12 @@ test('results do not depend on key order, and switching scenario back is identic
   assert.deepEqual(designIndexResult(series, inputs), before)
 })
 
-test('the period presets are the four 30-year periods', () => {
+test('the period presets are the five 30-year periods', () => {
   assert.deepEqual(PERIOD_PRESETS, [
     [2030, 2059],
     [2040, 2069],
     [2050, 2079],
+    [2060, 2089],
     [2070, 2099],
   ])
 })
