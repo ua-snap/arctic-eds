@@ -10,8 +10,8 @@
 // period. The projected design index is the median of the model design
 // indices, so every model counts once however its years are spread.
 
-const BASELINE_MODEL = 'daymet'
-const BASELINE_SCENARIO = 'modeled_baseline'
+export const BASELINE_MODEL = 'daymet'
+export const BASELINE_SCENARIO = 'modeled_baseline'
 
 export const BASELINE_START = 1980
 export const BASELINE_END = 2009
@@ -29,7 +29,7 @@ export const PERIOD_PRESETS = [
   [2070, 2099],
 ]
 
-const SCENARIOS = ['rcp45', 'rcp85']
+export const SCENARIOS = ['rcp45', 'rcp85']
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

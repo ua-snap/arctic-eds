@@ -16,8 +16,11 @@
 
 import {
   BASELINE_END,
+  BASELINE_MODEL,
+  BASELINE_SCENARIO,
   BASELINE_START,
   PERIOD_PRESETS,
+  SCENARIOS,
   ensembleStats,
   historicalDesignIndex,
   modelDesignIndices,
@@ -25,10 +28,6 @@ import {
   periodValues,
   reasonText,
 } from './designIndex.js'
-
-const BASELINE_MODEL = 'daymet'
-const BASELINE_SCENARIO = 'modeled_baseline'
-const SCENARIOS = ['rcp45', 'rcp85']
 
 // Below this baseline depth (ft), a percent change is too sensitive to small
 // absolute changes to be meaningful, so only the absolute change is given.
