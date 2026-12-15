@@ -112,8 +112,6 @@ export function fromDisplayUnits(kind, value, units) {
 }
 
 export const toMeters = feet => feet * 0.3048
-export const toCelsiusDays = fahrenheitDays => (fahrenheitDays * 5) / 9
-export const toCelsius = fahrenheit => ((fahrenheit - 32) * 5) / 9
 
 // Rounds to `precision` decimals in the given direction. The scaled value is
 // first cleaned of floating-point noise, so 0.1 × 100 doesn't floor to 9.

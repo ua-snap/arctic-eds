@@ -16,8 +16,6 @@ import {
   fromDisplayUnits,
   modBergDepth,
   periodMaat,
-  toCelsius,
-  toCelsiusDays,
   toDisplayUnits,
   toMeters,
 } from '../../app/utils/frostDepth.js'
@@ -417,11 +415,8 @@ test('a unit switch converts the shown value without changing the stored one', (
   assert.equal(toDisplayUnits('unitWeight', 120, 'imperial'), 120)
 })
 
-test('output conversions: feet to meters, °F·days to °C·days, °F to °C', () => {
+test('depths convert from feet to meters', () => {
   close(toMeters(10), 3.048)
-  close(toCelsiusDays(4000), 2222.222222222, 1e-6)
-  close(toCelsius(25), -3.888888888, 1e-6)
-  close(toCelsius(32), 0)
 })
 
 test('range check in display units against the range rounded outward', () => {

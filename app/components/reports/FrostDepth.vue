@@ -149,51 +149,44 @@
         <table class="table is-narrow">
           <caption>
             {{
-              `${periodText} design frost depth per projection, from the mean of the ${n} coldest years`
+              `${periodText} design frost depth, ${depthUnit}: mean of the ${n} coldest years per projection`
             }}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Projection</th>
-              <th scope="col" class="has-text-right">
-                Frost depth ({{ depthUnit }})
-              </th>
-              <th scope="col" class="has-text-right">
-                Design freezing index ({{ unit.dd }})
-              </th>
-              <th scope="col" class="has-text-right">
-                Mean annual air temperature ({{ unit.temp }})
-              </th>
+              <th scope="col"><span class="is-sr-only">Statistic</span></th>
+              <th scope="col" class="has-text-right">Frost depth</th>
+              <th scope="col" class="has-text-right">Change</th>
+              <th scope="col" class="has-text-right">Change (%)</th>
             </tr>
           </thead>
           <template v-for="sc in views" :key="sc.key">
             <tbody class="scenario-heading">
               <tr>
                 <th scope="colgroup" colspan="4">
-                  {{ sc.label }}, median across
-                  {{ sc.result.ensemble.count }} projections:
-                  {{
-                    depthText(sc.result.projected, sc.result.projectedReason)
-                  }}
+                  {{ sc.label }}, across {{ sc.result.ensemble.count }}
+                  projections
                 </th>
               </tr>
             </tbody>
-            <tbody class="model-rows" :data-scenario="sc.key">
+            <tbody class="ensemble-rows" :data-scenario="sc.key">
               <tr
-                v-for="model in sc.result.models"
-                :key="model.model"
-                :data-model="model.model"
+                v-for="stat in sc.stats"
+                :key="stat.key"
+                :class="`ensemble-${stat.key}`"
               >
                 <th scope="row" class="has-text-weight-normal">
-                  {{ model.model }}
+                  {{ stat.label }}
                 </th>
                 <td class="has-text-right depth-value">
-                  {{ cellText(model) }}
+                  {{ maybeDepth(stat.value) }}
                 </td>
                 <td class="has-text-right">
-                  {{ freezingIndexText(model.freezingIndex) }}
+                  {{ signedDepth(stat.change.absolute) }}
                 </td>
-                <td class="has-text-right">{{ maatText(model.maat) }}</td>
+                <td class="has-text-right">
+                  {{ percent(stat.change.percent) }}
+                </td>
               </tr>
             </tbody>
           </template>
@@ -203,12 +196,9 @@
                 Historical baseline<br />({{ baselineText }})
               </th>
               <td class="has-text-right depth-value">
-                {{ cellText(historical) }}
+                {{ maybeDepth(historical.value) }}
               </td>
-              <td class="has-text-right">
-                {{ freezingIndexText(historical.freezingIndex) }}
-              </td>
-              <td class="has-text-right">{{ maatText(historical.maat) }}</td>
+              <td colspan="2"></td>
             </tr>
           </tbody>
         </table>
@@ -237,13 +227,12 @@ import {
   FROST_DEPTH_INPUTS,
   NEAR_ZERO_DEPTH,
   checkInput,
+  depthChange,
   defaultFrostDepthInputs,
   displayRange,
   displayValue,
   frostDepthReasonText,
   frostDepthResult,
-  toCelsius,
-  toCelsiusDays,
   toMeters,
 } from '~/utils/frostDepth'
 
@@ -445,19 +434,16 @@ function changeText(change) {
     ? absolute
     : `${absolute}, ${formatSigned(change.percent)}%`
 }
-function cellText(result) {
-  if (result.value !== null) return displayDepth(result.value)
-  return result.reason === 'no-seasonal-frost' ? 'No seasonal frost' : '—'
+function maybeDepth(value) {
+  return value === null ? '—' : displayDepth(value)
 }
-function freezingIndexText(value) {
-  if (value === null || value === undefined) return '—'
-  return formatNumber(
-    Math.round(unit.value.metric ? toCelsiusDays(value) : value)
-  )
+function signedDepth(value) {
+  return value === null
+    ? '—'
+    : formatSigned(convertDepth(value), depthDigits.value)
 }
-function maatText(value) {
-  if (value === null || value === undefined) return '—'
-  return formatNumber(unit.value.metric ? toCelsius(value) : value, 1)
+function percent(value) {
+  return value === null ? '—' : `${formatSigned(value)}%`
 }
 
 // Results
@@ -470,9 +456,8 @@ const series = computed(() => ({
 
 const views = computed(() => {
   if (!ready.value) return []
-  return scenarios.map(sc => ({
-    ...sc,
-    result: frostDepthResult(
+  return scenarios.map(sc => {
+    const result = frostDepthResult(
       series.value,
       {
         scenario: sc.key,
@@ -481,8 +466,27 @@ const views = computed(() => {
         n: n.value,
       },
       inputs.value
-    ),
-  }))
+    )
+    const e = result.ensemble
+    const baseline = result.historical.value
+    return {
+      ...sc,
+      result,
+      // The ensemble across projections, each with its change from the
+      // baseline, as the design index table shows it.
+      stats: [
+        ['median', 'Median', e.median],
+        ['mean', 'Mean', e.mean],
+        ['min', 'Minimum', e.min],
+        ['max', 'Maximum', e.max],
+      ].map(([key, label, value]) => ({
+        key,
+        label,
+        value,
+        change: key === 'median' ? result.change : depthChange(value, baseline),
+      })),
+    }
+  })
 })
 
 // The baseline is the same whichever scenario.

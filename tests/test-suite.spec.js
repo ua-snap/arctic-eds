@@ -1180,11 +1180,11 @@ test.describe('Modified Berggren frost depth', () => {
   const change = (page, key) => scenario(page, key).locator('.change-value')
   const inputsUsed = page => section(page).locator('.frost-depth-inputs-used')
   const exclusions = page => section(page).locator('.frost-depth-exclusions')
-  const modelRows = (page, key) =>
-    section(page).locator(`tbody.model-rows[data-scenario="${key}"] tr`)
-  const modelCells = (page, key, model) =>
+  const statRows = (page, key) =>
+    section(page).locator(`tbody.ensemble-rows[data-scenario="${key}"] tr`)
+  const statCells = (page, key, stat) =>
     section(page).locator(
-      `tbody.model-rows[data-scenario="${key}"] tr[data-model="${model}"] td`
+      `tbody.ensemble-rows[data-scenario="${key}"] tr.ensemble-${stat} td`
     )
   const scenarioHeading = (page, index) =>
     section(page).locator('tbody.scenario-heading th').nth(index)
@@ -1345,7 +1345,7 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(projected(page, 'rcp45')).toHaveText('6.1 ft')
   })
 
-  test('The numbers table lists every model with its inputs', async ({
+  test('The table gives the ensemble median, mean and range', async ({
     page,
   }) => {
     await openSection(page)
@@ -1353,25 +1353,48 @@ test.describe('Modified Berggren frost depth', () => {
     // The table is the section's only display: shown, not behind a toggle.
     await expect(section(page).locator('.frost-depth-results')).toBeVisible()
     await expect(section(page).locator('svg.chart')).toHaveCount(0)
-    await expect(modelRows(page, 'rcp45')).toHaveCount(9)
-    await expect(modelRows(page, 'rcp85')).toHaveCount(9)
-    await expect(modelCells(page, 'rcp45', 'GFDL-ESM2M')).toHaveText([
+    for (const key of ['rcp45', 'rcp85']) {
+      await expect(statRows(page, key).locator('th')).toHaveText([
+        'Median',
+        'Mean',
+        'Minimum',
+        'Maximum',
+      ])
+    }
+    // Against a 6.95 ft baseline: median 6.65 ft (−0.30, −4%), mean 6.65 ft,
+    // shallowest 6.33 ft (−0.62, −9%).
+    await expect(statCells(page, 'rcp45', 'median')).toHaveText([
       '6.6',
-      '4,000',
-      '25.0',
+      '−0.3',
+      '−4%',
+    ])
+    await expect(statCells(page, 'rcp45', 'mean')).toHaveText([
+      '6.6',
+      '−0.3',
+      '−4%',
+    ])
+    await expect(statCells(page, 'rcp45', 'min')).toHaveText([
+      '6.3',
+      '−0.6',
+      '−9%',
+    ])
+    await expect(statCells(page, 'rcp45', 'max').first()).toHaveText('6.9')
+    await expect(statCells(page, 'rcp85', 'median')).toHaveText([
+      '5.8',
+      '−1.1',
+      '−16%',
     ])
     await expect(section(page).locator('.historical-row td')).toHaveText([
       '7.0',
-      '4,500',
-      '23.0',
+      '',
     ])
 
     await page.getByRole('radio', { name: 'Metric' }).click()
-    // 4,000 x 5/9 = 2,222 °C·days, 25 °F = −3.9 °C, 6.65 ft = 2.03 m.
-    await expect(modelCells(page, 'rcp45', 'GFDL-ESM2M')).toHaveText([
+    // 6.65 ft = 2.03 m; −0.30 ft = −0.09 m.
+    await expect(statCells(page, 'rcp45', 'median')).toHaveText([
       '2.03',
-      '2,222',
-      '−3.9',
+      '−0.09',
+      '−4%',
     ])
   })
 
@@ -1381,12 +1404,8 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(exclusions(page)).toContainText(
       '8 of 9 models used: CCSM4 (Moderate warming) has no data for part of 2030–2059.'
     )
-    await expect(scenarioHeading(page, 0)).toContainText(
-      'median across 8 projections'
-    )
-    await expect(scenarioHeading(page, 1)).toContainText(
-      'median across 9 projections'
-    )
+    await expect(scenarioHeading(page, 0)).toContainText('across 8 projections')
+    await expect(scenarioHeading(page, 1)).toContainText('across 9 projections')
     // The median of the other 8 is 6.69 ft.
     await expect(projected(page, 'rcp45')).toHaveText('6.7 ft')
   })
@@ -1399,12 +1418,9 @@ test.describe('Modified Berggren frost depth', () => {
       thawing: frostThawingNoFrost,
     })
 
-    await expect(modelCells(page, 'rcp45', 'inmcm4').nth(0)).toHaveText(
-      'No seasonal frost'
-    )
-    await expect(scenarioHeading(page, 0)).toContainText(
-      'median across 8 projections'
-    )
+    await expect(scenarioHeading(page, 0)).toContainText('across 8 projections')
+    // The median of the other 8 is 6.61 ft.
+    await expect(statCells(page, 'rcp45', 'median').first()).toHaveText('6.6')
     await expect(exclusions(page)).toContainText(
       'no seasonal frost: inmcm4 (Moderate warming).'
     )
