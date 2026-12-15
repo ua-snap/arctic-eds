@@ -141,12 +141,13 @@
         No percent change: the historical depth is under
         {{ displayDepth(NEAR_ZERO_DEPTH) }}&nbsp;{{ depthUnit }}.
       </p>
-      <EnsembleRangePlot
+      <DepthRangePlot
         :title="`Design frost depth, ${depthUnit}: ${chartContext}`"
-        :axis-label="`Design frost depth (${depthUnit})`"
+        :axis-label="`Depth below the surface (${depthUnit})`"
+        :unit="depthUnit"
         :rows="rows"
         :historical="historicalRef"
-        :domain="domain"
+        :max-depth="maxDepth"
         :accent="palette.cool"
       />
 
@@ -238,7 +239,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
-import EnsembleRangePlot from '~/components/charts/EnsembleRangePlot'
+import DepthRangePlot from '~/components/charts/DepthRangePlot'
 import { formatNumber, formatSigned, palette } from '~/utils/chart'
 import { useDesignIndex } from '~/composables/useDesignIndex'
 import {
@@ -551,16 +552,16 @@ const historicalRef = computed(() => ({
       : `Historical baseline ${displayDepth(historical.value.value)}`,
 }))
 
-// The axis covers every preset under both scenarios for the current inputs,
-// so it holds still when the period or N changes and rescales when a soil
-// value does.
-const domain = computed(() => {
+// The axis runs from the ground surface down past the deepest depth under
+// any preset and either scenario for the current inputs, so it holds still
+// when the period or N changes and rescales when a soil value does.
+const maxDepth = computed(() => {
   if (!ready.value) return null
   const custom = period.value.custom
     ? { start: period.value.start, end: period.value.end }
     : undefined
   const feet = frostDepthDomain(series.value, n.value, inputs.value, custom)
-  return feet && feet.map(convertDepth)
+  return feet && convertDepth(feet[1])
 })
 
 // A median from fewer models is never shown without saying which were left
