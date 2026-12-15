@@ -6,18 +6,16 @@
     <div class="chart-controls">
       <SegmentedControl
         v-model="variable"
-        label="Water source"
-        hide-label
+        label="Water"
         :options="variableOptions"
       />
       <SegmentedControl
         v-model="source"
-        label="Projection"
-        hide-label
+        label="Model"
         :options="sourceOptions"
       />
       <label class="chart-select">
-        <span>Duration</span>
+        <span class="has-text-weight-semibold">Duration</span>
         <select v-model="duration">
           <option v-for="d in durations" :key="d" :value="d">
             {{ durationName(d) }}
