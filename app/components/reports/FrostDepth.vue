@@ -148,33 +148,47 @@
         <table class="table is-narrow">
           <caption>
             {{
-              `${periodText} design frost depth, ${depthUnit}: median across projections of the mean of the ${n} coldest years`
+              `${periodText} design frost depth, ${depthUnit}: mean of the ${n} coldest years per projection`
             }}
           </caption>
           <thead>
             <tr>
-              <th scope="col"><span class="is-sr-only">Scenario</span></th>
+              <th scope="col"><span class="is-sr-only">Statistic</span></th>
               <th scope="col" class="has-text-right">Frost depth</th>
               <th scope="col" class="has-text-right">Change</th>
               <th scope="col" class="has-text-right">Change (%)</th>
             </tr>
           </thead>
-          <tbody class="median-rows">
-            <tr v-for="sc in views" :key="sc.key" :data-scenario="sc.key">
-              <th scope="row" class="has-text-weight-normal">
-                {{ sc.label }}
-              </th>
-              <td class="has-text-right depth-value">
-                {{ maybeDepth(sc.result.projected) }}
-              </td>
-              <td class="has-text-right">
-                {{ signedDepth(sc.result.change.absolute) }}
-              </td>
-              <td class="has-text-right">
-                {{ percent(sc.result.change.percent) }}
-              </td>
-            </tr>
-          </tbody>
+          <template v-for="sc in views" :key="sc.key">
+            <tbody class="scenario-heading">
+              <tr>
+                <th scope="colgroup" colspan="4">
+                  {{ sc.label }}, across {{ sc.result.ensemble.count }}
+                  projections
+                </th>
+              </tr>
+            </tbody>
+            <tbody class="ensemble-rows" :data-scenario="sc.key">
+              <tr
+                v-for="stat in sc.stats"
+                :key="stat.key"
+                :class="`ensemble-${stat.key}`"
+              >
+                <th scope="row" class="has-text-weight-normal">
+                  {{ stat.label }}
+                </th>
+                <td class="has-text-right depth-value">
+                  {{ maybeDepth(stat.value) }}
+                </td>
+                <td class="has-text-right">
+                  {{ signedDepth(stat.change.absolute) }}
+                </td>
+                <td class="has-text-right">
+                  {{ percent(stat.change.percent) }}
+                </td>
+              </tr>
+            </tbody>
+          </template>
           <tbody>
             <tr class="historical-row">
               <th scope="row" class="has-text-weight-normal">
@@ -212,6 +226,7 @@ import {
   FROST_DEPTH_INPUTS,
   NEAR_ZERO_DEPTH,
   checkInput,
+  depthChange,
   defaultFrostDepthInputs,
   displayRange,
   displayValue,
@@ -440,7 +455,24 @@ const views = computed(() => {
       },
       inputs.value
     )
-    return { ...sc, result }
+    const e = result.ensemble
+    const baseline = result.historical.value
+    return {
+      ...sc,
+      result,
+      // The ensemble across projections, each with its change from the
+      // baseline, as the design index table shows it.
+      stats: [
+        ['median', 'Median', e.median],
+        ['min', 'Minimum', e.min],
+        ['max', 'Maximum', e.max],
+      ].map(([key, label, value]) => ({
+        key,
+        label,
+        value,
+        change: key === 'median' ? result.change : depthChange(value, baseline),
+      })),
+    }
   })
 })
 
