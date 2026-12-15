@@ -8,6 +8,13 @@ import {
   freezingIndexNoHistorical,
   thawingIndex,
 } from './fixtures/degree-days.js'
+import {
+  frostFreezing,
+  frostFreezingNoFrost,
+  frostThawing,
+  frostThawingIncomplete,
+  frostThawingNoFrost,
+} from './fixtures/frost-depth.js'
 
 const url = 'http://localhost:3000'
 
@@ -1154,5 +1161,340 @@ test.describe('Guidance: Modified Berggren frost depth', () => {
       'href',
       'https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf'
     )
+  })
+})
+
+test.describe('Modified Berggren frost depth', () => {
+  const section = page => page.locator('section#frost-depth')
+  const field = (page, key) => section(page).locator(`#frost-depth-${key}`)
+  const fieldUnit = (page, key) =>
+    section(page).locator(`[data-input="${key}"] .frost-depth-unit`)
+  const message = (page, key) =>
+    section(page).locator(`#frost-depth-${key}-message`)
+  const summary = page => section(page).locator('.frost-depth-summary')
+  const baseline = page => summary(page).locator('.baseline-value')
+  const scenario = (page, key) =>
+    summary(page).locator(`.frost-depth-scenario[data-scenario="${key}"]`)
+  const projected = (page, key) =>
+    scenario(page, key).locator('.projected-value')
+  const change = (page, key) => scenario(page, key).locator('.change-value')
+  const inputsUsed = page => section(page).locator('.frost-depth-inputs-used')
+  const exclusions = page => section(page).locator('.frost-depth-exclusions')
+  const showNumbers = page =>
+    section(page).locator('summary', { hasText: 'Show the numbers' }).click()
+  const modelRows = (page, key) =>
+    section(page).locator(`tbody.model-rows[data-scenario="${key}"] tr`)
+  const modelCells = (page, key, model) =>
+    section(page).locator(
+      `tbody.model-rows[data-scenario="${key}"] tr[data-model="${model}"] td`
+    )
+  const dots = (page, label) =>
+    section(page).locator(
+      `svg.chart .scenario-row[data-scenario="${label}"] .model-point`
+    )
+  const tocLink = page => page.locator('.report-toc a[href="#frost-depth"]')
+  const designIndexToc = page =>
+    page.locator('.report-toc a[href="#design-index"]')
+
+  // Answers the degree-day requests with the given series; routes added
+  // later take precedence over fulfillReport's.
+  const openSection = async (
+    page,
+    { freezing = frostFreezing, thawing = frostThawing } = {}
+  ) => {
+    await fulfillReport(page, reportFixture)
+    await page.route('**/degree_days/**', route =>
+      route.fulfill({
+        status: 200,
+        json: route.request().url().includes('freezing_index')
+          ? freezing
+          : thawing,
+      })
+    )
+    await gotoHydrated(page, resilienceReportUrl)
+    await expect(projected(page, 'rcp45')).toBeVisible()
+  }
+
+  test('The section comes last and starts from the defaults', async ({
+    page,
+  }) => {
+    await openSection(page)
+
+    await expect(section(page).locator('h2')).toHaveText(
+      'Modified Berggren frost depth'
+    )
+    await expect(
+      page.locator('.report-toc li:has(a[href="#hydrology"]) + li a')
+    ).toHaveAttribute('href', '#frost-depth')
+    await expect(page.locator('.report-toc li:last-child a')).toHaveAttribute(
+      'href',
+      '#frost-depth'
+    )
+    await expect(
+      page.locator('section#frost-depth + aside.report-about')
+    ).toHaveCount(1)
+    await expect(
+      section(page).locator('a[href="/guidance#modified-berggren-frost-depth"]')
+    ).toBeVisible()
+
+    await expect(section(page).locator('.frost-depth-period')).toHaveValue(
+      '2030-2059'
+    )
+    await expect(section(page).locator('.frost-depth-n')).toHaveValue('3')
+    const defaults = {
+      dryUnitWeight: ['100', 'lb/ft³'],
+      waterContent: ['15', '%'],
+      conductivity: ['0.78', 'BTU/hr·ft·°F'],
+      seasonLength: ['200', 'days'],
+      nFreezing: ['0.75', null],
+      nTemperature: ['0.85', null],
+    }
+    for (const [key, [value, unit]] of Object.entries(defaults)) {
+      await expect(field(page, key)).toHaveValue(value)
+      if (unit) await expect(fieldUnit(page, key)).toHaveText(unit)
+    }
+  })
+
+  test('The summary gives the baseline, the medians and the change', async ({
+    page,
+  }) => {
+    await openSection(page)
+
+    // Daymet: freezing index 4,500 and 23 °F give 6.95 ft. The median model
+    // has 4,000 and 25 °F under RCP 4.5, which is 6.65 ft (the UFC worked
+    // example), and 3,000 and 25 °F under RCP 8.5, 5.82 ft.
+    await expect(baseline(page)).toHaveText('7.0 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    await expect(change(page, 'rcp45')).toHaveText('(−0.3 ft, −4%)')
+    await expect(projected(page, 'rcp85')).toHaveText('5.8 ft')
+    await expect(change(page, 'rcp85')).toHaveText('(−1.1 ft, −16%)')
+  })
+
+  test('Results follow the inputs, and the inputs used are printed', async ({
+    page,
+  }) => {
+    await openSection(page)
+    await expect(inputsUsed(page)).toContainText('15.0% water content')
+
+    await field(page, 'waterContent').fill('20')
+    // 5.82 ft for the median model, 6.10 ft for Daymet.
+    await expect(projected(page, 'rcp45')).toHaveText('5.8 ft')
+    await expect(baseline(page)).toHaveText('6.1 ft')
+    await expect(inputsUsed(page)).toContainText('20.0% water content')
+
+    await page.emulateMedia({ media: 'print' })
+    await expect(inputsUsed(page)).toBeVisible()
+    await expect(section(page).locator('.frost-depth-inputs')).toBeHidden()
+  })
+
+  test('A missing or out-of-range value holds the results', async ({
+    page,
+  }) => {
+    await openSection(page)
+    const water = field(page, 'waterContent')
+
+    await water.fill('')
+    await water.blur()
+    await expect(message(page, 'waterContent')).toHaveText(
+      'Enter a value from 1 to 50 %.'
+    )
+    await expect(water).toHaveAttribute('aria-invalid', 'true')
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+
+    await water.fill('60')
+    await water.blur()
+    await expect(message(page, 'waterContent')).toBeVisible()
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    await expect(inputsUsed(page)).toContainText('15.0% water content')
+
+    await water.fill('20')
+    await expect(message(page, 'waterContent')).toHaveCount(0)
+    await expect(water).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(projected(page, 'rcp45')).toHaveText('5.8 ft')
+  })
+
+  test('Typing a value shows no message on the way', async ({ page }) => {
+    await openSection(page)
+    const weight = field(page, 'dryUnitWeight')
+
+    await weight.fill('')
+    await weight.pressSequentially('1')
+    await expect(message(page, 'dryUnitWeight')).toHaveCount(0)
+    await weight.pressSequentially('20')
+    await expect(weight).toHaveValue('120')
+    await expect(message(page, 'dryUnitWeight')).toHaveCount(0)
+    // 120 lb/ft³ gives 6.07 ft for the median model.
+    await expect(projected(page, 'rcp45')).toHaveText('6.1 ft')
+  })
+
+  test('Switching units converts the entered values and the depths', async ({
+    page,
+  }) => {
+    await openSection(page)
+    await field(page, 'dryUnitWeight').fill('120')
+    await expect(projected(page, 'rcp45')).toHaveText('6.1 ft')
+
+    await page.getByRole('radio', { name: 'Metric' }).click()
+    // 120 x 16.0185 = 1,922 kg/m³; 6.07 ft = 1.85 m, 6.35 ft = 1.93 m.
+    await expect(field(page, 'dryUnitWeight')).toHaveValue('1922')
+    await expect(fieldUnit(page, 'dryUnitWeight')).toHaveText('kg/m³')
+    await expect(field(page, 'conductivity')).toHaveValue('1.35')
+    await expect(fieldUnit(page, 'conductivity')).toHaveText('W/m·K')
+    await expect(projected(page, 'rcp45')).toHaveText('1.85 m')
+    await expect(baseline(page)).toHaveText('1.93 m')
+
+    await page.getByRole('radio', { name: 'Imperial' }).click()
+    await expect(field(page, 'dryUnitWeight')).toHaveValue('120')
+    await expect(field(page, 'conductivity')).toHaveValue('0.78')
+    await expect(projected(page, 'rcp45')).toHaveText('6.1 ft')
+  })
+
+  test('The numbers table lists every model with its inputs', async ({
+    page,
+  }) => {
+    await openSection(page)
+    await showNumbers(page)
+
+    await expect(modelRows(page, 'rcp45')).toHaveCount(9)
+    await expect(modelRows(page, 'rcp85')).toHaveCount(9)
+    await expect(modelCells(page, 'rcp45', 'GFDL-ESM2M')).toHaveText([
+      '4,000',
+      '25.0',
+      '6.6',
+    ])
+    await expect(section(page).locator('.historical-row td')).toHaveText([
+      '4,500',
+      '23.0',
+      '7.0',
+    ])
+
+    await page.getByRole('radio', { name: 'Metric' }).click()
+    // 4,000 x 5/9 = 2,222 °C·days, 25 °F = −3.9 °C, 6.65 ft = 2.03 m.
+    await expect(modelCells(page, 'rcp45', 'GFDL-ESM2M')).toHaveText([
+      '2,222',
+      '−3.9',
+      '2.03',
+    ])
+  })
+
+  test('A model missing a year is named and left out', async ({ page }) => {
+    await openSection(page, { thawing: frostThawingIncomplete })
+
+    await expect(exclusions(page)).toContainText(
+      '8 of 9 models used: CCSM4 (Moderate warming) has no data for part of 2030–2059.'
+    )
+    await expect(dots(page, 'Moderate warming')).toHaveCount(8)
+    await expect(dots(page, 'Future extremes')).toHaveCount(9)
+    // The median of the other 8 is 6.69 ft.
+    await expect(projected(page, 'rcp45')).toHaveText('6.7 ft')
+  })
+
+  test('A model with no seasonal frost is left out of the median', async ({
+    page,
+  }) => {
+    await openSection(page, {
+      freezing: frostFreezingNoFrost,
+      thawing: frostThawingNoFrost,
+    })
+    await showNumbers(page)
+
+    await expect(modelCells(page, 'rcp45', 'inmcm4').nth(2)).toHaveText(
+      'No seasonal frost'
+    )
+    await expect(
+      section(page).locator('tbody.scenario-heading th').first()
+    ).toContainText('median across 8 projections')
+    await expect(exclusions(page)).toContainText(
+      'no seasonal frost: inmcm4 (Moderate warming).'
+    )
+    await expect(dots(page, 'Moderate warming')).toHaveCount(8)
+  })
+
+  test('Its period is separate from the design index section’s', async ({
+    page,
+  }) => {
+    await openSection(page)
+    const own = section(page).locator('.frost-depth-period')
+    const designIndex = page.locator(
+      'section#design-index .design-index-period'
+    )
+
+    await own.selectOption('2040-2069')
+    await expect(designIndex).toHaveValue('2030-2059')
+    await designIndex.selectOption('2070-2099')
+    await expect(own).toHaveValue('2040-2069')
+  })
+
+  test('Both sections share one load of the degree-day series', async ({
+    page,
+  }) => {
+    const requests = []
+    page.on('request', request => {
+      const match = request.url().match(/degree_days\/(\w+)\/([\d.-]+)\//)
+      if (match) requests.push(`${match[1]} ${match[2]}`)
+    })
+    await openSection(page)
+    await expect(page.locator('section#design-index svg.chart')).toHaveCount(2)
+    expect(requests.sort()).toEqual([
+      'freezing_index 64.8378',
+      'thawing_index 64.8378',
+    ])
+
+    // A second place makes one new pair; coming back to the first makes
+    // none.
+    await page.evaluate(async () => {
+      const router = window.useNuxtApp().$router
+      await router.push('/report/61.2181/-149.9003')
+    })
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    await page.evaluate(async () => {
+      const router = window.useNuxtApp().$router
+      await router.push('/report/64.8378/-147.7164')
+    })
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    expect(requests.sort()).toEqual([
+      'freezing_index 61.2181',
+      'freezing_index 64.8378',
+      'thawing_index 61.2181',
+      'thawing_index 64.8378',
+    ])
+  })
+
+  test('Degree-day failure drops the section until a retry loads it', async ({
+    page,
+  }) => {
+    await fulfillReport(page, reportFixture)
+    await page.route('**/degree_days/**', route =>
+      route.fulfill({ status: 500, body: 'Internal Server Error' })
+    )
+    await gotoHydrated(page, resilienceReportUrl)
+
+    await expect(section(page)).toContainText('couldn’t be loaded')
+    await expect(page.locator('section#design-index')).toContainText(
+      'couldn’t be loaded'
+    )
+    await expect(tocLink(page)).toHaveCount(0)
+    await expect(designIndexToc(page)).toHaveCount(0)
+    await expect(page.locator('section#hydrology')).toBeVisible()
+
+    await page.unroute('**/degree_days/**')
+    await page.route('**/degree_days/**', route =>
+      route.fulfill({
+        status: 200,
+        json: route.request().url().includes('freezing_index')
+          ? frostFreezing
+          : frostThawing,
+      })
+    )
+    await section(page).getByRole('button', { name: 'Try again' }).click()
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    await expect(tocLink(page)).toBeVisible()
+    await expect(designIndexToc(page)).toHaveCount(0)
+
+    await page
+      .locator('section#design-index')
+      .getByRole('button', { name: 'Try again' })
+      .click()
+    await expect(designIndexToc(page)).toBeVisible()
   })
 })

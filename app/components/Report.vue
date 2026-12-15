@@ -91,6 +91,15 @@
           <SectionError :title="label('hydrology')" />
         </template>
       </NuxtErrorBoundary>
+      <NuxtErrorBoundary
+        v-if="isDesignIndexPresent"
+        @error="onSectionError('frost-depth', $event)"
+      >
+        <FrostDepthReport @failed="onFrostDepthFailed" />
+        <template #error>
+          <SectionError :title="label('frost-depth')" />
+        </template>
+      </NuxtErrorBoundary>
 
       <aside class="report-about" aria-labelledby="about-these-data">
         <h2 id="about-these-data" class="title is-5 mb-3">About these data</h2>
@@ -130,6 +139,7 @@ import PermafrostReport from '~/components/reports/Permafrost'
 import PrecipitationReport from '~/components/reports/Precipitation'
 import SnowfallReport from '~/components/reports/Snowfall'
 import HydrologyReport from '~/components/reports/Hydrology'
+import FrostDepthReport from '~/components/reports/FrostDepth'
 import SectionError from '~/components/SectionError'
 import { reportError } from '~/stores/report'
 
@@ -218,6 +228,11 @@ const sections = computed(() => [
     label: 'Hydrology',
     present: isHydrologyPresent.value,
   },
+  {
+    id: 'frost-depth',
+    label: 'Modified Berggren frost depth',
+    present: isDesignIndexPresent.value,
+  },
 ])
 // Sections that threw while rendering; see onSectionError.
 const failedSections = reactive(new Set())
@@ -227,15 +242,17 @@ function onSectionError(id, error) {
   failedSections.add(id)
 }
 
-// The design index loads its own data, and reports when that fails or
-// recovers on a retry.
-function onDesignIndexFailed(failed) {
+// The design index and frost depth sections load their own data, and
+// report when that fails or recovers on a retry.
+function onLoadFailed(id, failed) {
   if (failed) {
-    failedSections.add('design-index')
+    failedSections.add(id)
   } else {
-    failedSections.delete('design-index')
+    failedSections.delete(id)
   }
 }
+const onDesignIndexFailed = failed => onLoadFailed('design-index', failed)
+const onFrostDepthFailed = failed => onLoadFailed('frost-depth', failed)
 
 const label = id => sections.value.find(s => s.id == id)?.label
 
@@ -526,11 +543,13 @@ svg.chart {
 .chart-note + .design-index-figures {
   margin-top: 0.75rem;
 }
-.design-index-summary {
+.design-index-summary,
+.frost-depth-summary {
   margin-bottom: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
-.design-index-exclusions {
+.design-index-exclusions,
+.frost-depth-exclusions {
   margin-top: 1rem;
   padding-left: 0.75rem;
   border-left: 3px solid $ink;
@@ -538,8 +557,10 @@ svg.chart {
 // Each scenario's group, and the baseline after them, starts under a
 // darker rule with space above, so the group heading reads apart from the
 // statistics under it.
-.design-index-results {
-  .scenario-heading + .ensemble-rows tr:first-child > * {
+.design-index-results,
+.frost-depth-results {
+  .scenario-heading + .ensemble-rows tr:first-child > *,
+  .scenario-heading + .model-rows tr:first-child > * {
     border-top: 0;
   }
   .scenario-heading th,
@@ -568,6 +589,53 @@ svg.chart {
     }
   }
 }
+// Frost depth section: the soil and site fields, two or three to a row when
+// there's room.
+
+.frost-depth-note {
+  max-width: 65ch;
+  margin-bottom: 1rem;
+}
+.frost-depth-inputs {
+  margin-bottom: 1rem;
+
+  legend {
+    margin-bottom: 0.5rem;
+  }
+}
+.frost-depth-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1rem 1.5rem;
+}
+.frost-depth-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+
+  input {
+    width: 7rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid $control-border;
+    border-radius: 6px;
+    background: var(--bulma-white);
+    font: inherit;
+    color: $ink;
+
+    &[aria-invalid='true'] {
+      border-color: var(--bulma-danger);
+    }
+  }
+}
+.frost-depth-help,
+.frost-depth-message {
+  margin-top: 0.25rem;
+}
+.frost-depth-inputs-used {
+  margin-bottom: 0.75rem;
+}
+
 .design-index-method-text {
   margin-top: 0.75rem;
 
