@@ -1180,14 +1180,9 @@ test.describe('Modified Berggren frost depth', () => {
   const change = (page, key) => scenario(page, key).locator('.change-value')
   const inputsUsed = page => section(page).locator('.frost-depth-inputs-used')
   const exclusions = page => section(page).locator('.frost-depth-exclusions')
-  const statRows = (page, key) =>
-    section(page).locator(`tbody.ensemble-rows[data-scenario="${key}"] tr`)
-  const statCells = (page, key, stat) =>
-    section(page).locator(
-      `tbody.ensemble-rows[data-scenario="${key}"] tr.ensemble-${stat} td`
-    )
-  const scenarioHeading = (page, index) =>
-    section(page).locator('tbody.scenario-heading th').nth(index)
+  const medianRows = page => section(page).locator('tbody.median-rows tr')
+  const medianCells = (page, key) =>
+    section(page).locator(`tbody.median-rows tr[data-scenario="${key}"] td`)
   const tocLink = page => page.locator('.report-toc a[href="#frost-depth"]')
   const designIndexToc = page =>
     page.locator('.report-toc a[href="#design-index"]')
@@ -1345,7 +1340,7 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(projected(page, 'rcp45')).toHaveText('6.1 ft')
   })
 
-  test('The table gives the ensemble median, mean and range', async ({
+  test('The table gives each scenario’s median and the baseline', async ({
     page,
   }) => {
     await openSection(page)
@@ -1353,37 +1348,14 @@ test.describe('Modified Berggren frost depth', () => {
     // The table is the section's only display: shown, not behind a toggle.
     await expect(section(page).locator('.frost-depth-results')).toBeVisible()
     await expect(section(page).locator('svg.chart')).toHaveCount(0)
-    for (const key of ['rcp45', 'rcp85']) {
-      await expect(statRows(page, key).locator('th')).toHaveText([
-        'Median',
-        'Mean',
-        'Minimum',
-        'Maximum',
-      ])
-    }
-    // Against a 6.95 ft baseline: median 6.65 ft (−0.30, −4%), mean 6.65 ft,
-    // shallowest 6.33 ft (−0.62, −9%).
-    await expect(statCells(page, 'rcp45', 'median')).toHaveText([
-      '6.6',
-      '−0.3',
-      '−4%',
+    await expect(medianRows(page).locator('th')).toHaveText([
+      'Moderate warming',
+      'Future extremes',
     ])
-    await expect(statCells(page, 'rcp45', 'mean')).toHaveText([
-      '6.6',
-      '−0.3',
-      '−4%',
-    ])
-    await expect(statCells(page, 'rcp45', 'min')).toHaveText([
-      '6.3',
-      '−0.6',
-      '−9%',
-    ])
-    await expect(statCells(page, 'rcp45', 'max').first()).toHaveText('6.9')
-    await expect(statCells(page, 'rcp85', 'median')).toHaveText([
-      '5.8',
-      '−1.1',
-      '−16%',
-    ])
+    // Against a 6.95 ft baseline: 6.65 ft (−0.30, −4%) and 5.82 ft (−1.13,
+    // −16%).
+    await expect(medianCells(page, 'rcp45')).toHaveText(['6.6', '−0.3', '−4%'])
+    await expect(medianCells(page, 'rcp85')).toHaveText(['5.8', '−1.1', '−16%'])
     await expect(section(page).locator('.historical-row td')).toHaveText([
       '7.0',
       '',
@@ -1391,7 +1363,7 @@ test.describe('Modified Berggren frost depth', () => {
 
     await page.getByRole('radio', { name: 'Metric' }).click()
     // 6.65 ft = 2.03 m; −0.30 ft = −0.09 m.
-    await expect(statCells(page, 'rcp45', 'median')).toHaveText([
+    await expect(medianCells(page, 'rcp45')).toHaveText([
       '2.03',
       '−0.09',
       '−4%',
@@ -1404,8 +1376,6 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(exclusions(page)).toContainText(
       '8 of 9 models used: CCSM4 (Moderate warming) has no data for part of 2030–2059.'
     )
-    await expect(scenarioHeading(page, 0)).toContainText('across 8 projections')
-    await expect(scenarioHeading(page, 1)).toContainText('across 9 projections')
     // The median of the other 8 is 6.69 ft.
     await expect(projected(page, 'rcp45')).toHaveText('6.7 ft')
   })
@@ -1418,9 +1388,8 @@ test.describe('Modified Berggren frost depth', () => {
       thawing: frostThawingNoFrost,
     })
 
-    await expect(scenarioHeading(page, 0)).toContainText('across 8 projections')
     // The median of the other 8 is 6.61 ft.
-    await expect(statCells(page, 'rcp45', 'median').first()).toHaveText('6.6')
+    await expect(medianCells(page, 'rcp45').first()).toHaveText('6.6')
     await expect(exclusions(page)).toContainText(
       'no seasonal frost: inmcm4 (Moderate warming).'
     )
