@@ -1134,3 +1134,25 @@ test.describe('Design freezing and thawing index', () => {
     await expect(tocLink(page)).toBeVisible()
   })
 })
+
+test.describe('Guidance: Modified Berggren frost depth', () => {
+  test('The anchor shows the method write-up and its references', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, url + '/guidance#modified-berggren-frost-depth')
+
+    const heading = page.locator('h2#modified-berggren-frost-depth')
+    await expect(heading).toBeVisible()
+    await expect(heading).toHaveText('Modified Berggren frost depth')
+    await expect(heading).toBeInViewport()
+
+    const references = page.locator('.frost-depth-references > p')
+    await expect(references).toHaveCount(7)
+    await expect(
+      references.locator('a', { hasText: 'ufc_3_130_06_2004.pdf' })
+    ).toHaveAttribute(
+      'href',
+      'https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf'
+    )
+  })
+})

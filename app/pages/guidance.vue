@@ -242,6 +242,158 @@
         resiliency, performance, and costs while designing for low-regret,
         adaptability, and robustness.
       </p>
+      <h2 id="modified-berggren-frost-depth">Modified Berggren frost depth</h2>
+      <p>
+        The frost depth section of the location report estimates how far frost
+        reaches into the ground over one freezing season, using the modified
+        Berggren (ModBerg) equation. Bianchini and Gonzalez (2012) describe its
+        place in design: &ldquo;The calculation of frost depth is a fundamental
+        step during the design and evaluation of pavement structures by the U.S.
+        Department of Defense (DoD). The DoD uses the modified Berggren
+        (ModBerg) equation to compute the frost penetration depth.&rdquo;
+      </p>
+      <p>
+        The calculation follows the worked method in Unified Facilities Criteria
+        (UFC) 3-130-06 (U.S. Army Corps of Engineers, 2004), as the
+        <a
+          href="https://github.com/ua-snap/ardac/blob/main/notebooks/content/frost_depth/Modified%20Berggren%20Frost%20Depth.ipynb"
+          >ARDAC frost depth notebook</a
+        >
+        does. You supply the soil&rsquo;s dry unit weight, water content and
+        thermal conductivity, the length of the freezing season, and the
+        n-factors that convert air values to ground surface values. The report
+        supplies the freezing index and mean annual air temperature for the
+        place.
+      </p>
+      <h3>Assumptions</h3>
+      <ul>
+        <li>The ground is a single layer of homogeneous, isotropic soil.</li>
+        <li>
+          Heat flows in one dimension, and the whole soil mass is at its mean
+          annual temperature before the freezing season starts.
+        </li>
+        <li>
+          When the season starts, the surface temperature drops at once from the
+          mean annual temperature to a fixed temperature below freezing, and it
+          stays there for the whole season.
+        </li>
+        <li>Only frost depth is computed. Thaw depth isn&rsquo;t.</li>
+      </ul>
+      <h3>The λ coefficient</h3>
+      <p>
+        The coefficient λ accounts for temperature changes within the soil mass.
+        It depends on the fusion parameter μ and the thermal ratio α. It is
+        usually read from a chart, such as the one in Aldrich and Paynter
+        (1966). Here it is computed from equation 2-33 in Aldrich and Paynter
+        (1953) instead:
+      </p>
+      <p>λ = 1 / √(1 + μ(α + 0.5))</p>
+      <p>
+        This gives coefficients suited to high latitudes, where the thermal
+        ratio is low. In more temperate climates it can overstate frost depth.
+      </p>
+      <h3>Comparison with PCASE</h3>
+      <p>
+        The Pavement-Transportation Computer Assisted Structural Engineering
+        (PCASE) software solves the ModBerg equation numerically, so its depths
+        differ from those of the UFC 3-130-06 method used here. Bianchini and
+        Gonzalez (2012) discuss the differences.
+      </p>
+      <h3>How this tool differs from the ARDAC notebook</h3>
+      <ul>
+        <li>
+          It uses the design freezing index, the mean of the coldest years in
+          the period, instead of the mean freezing index. This follows UFC
+          design practice and matches the design freezing index shown elsewhere
+          in the report. Depth is computed for each model, and the report shows
+          the median across models.
+        </li>
+        <li>
+          The temperature n-factor scales how far the mean annual air
+          temperature is from freezing: surface temperature = 32 + n &times;
+          (air temperature &minus; 32), in °F. The notebook multiplies the °F
+          value itself, which gives a different answer in °C and has no physical
+          meaning.
+        </li>
+        <li>
+          One freezing season length applies to the baseline and to every
+          projection. Warming shortens the freezing season, so projected depths
+          are approximate.
+        </li>
+        <li>
+          Intermediate values aren&rsquo;t rounded. The notebook rounds at each
+          step, so results can differ slightly from it.
+        </li>
+        <li>
+          Mean annual air temperature comes from each model&rsquo;s own
+          degree-day series: 32 °F + (thawing index &minus; freezing index)
+          &divide; days in the year, averaged over the period. The separate
+          temperature dataset the notebook uses comes from a different set of
+          models, so its temperatures can&rsquo;t be paired with each
+          model&rsquo;s freezing index.
+        </li>
+      </ul>
+      <h3>References</h3>
+      <div class="frost-depth-references">
+        <p>
+          Berggren, W. P. (1943). Prediction of temperature-distribution in
+          frozen soils. <i>Transactions, American Geophysical Union</i>, 24(3),
+          71.
+          <a href="https://doi.org/10.1029/TR024i003p00071"
+            >https://doi.org/10.1029/TR024i003p00071</a
+          >
+        </p>
+        <p>
+          Aldrich, H. P., &amp; Paynter, H. M. (1953).
+          <i>Analytical studies of freezing and thawing of soils</i> (First
+          Interim Technical Report 42). Arctic Construction and Frost Effects
+          Laboratory, Corps of Engineers, U.S. Army.
+        </p>
+        <p>
+          Aldrich, H. P., &amp; Paynter, H. M. (1966).
+          <i>Depth of frost penetration in non-uniform soil</i> (Special Report
+          104). U.S. Army Materiel Command, Cold Regions Research and
+          Engineering Laboratory.
+        </p>
+        <p>
+          Departments of the Army and the Air Force. (1988).
+          <i
+            >Arctic and subarctic construction: Calculation methods for
+            determination of depths of freeze and thaw in soils</i
+          >
+          (TM 5-852-6 / AFR 88-19, Volume 6).
+        </p>
+        <p>
+          U.S. Army Corps of Engineers. (2004).
+          <i
+            >Calculation methods for determination of depth of freeze and thaw
+            in soil: Arctic and subarctic construction</i
+          >
+          (UFC 3-130-06).
+          <a
+            href="https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf"
+            >https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf</a
+          >
+        </p>
+        <p>
+          Bianchini, A., &amp; Gonzalez, C. R. (2012).
+          <i
+            >Pavement-Transportation Computer Assisted Structural Engineering
+            (PCASE) implementation of the modified Berggren (ModBerg) equation
+            for computing the frost penetration depth within pavement
+            structures</i
+          >
+          (ERDC/GSL TR-12-15). U.S. Army Engineer Research and Development
+          Center, Geotechnical and Structures Laboratory.
+          <a href="https://doi.org/10.21236/ADA559915"
+            >https://doi.org/10.21236/ADA559915</a
+          >
+        </p>
+        <p>
+          Aldrich, H. P. (n.d.).
+          <i>Frost penetration below highway and airfield pavements</i>, p. 26.
+        </p>
+      </div>
       <h2>References</h2>
       <p>
         Rantanen, M., Karpechko, A. Y., Lipponen, A., Nordling, K., Hyvärinen,
