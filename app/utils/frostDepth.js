@@ -39,7 +39,7 @@ export const NEAR_ZERO_DEPTH = 1
 export const FROST_DEPTH_INPUTS = [
   {
     key: 'dryUnitWeight',
-    label: 'Soil dry unit weight',
+    label: 'Dry unit weight',
     kind: 'unitWeight',
     default: 100,
     min: 20,
@@ -57,7 +57,7 @@ export const FROST_DEPTH_INPUTS = [
   },
   {
     key: 'conductivity',
-    label: 'Average thermal conductivity, frozen and thawed',
+    label: 'Thermal conductivity',
     kind: 'conductivity',
     default: 0.78,
     min: 0.1,
@@ -75,7 +75,7 @@ export const FROST_DEPTH_INPUTS = [
   },
   {
     key: 'nFreezing',
-    label: 'n-factor, air to surface freezing index (n_FI)',
+    label: 'Freezing index n-factor',
     kind: 'factor',
     default: 0.75,
     min: 0.1,
@@ -84,7 +84,7 @@ export const FROST_DEPTH_INPUTS = [
   },
   {
     key: 'nTemperature',
-    label: 'n-factor, air to surface temperature (n_T)',
+    label: 'Temperature n-factor',
     kind: 'factor',
     default: 0.85,
     min: 0.1,

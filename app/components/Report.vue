@@ -628,7 +628,6 @@ svg.chart {
     }
   }
 }
-.frost-depth-help,
 .frost-depth-message {
   margin-top: 0.25rem;
 }

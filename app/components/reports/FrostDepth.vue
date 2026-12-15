@@ -30,9 +30,11 @@
               :max="field.range.max"
               :step="field.step"
               :aria-invalid="shown[field.key] ? 'true' : undefined"
-              :aria-describedby="`frost-depth-${field.key}-help${
-                shown[field.key] ? ` frost-depth-${field.key}-message` : ''
-              }`"
+              :aria-describedby="
+                shown[field.key]
+                  ? `frost-depth-${field.key}-message`
+                  : undefined
+              "
               @input="onInput(field, $event)"
               @blur="onBlur(field)"
             />
@@ -40,9 +42,6 @@
               field.unit
             }}</span>
           </div>
-          <p :id="`frost-depth-${field.key}-help`" class="frost-depth-help">
-            {{ field.help }}
-          </p>
           <p
             v-if="shown[field.key]"
             :id="`frost-depth-${field.key}-message`"
@@ -270,16 +269,6 @@ const UNITS = {
   days: { imperial: 'days', metric: 'days' },
   factor: { imperial: '', metric: '' },
 }
-const HELP = {
-  dryUnitWeight: 'Weight of the dry soil per unit volume.',
-  waterContent: 'Weight of water as a percent of the dry soil weight.',
-  conductivity: 'The mean of the frozen and thawed values.',
-  seasonLength: 'Days in the freezing season at the site.',
-  nFreezing: 'Surface over air freezing index. Depends on the surface cover.',
-  nTemperature:
-    'Scales how far the mean annual air temperature is from freezing.',
-}
-
 const unitFor = input => UNITS[input.kind][units.value]
 
 // The stored values are imperial and change only when the user edits a
@@ -337,7 +326,6 @@ const fields = computed(() =>
       range,
       unit: unitText,
       step: input.precision ? 10 ** -input.precision : 1,
-      help: HELP[input.key],
       message: `Enter a value from ${limits}.`,
     }
   })
