@@ -114,6 +114,114 @@ was the slack.
 After: `audit-css.js` 0; section text sizes, page overflow and axe 0 at
 every width; the full browser suite passes (62).
 
+## NG-IDF curves
+
+Branch `ngidf`. The report section (`app/components/reports/NgIdf.vue`),
+the `ng-idf` entry in `app/data/datasets.js`, its dataset page
+(`/data/ng-idf`) and the 100-year value labels in `ReturnPeriodChart.vue`.
+Checked on Dutch Harbor (`/report/community/AK101`, `/data/ng-idf`,
+`/data/ng-idf/community/AK101`) and `/data-sources` at 320, 375, 768, 1024
+and 1440px against the IGF data API, with "Show the numbers" open.
+
+### Audit (2026-12-15)
+
+Baseline: `audit-css.js` 1 (a hex color in NgIdf.vue); `audit-text.js` 1
+(a 12px note on the report at every width); axe 0 on the standard run,
+but 3 serious (`scrollable-region-focusable`) with the section's tables
+open. The dataset page and Data sources were clean. The section was
+written before the house rules from #519 and #524, and missed three
+things every other report section has.
+
+### Pass 1: conventions (2026-12-15)
+
+- [x] "Show the numbers" tables reachable by keyboard when they scroll
+      sideways (`v-scroll-region`; axe `scrollable-region-focusable`, 3
+      tables).
+- [x] The note above the tables is body size, not `is-size-7` (12px), and
+      reads "depth in inches" instead of "depth in in".
+- [x] "Show the numbers" is semibold, like the other sections.
+- [x] The historical band color moved from a hex in NgIdf.vue to
+      `palette.historicalBand` in `app/utils/chart.js`.
+- [x] The design line takes its weight from `has-text-weight-semibold`,
+      not a `font-weight` in the component's own CSS; that `<style>`
+      block is gone.
+
+After: `audit-css.js` 0; `audit-text.js` 0 at every width; axe with the
+tables open leaves only the moderate `landmark-complementary-is-top-level`
+on the data panel, shared by every section. The tables get
+`role="region"` and `tabindex="0"` only while they scroll, and held arrow
+keys scroll them as far as the DOT section's. The Chrome browser suite
+passes (38).
+
+### Pass 2: copy (2026-12-15)
+
+- [x] Units spelled out in sentences (`unit.depthWords`): the headline and
+      the design line now say "6.0 inches" and "1.2 inches", as the DOT
+      section does; "mm" stays in metric. A range gives its unit once:
+      "5.3 to 5.9 inches", not "5.3 inches to 5.9 inches".
+- [x] "Reaching the ground" is now "reaching the soil" in the headline,
+      the chart note and the dataset summary. Snow reaches the ground too;
+      the model measures water reaching the soil. Decided with the user
+      (2026-12-15).
+- [x] The design line is plain body text, not a whole bold paragraph: bold
+      marks labels only [C: Boldface Overuse]. Chosen as the default while
+      the question was open; to bold it again, add
+      `has-text-weight-semibold` back.
+- [x] The chart note is two paragraphs: what the curves and shading show,
+      then the dashed line and the provisional status. Each sentence is
+      shorter.
+- [x] "Pseudo-global warming" is explained where it appears: medium and
+      high "rerun the same weather with two amounts of added warming". The
+      CESM2-LE note says "four runs of the CESM2-LE climate model" in
+      place of "members", here, in the table note and in the dataset
+      page's limitations.
+- [x] Precipitation's note says what it counts: "rain and snow when they
+      fall, as conventional IDF curves do".
+- [x] Dataset page title is "Next-generation IDF curves for rain plus
+      snowmelt", without the colon, and the author line is the paper's
+      authors, as on the other dataset pages.
+- [x] Dataset page facts in plain words, keeping the technical names for
+      people who search them: DHSVM "a hydrology model that tracks snow
+      building up and melting"; "Forcing" renamed "Weather"; the fit "to
+      the largest event in each water year"; the uncertainty named per
+      model.
+- [x] A curly apostrophe in "each curve’s", as in the rest of the site.
+
+After: `audit-css.js` 0; `audit-text.js` 0 at every width on all four
+pages; axe with the tables open leaves only the shared moderate
+`landmark-complementary-is-top-level`. Read against the IGF API on
+AK101 and AK1, imperial and metric, WRF and CESM2-LE. The Chrome browser
+suite passes (38); one freezing-index test timed out loading the page
+once on the dev server and passed on rerun.
+
+### Pass 3: chart (2026-12-15)
+
+Scope: `ReturnPeriodChart.vue`, so the DOT precipitation chart changes
+too. Baseline: on phones the last x-axis number (500 here, 1000 on the DOT
+chart) was dropped, because the right margin was 16px and half of "1000"
+is 22px. At 320px three more texts ran past the chart's right edge: the
+DOT 100-year values ("14.6 in"), "100-yr" on the NG-IDF chart, and the
+axis title on both, cut at "(log scale".
+
+- [x] The narrow chart's right margin fits half the last period number,
+      so the number sits centered on the axis end.
+- [x] The first and last period numbers and the 100-year number are always
+      shown; the others fill in where they clear every shown number by
+      8px. Before, the rule ran left to right only, so 500 would have
+      pushed out 1000, and 50 the 100 under the dashed line.
+- [x] The 100-year values and "100-yr" go left of the dashed line when
+      they would run off the chart on the right. The values move together,
+      so they stay in one column.
+- [x] The axis title is kept inside the chart, and breaks before "(log
+      scale)" if it still doesn't fit. At 320px one line fits once it's
+      kept inside, so the break is a fallback.
+
+After: no chart text past the chart's edges, and 2, 100 and the last
+period shown, on both charts at 320, 375, 768, 1024 and 1440px.
+`audit-css.js` 0; `audit-text.js --svg` 0 at every width; axe no
+violations. The Chrome browser suite passes (38); the Utqiaġvik search test
+timed out waiting for the place dropdown once and passed on rerun.
+
 ## Open items
 
 - [ ] One legend shared by the freezing and thawing plots; the two are
@@ -127,3 +235,11 @@ every width; the full browser suite passes (62).
       (2026-12-11).
 - [ ] Where to put the paragraph on the models' offset from Daymet, taken
       out of the methodology. Not now (2026-12-11).
+- [ ] The DOT precipitation section's table note has the same "Depth in
+      in" wording (`unit.depth` where `unit.depthWords` belongs). Seen in
+      the NG-IDF audit; outside its scope (2026-12-15).
+- [ ] axe `landmark-complementary-is-top-level` (moderate): each report
+      section's data panel is an `<aside>` inside a `<section>`. Shared by
+      every section (2026-12-15).
+- [ ] NG-IDF dataset page: the "4 km grid" comes from the WRF forcing grid
+      and isn't confirmed for the curves themselves (2026-12-15).

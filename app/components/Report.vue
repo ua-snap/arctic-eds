@@ -56,6 +56,15 @@
         </template>
       </NuxtErrorBoundary>
       <NuxtErrorBoundary
+        v-if="isIdfPresent"
+        @error="onSectionError('ng-idf', $event)"
+      >
+        <NgIdfReport />
+        <template #error>
+          <SectionError :title="label('ng-idf')" />
+        </template>
+      </NuxtErrorBoundary>
+      <NuxtErrorBoundary
         v-if="isPermafrostPresent"
         @error="onSectionError('permafrost', $event)"
       >
@@ -126,6 +135,7 @@ import TemperatureReport from '~/components/reports/Temperature'
 import DegreeDaysReport from '~/components/reports/DegreeDays'
 import DesignIndexReport from '~/components/reports/DesignIndex'
 import PrecipitationFrequency from '~/components/reports/PrecipitationFrequency'
+import NgIdfReport from '~/components/reports/NgIdf'
 import PermafrostReport from '~/components/reports/Permafrost'
 import PrecipitationReport from '~/components/reports/Precipitation'
 import SnowfallReport from '~/components/reports/Snowfall'
@@ -149,6 +159,8 @@ const {
   isFreezingIndexPresent,
   isThawingIndexPresent,
   isPermafrostPresent,
+  isIdfPresent,
+  placeId,
   hasAnyData,
 } = storeToRefs(store)
 
@@ -197,6 +209,11 @@ const sections = computed(() => [
     id: 'precipitation-frequency',
     label: 'Annual exceedance probability (precipitation frequency)',
     present: isPrecipitationFrequencyPresent.value,
+  },
+  {
+    id: 'ng-idf',
+    label: 'Rain & snowmelt extremes (NG-IDF)',
+    present: isIdfPresent.value,
   },
   {
     id: 'permafrost',
@@ -279,7 +296,9 @@ async function fetchReport() {
         '/' +
         latLng.value.lng
 
-      await store.apiFetch(url)
+      // The NG-IDF curves come from their own endpoint, by place ID, so
+      // they load alongside the rest of the report.
+      await Promise.all([store.apiFetch(url), store.fetchIdf(placeId.value)])
     }
 
     if (!hasAnyData.value) {

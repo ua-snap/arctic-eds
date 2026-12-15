@@ -15,6 +15,8 @@ export const palette = {
   grid: '#e8ebee',
   axis: '#c5ccd3',
   historical: '#6f777f',
+  // The historical curve's shaded range, beside warmBand and coolBand.
+  historicalBand: '#e6e3df',
   warm: '#c0502a',
   warmBand: '#f6e1d6',
   cool: '#2f6aa6',
