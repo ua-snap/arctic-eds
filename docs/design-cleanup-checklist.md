@@ -114,6 +114,72 @@ was the slack.
 After: `audit-css.js` 0; section text sizes, page overflow and axe 0 at
 every width; the full browser suite passes (62).
 
+## NG-IDF curves
+
+Branch `ngidf`. The report section (`app/components/reports/NgIdf.vue`),
+the `ng-idf` entry in `app/data/datasets.js`, its dataset page
+(`/data/ng-idf`) and the 100-year value labels in `ReturnPeriodChart.vue`.
+Checked on Dutch Harbor (`/report/community/AK101`, `/data/ng-idf`,
+`/data/ng-idf/community/AK101`) and `/data-sources` at 320, 375, 768, 1024
+and 1440px against the IGF data API, with "Show the numbers" open.
+
+### Audit (2026-12-15)
+
+Baseline: `audit-css.js` 1 (a hex color in NgIdf.vue); `audit-text.js` 1
+(a 12px note on the report at every width); axe 0 on the standard run,
+but 3 serious (`scrollable-region-focusable`) with the section's tables
+open. The dataset page and Data sources were clean. The section was
+written before the house rules from #519 and #524, and missed three
+things every other report section has.
+
+### Pass 1: conventions (2026-12-15)
+
+- [x] "Show the numbers" tables reachable by keyboard when they scroll
+      sideways (`v-scroll-region`; axe `scrollable-region-focusable`, 3
+      tables).
+- [x] The note above the tables is body size, not `is-size-7` (12px), and
+      reads "depth in inches" instead of "depth in in".
+- [x] "Show the numbers" is semibold, like the other sections.
+- [x] The historical band color moved from a hex in NgIdf.vue to
+      `palette.historicalBand` in `app/utils/chart.js`.
+- [x] The design line takes its weight from `has-text-weight-semibold`,
+      not a `font-weight` in the component's own CSS; that `<style>`
+      block is gone.
+
+After: `audit-css.js` 0; `audit-text.js` 0 at every width; axe with the
+tables open leaves only the moderate `landmark-complementary-is-top-level`
+on the data panel, shared by every section. The tables get
+`role="region"` and `tabindex="0"` only while they scroll, and held arrow
+keys scroll them as far as the DOT section's. The Chrome browser suite
+passes (38).
+
+### Pass 2: copy (to do)
+
+- [ ] Units spelled out in sentences: the headline and the design line say
+      "6.0 in" and "1.2 in"; the DOT section says "9.6 inches"
+      (`unit.depthWords`).
+- [ ] "Reaching the ground" becomes "reaching the soil", in the headline,
+      the chart note and the dataset summary. Snow reaches the ground too;
+      the model measures water reaching the soil. Decided with the user
+      (2026-12-15).
+- [ ] The design line as a whole bold paragraph: bold marks labels only
+      [C: Boldface Overuse]. Keep, set as plain text, or fold into the
+      headline sentence; the user to decide.
+- [ ] The chart note runs to seven lines over four topics (water type,
+      periods, shading, the dashed line). Split or shorten it.
+- [ ] "Pseudo-global-warming" in the chart note, unexplained.
+- [ ] Dataset page: the title "Next-generation IDF curves: rain plus
+      snowmelt" has a colon, unlike the other dataset names, and the
+      author line starts "Method:".
+- [ ] Dataset page facts are jargony (DHSVM, Gumbel by L-moments), as
+      Charlie noted.
+
+### Pass 3: chart (to do)
+
+- [ ] At 375px the last x-axis number (500 here, 1000 on the DOT chart) is
+      dropped. Shared by both charts; it was dropped before the 100-year
+      labels too.
+
 ## Open items
 
 - [ ] One legend shared by the freezing and thawing plots; the two are
@@ -127,3 +193,11 @@ every width; the full browser suite passes (62).
       (2026-12-11).
 - [ ] Where to put the paragraph on the models' offset from Daymet, taken
       out of the methodology. Not now (2026-12-11).
+- [ ] The DOT precipitation section's table note has the same "Depth in
+      in" wording (`unit.depth` where `unit.depthWords` belongs). Seen in
+      the NG-IDF audit; outside its scope (2026-12-15).
+- [ ] axe `landmark-complementary-is-top-level` (moderate): each report
+      section's data panel is an `<aside>` inside a `<section>`. Shared by
+      every section (2026-12-15).
+- [ ] NG-IDF dataset page: the "4 km grid" comes from the WRF forcing grid
+      and isn't confirmed for the curves themselves (2026-12-15).

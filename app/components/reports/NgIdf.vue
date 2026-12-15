@@ -2,7 +2,7 @@
   <ReportSection id="ng-idf" title="Rain & snowmelt extremes (NG-IDF)">
     <template #lede>{{ lede }}</template>
 
-    <p v-if="design" class="design-finding mb-4">{{ design }}</p>
+    <p v-if="design" class="has-text-weight-semibold mb-4">{{ design }}</p>
     <div class="chart-controls">
       <SegmentedControl
         v-model="variable"
@@ -40,12 +40,17 @@
     </p>
 
     <details class="chart-table">
-      <summary>Show the numbers</summary>
-      <p class="is-size-7 mb-3">
-        {{ variableLabel }} depth in {{ unit.depth }} by duration and return
-        period, with the {{ bandName }} below each value.
+      <summary class="has-text-weight-semibold">Show the numbers</summary>
+      <p class="mb-3">
+        {{ variableLabel }} depth in {{ unit.depthWords }} by duration and
+        return period, with the {{ bandName }} below each value.
       </p>
-      <div v-for="s in tableSeries" :key="s.key" class="table-container">
+      <div
+        v-for="s in tableSeries"
+        :key="s.key"
+        v-scroll-region
+        class="table-container"
+      >
         <table class="table is-narrow is-fullwidth">
           <caption>
             {{
@@ -100,8 +105,6 @@ import { formatNumber, formatPercentChange, palette } from '~/utils/chart'
 const { idf } = storeToRefs(useReportStore())
 const unit = useUnitLabels()
 
-const historicalBand = '#e6e3df'
-
 const variableOptions = [
   { value: 'ng', label: 'Rain + snowmelt' },
   { value: 'precipitation', label: 'Precipitation' },
@@ -119,7 +122,7 @@ const projections = {
         key: 'wrf_historical',
         label: 'Historical',
         color: palette.historical,
-        band: historicalBand,
+        band: palette.historicalBand,
       },
       {
         key: 'wrf_medium',
@@ -144,7 +147,7 @@ const projections = {
         key: 'cesm_historical_ensemble_mean',
         label: 'Historical',
         color: palette.historical,
-        band: historicalBand,
+        band: palette.historicalBand,
       },
       {
         key: 'cesm_future_ensemble_mean',
@@ -163,7 +166,7 @@ const projections = {
         key: 'cesm_historical_ensemble_mean_near_term',
         label: 'Historical',
         color: palette.historical,
-        band: historicalBand,
+        band: palette.historicalBand,
       },
       {
         key: 'cesm_future_ensemble_mean_near_term',
@@ -414,11 +417,3 @@ const design = computed(() => {
         'based on precipitation IDF curves would be overdesigned.'
 })
 </script>
-
-<style lang="scss" scoped>
-// The design finding compares both variables, so it sits above the
-// controls that switch between them.
-.design-finding {
-  font-weight: 600;
-}
-</style>
