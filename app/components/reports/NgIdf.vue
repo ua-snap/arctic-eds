@@ -2,7 +2,7 @@
   <ReportSection id="ng-idf" title="Rain & snowmelt extremes (NG-IDF)">
     <template #lede>{{ lede }}</template>
 
-    <p v-if="design" class="has-text-weight-semibold mb-4">{{ design }}</p>
+    <p v-if="design" class="mb-4">{{ design }}</p>
     <div class="chart-controls">
       <SegmentedControl
         v-model="variable"
@@ -31,12 +31,11 @@
       :digits="unit.metric ? 0 : 1"
       :domain="domain"
     />
+    <p class="chart-note">{{ variableNote }} {{ bandNote }}</p>
     <p class="chart-note">
-      {{ variableNote }} {{ bandNote }}
-      The dashed line marks the 100-year event, with a 1% chance of happening in
-      any year (1% annual exceedance probability), a common design benchmark;
-      the values beside it are the ones in the sentence above. These curves are
-      provisional.
+      The dashed line marks the 100-year event, with a 1% chance in any year (1%
+      annual exceedance probability), a common design benchmark; the values
+      beside it match the sentence above. These curves are provisional.
     </p>
 
     <details class="chart-table">
@@ -299,22 +298,22 @@ const variableLabel = computed(() =>
 )
 const variableNote = computed(() =>
   variable.value == 'ng'
-    ? 'Rain plus snowmelt is the water reaching the ground (NG-IDF), modeled with snow accumulation and melt, so it can exceed precipitation where snowmelt drives extremes.'
-    : 'Precipitation is the conventional IDF curve, from the same simulations.'
+    ? 'Rain plus snowmelt is the water reaching the soil, with snow counted when it melts, so it can be larger than precipitation where snowmelt drives the biggest events.'
+    : 'Precipitation counts rain and snow when they fall, as conventional IDF curves do. It comes from the same simulations.'
 )
 const bandName = computed(() =>
   projection.value.range == 'ci'
     ? '90% confidence interval'
-    : 'range of the four ensemble members'
+    : 'range of the four CESM2-LE runs'
 )
 const bandNote = computed(() => {
   const curves = projection.value.curves
   const hist = years(curves[0].key)
   const fut = years(curves[curves.length - 1].key)
   if (projection.value.range == 'ci') {
-    return `Historical is ${hist}; medium and high are pseudo-global-warming scenarios for ${fut}. Shading is each curve's 90% confidence interval.`
+    return `Historical is ${hist}. Medium and high rerun the same weather with two amounts of added warming (pseudo-global warming), for ${fut}. Shading is each curve’s 90% confidence interval.`
   }
-  return `Lines are the mean of four CESM2-LE members for ${hist} and ${fut}; shading is the range of the members.`
+  return `Lines are the mean of four runs of the CESM2-LE climate model for ${hist} and ${fut}. Shading is the range between the runs.`
 })
 
 const chartTitle = computed(
@@ -351,22 +350,23 @@ const lede = computed(() => {
     .filter(v => v != null)
   if (past == null || !futures.length) return ''
   const digits = unit.value.metric ? 0 : 1
-  const depth = d => `${formatNumber(d, digits)} ${unit.value.depth}`
+  const depth = d => `${formatNumber(d, digits)} ${unit.value.depthWords}`
   const what =
     variable.value == 'ng'
-      ? 'rain plus snowmelt reaching the ground'
+      ? 'rain plus snowmelt reaching the soil'
       : 'precipitation'
   const fut = years(curves[curves.length - 1].key)
   const low = Math.min(...futures)
   const high = Math.max(...futures)
   // A range only when its ends read differently once rounded, so two
-  // scenarios that agree don't read "4.5 in to 4.5 in (−5% to −5%)".
+  // scenarios that agree don't read "4.5 to 4.5 inches (−5% to −5%)". The
+  // unit is given once, after the range: "5.3 to 5.9 inches".
   const lowText = `${depth(low)} (${formatPercentChange(past, low)})`
   const highText = `${depth(high)} (${formatPercentChange(past, high)})`
   const future =
     lowText == highText
       ? lowText
-      : `${depth(low)} to ${depth(high)} (${formatPercentChange(
+      : `${formatNumber(low, digits)} to ${depth(high)} (${formatPercentChange(
           past,
           low
         )} to ${formatPercentChange(past, high)})`
@@ -403,12 +403,12 @@ const design = computed(() => {
   if (Math.abs(share) < neutralShare) {
     return (
       `${when} within ${neutralShare * 100}% of precipitation alone ` +
-      `(${depth(ng)} and ${depth(precip)} ${unit.value.depth}), so ` +
+      `(${depth(ng)} and ${depth(precip)} ${unit.value.depthWords}), so ` +
       'precipitation IDF curves give about the same design value.'
     )
   }
   const difference =
-    `${depth(Math.abs(ng - precip))} ${unit.value.depth} ` +
+    `${depth(Math.abs(ng - precip))} ${unit.value.depthWords} ` +
     `(${formatNumber(Math.abs(share) * 100)}%)`
   return share > 0
     ? `${when} ${difference} more than precipitation alone, so a design ` +

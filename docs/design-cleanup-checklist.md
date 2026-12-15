@@ -153,32 +153,74 @@ on the data panel, shared by every section. The tables get
 keys scroll them as far as the DOT section's. The Chrome browser suite
 passes (38).
 
-### Pass 2: copy (to do)
+### Pass 2: copy (2026-12-15)
 
-- [ ] Units spelled out in sentences: the headline and the design line say
-      "6.0 in" and "1.2 in"; the DOT section says "9.6 inches"
-      (`unit.depthWords`).
-- [ ] "Reaching the ground" becomes "reaching the soil", in the headline,
+- [x] Units spelled out in sentences (`unit.depthWords`): the headline and
+      the design line now say "6.0 inches" and "1.2 inches", as the DOT
+      section does; "mm" stays in metric. A range gives its unit once:
+      "5.3 to 5.9 inches", not "5.3 inches to 5.9 inches".
+- [x] "Reaching the ground" is now "reaching the soil" in the headline,
       the chart note and the dataset summary. Snow reaches the ground too;
       the model measures water reaching the soil. Decided with the user
       (2026-12-15).
-- [ ] The design line as a whole bold paragraph: bold marks labels only
-      [C: Boldface Overuse]. Keep, set as plain text, or fold into the
-      headline sentence; the user to decide.
-- [ ] The chart note runs to seven lines over four topics (water type,
-      periods, shading, the dashed line). Split or shorten it.
-- [ ] "Pseudo-global-warming" in the chart note, unexplained.
-- [ ] Dataset page: the title "Next-generation IDF curves: rain plus
-      snowmelt" has a colon, unlike the other dataset names, and the
-      author line starts "Method:".
-- [ ] Dataset page facts are jargony (DHSVM, Gumbel by L-moments), as
-      Charlie noted.
+- [x] The design line is plain body text, not a whole bold paragraph: bold
+      marks labels only [C: Boldface Overuse]. Chosen as the default while
+      the question was open; to bold it again, add
+      `has-text-weight-semibold` back.
+- [x] The chart note is two paragraphs: what the curves and shading show,
+      then the dashed line and the provisional status. Each sentence is
+      shorter.
+- [x] "Pseudo-global warming" is explained where it appears: medium and
+      high "rerun the same weather with two amounts of added warming". The
+      CESM2-LE note says "four runs of the CESM2-LE climate model" in
+      place of "members", here, in the table note and in the dataset
+      page's limitations.
+- [x] Precipitation's note says what it counts: "rain and snow when they
+      fall, as conventional IDF curves do".
+- [x] Dataset page title is "Next-generation IDF curves for rain plus
+      snowmelt", without the colon, and the author line is the paper's
+      authors, as on the other dataset pages.
+- [x] Dataset page facts in plain words, keeping the technical names for
+      people who search them: DHSVM "a hydrology model that tracks snow
+      building up and melting"; "Forcing" renamed "Weather"; the fit "to
+      the largest event in each water year"; the uncertainty named per
+      model.
+- [x] A curly apostrophe in "each curve’s", as in the rest of the site.
 
-### Pass 3: chart (to do)
+After: `audit-css.js` 0; `audit-text.js` 0 at every width on all four
+pages; axe with the tables open leaves only the shared moderate
+`landmark-complementary-is-top-level`. Read against the IGF API on
+AK101 and AK1, imperial and metric, WRF and CESM2-LE. The Chrome browser
+suite passes (38); one freezing-index test timed out loading the page
+once on the dev server and passed on rerun.
 
-- [ ] At 375px the last x-axis number (500 here, 1000 on the DOT chart) is
-      dropped. Shared by both charts; it was dropped before the 100-year
-      labels too.
+### Pass 3: chart (2026-12-15)
+
+Scope: `ReturnPeriodChart.vue`, so the DOT precipitation chart changes
+too. Baseline: on phones the last x-axis number (500 here, 1000 on the DOT
+chart) was dropped, because the right margin was 16px and half of "1000"
+is 22px. At 320px three more texts ran past the chart's right edge: the
+DOT 100-year values ("14.6 in"), "100-yr" on the NG-IDF chart, and the
+axis title on both, cut at "(log scale".
+
+- [x] The narrow chart's right margin fits half the last period number,
+      so the number sits centered on the axis end.
+- [x] The first and last period numbers and the 100-year number are always
+      shown; the others fill in where they clear every shown number by
+      8px. Before, the rule ran left to right only, so 500 would have
+      pushed out 1000, and 50 the 100 under the dashed line.
+- [x] The 100-year values and "100-yr" go left of the dashed line when
+      they would run off the chart on the right. The values move together,
+      so they stay in one column.
+- [x] The axis title is kept inside the chart, and breaks before "(log
+      scale)" if it still doesn't fit. At 320px one line fits once it's
+      kept inside, so the break is a fallback.
+
+After: no chart text past the chart's edges, and 2, 100 and the last
+period shown, on both charts at 320, 375, 768, 1024 and 1440px.
+`audit-css.js` 0; `audit-text.js --svg` 0 at every width; axe no
+violations. The Chrome browser suite passes (38); the Utqiaġvik search test
+timed out waiting for the place dropdown once and passed on rerun.
 
 ## Open items
 
