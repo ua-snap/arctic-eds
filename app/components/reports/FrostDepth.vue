@@ -141,91 +141,78 @@
         No percent change: the historical depth is under
         {{ displayDepth(NEAR_ZERO_DEPTH) }}&nbsp;{{ depthUnit }}.
       </p>
-      <DepthRangePlot
-        :title="`Design frost depth, ${depthUnit}: ${chartContext}`"
-        :axis-label="`Depth below the surface (${depthUnit})`"
-        :unit="depthUnit"
-        :rows="rows"
-        :historical="historicalRef"
-        :max-depth="maxDepth"
-        :accent="palette.cool"
-      />
-
       <p v-if="exclusionText" class="frost-depth-exclusions" role="status">
         {{ exclusionText }}
       </p>
 
-      <details class="chart-table">
-        <summary class="has-text-weight-semibold">Show the numbers</summary>
-        <div v-scroll-region class="table-container frost-depth-results">
-          <table class="table is-narrow">
-            <caption>
-              {{
-                `${periodText} design frost depth per projection, from the mean of the ${n} coldest years`
-              }}
-            </caption>
-            <thead>
+      <div v-scroll-region class="table-container frost-depth-results">
+        <table class="table is-narrow">
+          <caption>
+            {{
+              `${periodText} design frost depth per projection, from the mean of the ${n} coldest years`
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Projection</th>
+              <th scope="col" class="has-text-right">
+                Frost depth ({{ depthUnit }})
+              </th>
+              <th scope="col" class="has-text-right">
+                Design freezing index ({{ unit.dd }})
+              </th>
+              <th scope="col" class="has-text-right">
+                Mean annual air temperature ({{ unit.temp }})
+              </th>
+            </tr>
+          </thead>
+          <template v-for="sc in views" :key="sc.key">
+            <tbody class="scenario-heading">
               <tr>
-                <th scope="col">Projection</th>
-                <th scope="col" class="has-text-right">
-                  Design freezing index ({{ unit.dd }})
+                <th scope="colgroup" colspan="4">
+                  {{ sc.label }}, median across
+                  {{ sc.result.ensemble.count }} projections:
+                  {{
+                    depthText(sc.result.projected, sc.result.projectedReason)
+                  }}
                 </th>
-                <th scope="col" class="has-text-right">
-                  Mean annual air temperature ({{ unit.temp }})
-                </th>
-                <th scope="col" class="has-text-right">
-                  Frost depth ({{ depthUnit }})
-                </th>
-              </tr>
-            </thead>
-            <template v-for="sc in views" :key="sc.key">
-              <tbody class="scenario-heading">
-                <tr>
-                  <th scope="colgroup" colspan="4">
-                    {{ sc.label }}, median across
-                    {{ sc.result.ensemble.count }} projections:
-                    {{
-                      depthText(sc.result.projected, sc.result.projectedReason)
-                    }}
-                  </th>
-                </tr>
-              </tbody>
-              <tbody class="model-rows" :data-scenario="sc.key">
-                <tr
-                  v-for="model in sc.result.models"
-                  :key="model.model"
-                  :data-model="model.model"
-                >
-                  <th scope="row" class="has-text-weight-normal">
-                    {{ model.model }}
-                  </th>
-                  <td class="has-text-right">
-                    {{ freezingIndexText(model.freezingIndex) }}
-                  </td>
-                  <td class="has-text-right">{{ maatText(model.maat) }}</td>
-                  <td class="has-text-right depth-value">
-                    {{ cellText(model) }}
-                  </td>
-                </tr>
-              </tbody>
-            </template>
-            <tbody>
-              <tr class="historical-row">
-                <th scope="row" class="has-text-weight-normal">
-                  Historical baseline<br />({{ baselineText }})
-                </th>
-                <td class="has-text-right">
-                  {{ freezingIndexText(historical.freezingIndex) }}
-                </td>
-                <td class="has-text-right">{{ maatText(historical.maat) }}</td>
-                <td class="has-text-right depth-value">
-                  {{ cellText(historical) }}
-                </td>
               </tr>
             </tbody>
-          </table>
-        </div>
-      </details>
+            <tbody class="model-rows" :data-scenario="sc.key">
+              <tr
+                v-for="model in sc.result.models"
+                :key="model.model"
+                :data-model="model.model"
+              >
+                <th scope="row" class="has-text-weight-normal">
+                  {{ model.model }}
+                </th>
+                <td class="has-text-right depth-value">
+                  {{ cellText(model) }}
+                </td>
+                <td class="has-text-right">
+                  {{ freezingIndexText(model.freezingIndex) }}
+                </td>
+                <td class="has-text-right">{{ maatText(model.maat) }}</td>
+              </tr>
+            </tbody>
+          </template>
+          <tbody>
+            <tr class="historical-row">
+              <th scope="row" class="has-text-weight-normal">
+                Historical baseline<br />({{ baselineText }})
+              </th>
+              <td class="has-text-right depth-value">
+                {{ cellText(historical) }}
+              </td>
+              <td class="has-text-right">
+                {{ freezingIndexText(historical.freezingIndex) }}
+              </td>
+              <td class="has-text-right">{{ maatText(historical.maat) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </template>
 
     <template #panel>
@@ -239,8 +226,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
-import DepthRangePlot from '~/components/charts/DepthRangePlot'
-import { formatNumber, formatSigned, palette } from '~/utils/chart'
+import { formatNumber, formatSigned } from '~/utils/chart'
 import { useDesignIndex } from '~/composables/useDesignIndex'
 import {
   BASELINE_END,
@@ -254,7 +240,6 @@ import {
   defaultFrostDepthInputs,
   displayRange,
   displayValue,
-  frostDepthDomain,
   frostDepthReasonText,
   frostDepthResult,
   toCelsius,
@@ -438,10 +423,6 @@ watch(customStart, start => {
 const counts = range(MIN_N, MAX_N)
 
 const periodText = computed(() => `${period.value.start}–${period.value.end}`)
-const chartContext = computed(
-  () =>
-    `moderate warming and future extremes, ${periodText.value}, mean of the ${n.value} coldest years per projection. ${inputsUsed.value}`
-)
 
 // Display: depths to 0.1 ft or 0.01 m, freezing indices as whole degree
 // days, temperatures to 0.1°.
@@ -515,54 +496,6 @@ const nearZero = computed(() =>
       sc.result.change.percent === null
   )
 )
-
-const rows = computed(() =>
-  views.value.map(sc => {
-    const e = sc.result.ensemble
-    return {
-      label: sc.label,
-      note: sc.rcp,
-      values: sc.result.models
-        .filter(model => model.value !== null)
-        .map(model => convertDepth(model.value)),
-      rangeLabels:
-        e.min === null
-          ? null
-          : { min: displayDepth(e.min), max: displayDepth(e.max) },
-      median: {
-        value:
-          sc.result.projected === null
-            ? null
-            : convertDepth(sc.result.projected),
-        text:
-          sc.result.projected === null ? '' : displayDepth(sc.result.projected),
-      },
-    }
-  })
-)
-
-const historicalRef = computed(() => ({
-  value:
-    historical.value.value === null
-      ? null
-      : convertDepth(historical.value.value),
-  label:
-    historical.value.value === null
-      ? 'Historical baseline not available'
-      : `Historical baseline ${displayDepth(historical.value.value)}`,
-}))
-
-// The axis runs from the ground surface down past the deepest depth under
-// any preset and either scenario for the current inputs, so it holds still
-// when the period or N changes and rescales when a soil value does.
-const maxDepth = computed(() => {
-  if (!ready.value) return null
-  const custom = period.value.custom
-    ? { start: period.value.start, end: period.value.end }
-    : undefined
-  const feet = frostDepthDomain(series.value, n.value, inputs.value, custom)
-  return feet && convertDepth(feet[1])
-})
 
 // A median from fewer models is never shown without saying which were left
 // out and why.

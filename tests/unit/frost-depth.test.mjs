@@ -11,7 +11,6 @@ import {
   depthChange,
   displayRange,
   displayValue,
-  frostDepthDomain,
   frostDepthReasonText,
   frostDepthResult,
   fromDisplayUnits,
@@ -488,47 +487,4 @@ test('results do not depend on key order, and switching scenario back is identic
   const before = frostDepthResult(series, period, defaults)
   frostDepthResult(series, { ...period, scenario: 'rcp85' }, defaults)
   assert.deepEqual(frostDepthResult(series, period, defaults), before)
-})
-
-test('the stable axis domain covers both scenarios and every preset, widens for a custom period, and follows the inputs', () => {
-  const series = build({
-    plantFreezing: [
-      ['CCSM4', 'rcp85', 2075, 8000],
-      ['CCSM4', 'rcp85', 2076, 8000],
-      ['CCSM4', 'rcp85', 2077, 8000],
-      // Before every preset period.
-      ['MIROC5', 'rcp45', 2010, 12000],
-      ['MIROC5', 'rcp45', 2011, 12000],
-      ['MIROC5', 'rcp45', 2012, 12000],
-    ],
-  })
-  const domain = frostDepthDomain(series, 3, defaults)
-  const ccsm4Late = PERIOD_PRESETS.map(
-    ([start, end]) =>
-      frostDepthResult(
-        series,
-        { scenario: 'rcp85', start, end, n: 3 },
-        defaults
-      ).models.find(m => m.model === 'CCSM4').value
-  )
-  // Daymet's freezing index is the lowest of all, so the baseline sets the
-  // bottom; CCSM4's planted RCP 8.5 years set the top.
-  const historical = frostDepthResult(series, period, defaults).historical
-  assert.deepEqual(domain, [historical.value, Math.max(...ccsm4Late)])
-  const widened = frostDepthDomain(series, 3, defaults, {
-    start: 2000,
-    end: 2029,
-  })
-  const custom = frostDepthResult(
-    series,
-    { scenario: 'rcp45', start: 2000, end: 2029, n: 3 },
-    defaults
-  )
-  assert.equal(widened[1], custom.models.find(m => m.model === 'MIROC5').value)
-  assert.ok(widened[1] > domain[1])
-  const stiffer = frostDepthDomain(series, 3, {
-    ...defaults,
-    conductivity: 1.5,
-  })
-  assert.ok(stiffer[1] > domain[1])
 })

@@ -1180,18 +1180,14 @@ test.describe('Modified Berggren frost depth', () => {
   const change = (page, key) => scenario(page, key).locator('.change-value')
   const inputsUsed = page => section(page).locator('.frost-depth-inputs-used')
   const exclusions = page => section(page).locator('.frost-depth-exclusions')
-  const showNumbers = page =>
-    section(page).locator('summary', { hasText: 'Show the numbers' }).click()
   const modelRows = (page, key) =>
     section(page).locator(`tbody.model-rows[data-scenario="${key}"] tr`)
   const modelCells = (page, key, model) =>
     section(page).locator(
       `tbody.model-rows[data-scenario="${key}"] tr[data-model="${model}"] td`
     )
-  const dots = (page, label) =>
-    section(page).locator(
-      `svg.chart .scenario-row[data-scenario="${label}"] .model-point`
-    )
+  const scenarioHeading = (page, index) =>
+    section(page).locator('tbody.scenario-heading th').nth(index)
   const tocLink = page => page.locator('.report-toc a[href="#frost-depth"]')
   const designIndexToc = page =>
     page.locator('.report-toc a[href="#design-index"]')
@@ -1353,27 +1349,29 @@ test.describe('Modified Berggren frost depth', () => {
     page,
   }) => {
     await openSection(page)
-    await showNumbers(page)
 
+    // The table is the section's only display: shown, not behind a toggle.
+    await expect(section(page).locator('.frost-depth-results')).toBeVisible()
+    await expect(section(page).locator('svg.chart')).toHaveCount(0)
     await expect(modelRows(page, 'rcp45')).toHaveCount(9)
     await expect(modelRows(page, 'rcp85')).toHaveCount(9)
     await expect(modelCells(page, 'rcp45', 'GFDL-ESM2M')).toHaveText([
+      '6.6',
       '4,000',
       '25.0',
-      '6.6',
     ])
     await expect(section(page).locator('.historical-row td')).toHaveText([
+      '7.0',
       '4,500',
       '23.0',
-      '7.0',
     ])
 
     await page.getByRole('radio', { name: 'Metric' }).click()
     // 4,000 x 5/9 = 2,222 °C·days, 25 °F = −3.9 °C, 6.65 ft = 2.03 m.
     await expect(modelCells(page, 'rcp45', 'GFDL-ESM2M')).toHaveText([
+      '2.03',
       '2,222',
       '−3.9',
-      '2.03',
     ])
   })
 
@@ -1383,8 +1381,12 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(exclusions(page)).toContainText(
       '8 of 9 models used: CCSM4 (Moderate warming) has no data for part of 2030–2059.'
     )
-    await expect(dots(page, 'Moderate warming')).toHaveCount(8)
-    await expect(dots(page, 'Future extremes')).toHaveCount(9)
+    await expect(scenarioHeading(page, 0)).toContainText(
+      'median across 8 projections'
+    )
+    await expect(scenarioHeading(page, 1)).toContainText(
+      'median across 9 projections'
+    )
     // The median of the other 8 is 6.69 ft.
     await expect(projected(page, 'rcp45')).toHaveText('6.7 ft')
   })
@@ -1396,18 +1398,16 @@ test.describe('Modified Berggren frost depth', () => {
       freezing: frostFreezingNoFrost,
       thawing: frostThawingNoFrost,
     })
-    await showNumbers(page)
 
-    await expect(modelCells(page, 'rcp45', 'inmcm4').nth(2)).toHaveText(
+    await expect(modelCells(page, 'rcp45', 'inmcm4').nth(0)).toHaveText(
       'No seasonal frost'
     )
-    await expect(
-      section(page).locator('tbody.scenario-heading th').first()
-    ).toContainText('median across 8 projections')
+    await expect(scenarioHeading(page, 0)).toContainText(
+      'median across 8 projections'
+    )
     await expect(exclusions(page)).toContainText(
       'no seasonal frost: inmcm4 (Moderate warming).'
     )
-    await expect(dots(page, 'Moderate warming')).toHaveCount(8)
   })
 
   test('Its period is separate from the design index section’s', async ({

@@ -288,28 +288,6 @@ export function frostDepthResult(series, { scenario, start, end, n }, inputs) {
   }
 }
 
-// An axis range that stays put across scenarios and preset periods for the
-// current N and inputs: it covers every model depth for both scenarios and
-// all presets, plus the baseline depth. A custom period ({ start, end }, both
-// scenarios) widens it only when its depths fall outside. Changing an input
-// rescales it.
-export function frostDepthDomain(series, n, inputs, custom) {
-  const values = []
-  const collect = period => {
-    for (const m of modelDepths(series, { ...period, n }, inputs)) {
-      if (m.value !== null) values.push(m.value)
-    }
-  }
-  for (const scenario of SCENARIOS) {
-    for (const [start, end] of PERIOD_PRESETS) collect({ scenario, start, end })
-    if (custom) collect({ scenario, start: custom.start, end: custom.end })
-  }
-  const historical = historicalDepth(series, n, inputs).value
-  if (historical !== null) values.push(historical)
-  if (values.length === 0) return null
-  return [Math.min(...values), Math.max(...values)]
-}
-
 const REASONS = {
   'no-seasonal-frost': 'no seasonal frost',
 }
