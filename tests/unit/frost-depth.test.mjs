@@ -460,6 +460,21 @@ test('range check in display units against the range rounded outward', () => {
   })
 })
 
+test('a value with more decimals than the field shows is used as shown', () => {
+  // The printed inputs and the field show the field's precision, so the
+  // depth must come from the same value.
+  assert.deepEqual(checkInput(input('conductivity'), '0.744', 'imperial'), {
+    value: 0.74,
+  })
+  assert.deepEqual(checkInput(input('dryUnitWeight'), '100.4', 'imperial'), {
+    value: 100,
+  })
+  close(
+    checkInput(input('dryUnitWeight'), '1922.4', 'metric').value,
+    1922 / 16.0185
+  )
+})
+
 test('results do not depend on key order, and switching scenario back is identical', () => {
   const series = stepped()
   const reordered = {

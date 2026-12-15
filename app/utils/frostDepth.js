@@ -145,12 +145,15 @@ export function displayRange(input, units) {
 }
 
 // Checks a value entered in display units. Gives the value to store
-// (imperial), or null with the reason it can't be used.
+// (imperial), or null with the reason it can't be used. Extra decimals are
+// rounded off, so the depth comes from the value the field and the printed
+// inputs show.
 export function checkInput(input, raw, units) {
-  const value = raw === null || raw === undefined ? NaN : Number(raw)
-  if (String(raw ?? '').trim() === '' || !Number.isFinite(value)) {
+  const entered = raw === null || raw === undefined ? NaN : Number(raw)
+  if (String(raw ?? '').trim() === '' || !Number.isFinite(entered)) {
     return { value: null, reason: 'empty' }
   }
+  const value = roundAt(entered, input.precision)
   const { min, max } = displayRange(input, units)
   if (value < min || value > max) {
     return { value: null, reason: 'out-of-range' }
