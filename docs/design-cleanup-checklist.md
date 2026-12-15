@@ -114,6 +114,65 @@ was the slack.
 After: `audit-css.js` 0; section text sizes, page overflow and axe 0 at
 every width; the full browser suite passes (62).
 
+## Modified Berggren frost depth
+
+Branch `feat/modified-berggren-frost-depth`. Checked on Fairbanks
+(`/report/64.8378/-147.7164`) and `/guidance#modified-berggren-frost-depth`
+at 320, 375, 768, 1024 and 1440px.
+
+### Audit (2026-12-15)
+
+Scope: the frost depth report section, its styles in `Report.vue`, the
+Guidance write-up and `hash-scroll.client.js`, at commit 7d0862d.
+
+Measured: `audit-css.js` 0 on the five files; `audit-text.js --sizes --svg`
+0 on both pages at every width; axe 0 violations on both pages at every
+width. axe left two items to check by hand in the section: contrast on the
+data panel's hidden arrows (shared by every section) and
+`th-has-data-cells` on the table's scenario rows, which are built like the
+design index table's.
+
+Findings:
+
+- [x] The table caption is centered (`text-align: -webkit-center`); the
+      design index table's is left-aligned. Its left-align rule only
+      reaches tables inside `.chart-table`, and this table no longer is
+      one. Medium (one left edge). Fixed in pass 1.
+- [x] The summary sentence uses unit symbols ("8.0 ft", "−0.2 ft"); the
+      context file spells out units in sentences ("8.0 feet"). Medium.
+      Fixed in pass 1.
+- [ ] The invalid-value message is red (`#cc0029`, 5.8:1) with a pink
+      field border (`#ff6685`, 2.8:1); the context file keeps red out of
+      the interface because red-orange means warmer in the data. The
+      message text carries the state, so the border's contrast isn't a
+      WCAG failure. Question for the user.
+- [x] "Computed for … 15.0% water content" shows a decimal the field
+      doesn't ("15"). Low. Fixed in pass 1.
+- [x] The note at the top names PCASE without saying what it is; the
+      Guidance write-up spells it out. Low. Fixed in pass 1.
+- Checked and fine: tabular figures in the table and summary; a 3px focus
+  ring on every input; tab order inputs, Period, Years averaged, then the
+  data panel; no sideways scroll at 320px; the table fits at 375px.
+
+### Pass 1: layout and copy (2026-12-15)
+
+- [x] The table caption is left-aligned, like the design index table's:
+      the rule now sits on the shared `.design-index-results,
+      .frost-depth-results` block. The selector left over from the
+      per-model table (`.model-rows`) is gone.
+- [x] Sentences spell the depth unit out: the summary ("8.0 feet",
+      "−0.2 feet", "meters" in metric) and the near-zero note. The table
+      caption and cells keep "ft" and "m".
+- [x] The "Computed for" line shows each value as its field does, without
+      trailing zeros: "15% water content", not "15.0%".
+- [x] PCASE is out of the report: the note now says only that the method
+      gives frost depth for one layer of uniform soil and can overstate
+      depths in temperate climates. The comparison with PCASE stays in the
+      Guidance write-up, behind the note's "Read more" link. (User's call.)
+
+After: `audit-css.js` 0; `audit-text.js` and axe 0 on the report page at
+every width; caption `text-align: left`.
+
 ## Open items
 
 - [ ] One legend shared by the freezing and thawing plots; the two are

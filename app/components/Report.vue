@@ -559,8 +559,10 @@ svg.chart {
 // statistics under it.
 .design-index-results,
 .frost-depth-results {
-  .scenario-heading + .ensemble-rows tr:first-child > *,
-  .scenario-heading + .model-rows tr:first-child > * {
+  caption {
+    text-align: left;
+  }
+  .scenario-heading + .ensemble-rows tr:first-child > * {
     border-top: 0;
   }
   .scenario-heading th,

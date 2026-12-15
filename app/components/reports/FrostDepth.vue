@@ -3,8 +3,7 @@
     <p class="frost-depth-note">
       The modified Berggren method estimates how deep frost reaches over one
       freezing season. It gives frost depth only, for a single layer of uniform
-      soil. It can overstate depths in temperate climates, and its results
-      differ from those of PCASE. Read more about
+      soil, and it can overstate depths in temperate climates. Read more about
       <NuxtLink to="/guidance#modified-berggren-frost-depth"
         >the method and its assumptions</NuxtLink
       >.
@@ -138,7 +137,7 @@
       <p class="frost-depth-inputs-used">{{ inputsUsed }}</p>
       <p v-if="nearZero" class="chart-note">
         No percent change: the historical depth is under
-        {{ displayDepth(NEAR_ZERO_DEPTH) }}&nbsp;{{ depthUnit }}.
+        {{ displayDepth(NEAR_ZERO_DEPTH) }}&nbsp;{{ depthWord }}.
       </p>
       <p v-if="exclusionText" class="frost-depth-exclusions" role="status">
         {{ exclusionText }}
@@ -334,10 +333,10 @@ const fields = computed(() =>
 const inputsUsed = computed(() => {
   const value = key => {
     const input = FROST_DEPTH_INPUTS.find(i => i.key === key)
-    return formatNumber(
-      displayValue(input, inputs.value[key], units.value),
-      input.precision
-    )
+    // As the field shows it: no trailing zeros, so "15" and not "15.0".
+    const shown = displayValue(input, inputs.value[key], units.value)
+    const decimals = (String(shown).split('.')[1] || '').length
+    return formatNumber(shown, decimals)
   }
   const u = kind => UNITS[kind][units.value]
   return (
@@ -405,19 +404,21 @@ const periodText = computed(() => `${period.value.start}–${period.value.end}`)
 // days, temperatures to 0.1°.
 
 const depthUnit = computed(() => (unit.value.metric ? 'm' : 'ft'))
+// Sentences spell the unit out; the table keeps the symbol.
+const depthWord = computed(() => (unit.value.metric ? 'meters' : 'feet'))
 const depthDigits = computed(() => (unit.value.metric ? 2 : 1))
 const convertDepth = feet => (unit.value.metric ? toMeters(feet) : feet)
 const displayDepth = feet => formatNumber(convertDepth(feet), depthDigits.value)
 
 function depthText(value, reason) {
-  if (value !== null) return `${displayDepth(value)} ${depthUnit.value}`
+  if (value !== null) return `${displayDepth(value)} ${depthWord.value}`
   return `not available (${frostDepthReasonText(reason)})`
 }
 function changeText(change) {
   const absolute = `${formatSigned(
     convertDepth(change.absolute),
     depthDigits.value
-  )} ${depthUnit.value}`
+  )} ${depthWord.value}`
   return change.percent === null
     ? absolute
     : `${absolute}, ${formatSigned(change.percent)}%`

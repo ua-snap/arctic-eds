@@ -1259,24 +1259,24 @@ test.describe('Modified Berggren frost depth', () => {
     // Daymet: freezing index 4,500 and 23 °F give 6.95 ft. The median model
     // has 4,000 and 25 °F under RCP 4.5, which is 6.65 ft (the UFC worked
     // example), and 3,000 and 25 °F under RCP 8.5, 5.82 ft.
-    await expect(baseline(page)).toHaveText('7.0 ft')
-    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
-    await expect(change(page, 'rcp45')).toHaveText('(−0.3 ft, −4%)')
-    await expect(projected(page, 'rcp85')).toHaveText('5.8 ft')
-    await expect(change(page, 'rcp85')).toHaveText('(−1.1 ft, −16%)')
+    await expect(baseline(page)).toHaveText('7.0 feet')
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 feet')
+    await expect(change(page, 'rcp45')).toHaveText('(−0.3 feet, −4%)')
+    await expect(projected(page, 'rcp85')).toHaveText('5.8 feet')
+    await expect(change(page, 'rcp85')).toHaveText('(−1.1 feet, −16%)')
   })
 
   test('Results follow the inputs, and the inputs used are printed', async ({
     page,
   }) => {
     await openSection(page)
-    await expect(inputsUsed(page)).toContainText('15.0% water content')
+    await expect(inputsUsed(page)).toContainText('15% water content')
 
     await field(page, 'waterContent').fill('20')
     // 5.82 ft for the median model, 6.10 ft for Daymet.
-    await expect(projected(page, 'rcp45')).toHaveText('5.8 ft')
-    await expect(baseline(page)).toHaveText('6.1 ft')
-    await expect(inputsUsed(page)).toContainText('20.0% water content')
+    await expect(projected(page, 'rcp45')).toHaveText('5.8 feet')
+    await expect(baseline(page)).toHaveText('6.1 feet')
+    await expect(inputsUsed(page)).toContainText('20% water content')
 
     await page.emulateMedia({ media: 'print' })
     await expect(inputsUsed(page)).toBeVisible()
@@ -1295,18 +1295,18 @@ test.describe('Modified Berggren frost depth', () => {
       'Enter a value from 1 to 50 %.'
     )
     await expect(water).toHaveAttribute('aria-invalid', 'true')
-    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 feet')
 
     await water.fill('60')
     await water.blur()
     await expect(message(page, 'waterContent')).toBeVisible()
-    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
-    await expect(inputsUsed(page)).toContainText('15.0% water content')
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 feet')
+    await expect(inputsUsed(page)).toContainText('15% water content')
 
     await water.fill('20')
     await expect(message(page, 'waterContent')).toHaveCount(0)
     await expect(water).not.toHaveAttribute('aria-invalid', 'true')
-    await expect(projected(page, 'rcp45')).toHaveText('5.8 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('5.8 feet')
   })
 
   test('Typing a value shows no message on the way', async ({ page }) => {
@@ -1320,7 +1320,7 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(weight).toHaveValue('120')
     await expect(message(page, 'dryUnitWeight')).toHaveCount(0)
     // 120 lb/ft³ gives 6.07 ft for the median model.
-    await expect(projected(page, 'rcp45')).toHaveText('6.1 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.1 feet')
   })
 
   test('Switching units converts the entered values and the depths', async ({
@@ -1328,7 +1328,7 @@ test.describe('Modified Berggren frost depth', () => {
   }) => {
     await openSection(page)
     await field(page, 'dryUnitWeight').fill('120')
-    await expect(projected(page, 'rcp45')).toHaveText('6.1 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.1 feet')
 
     await page.getByRole('radio', { name: 'Metric' }).click()
     // 120 x 16.0185 = 1,922 kg/m³; 6.07 ft = 1.85 m, 6.35 ft = 1.93 m.
@@ -1336,13 +1336,13 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(fieldUnit(page, 'dryUnitWeight')).toHaveText('kg/m³')
     await expect(field(page, 'conductivity')).toHaveValue('1.35')
     await expect(fieldUnit(page, 'conductivity')).toHaveText('W/m·K')
-    await expect(projected(page, 'rcp45')).toHaveText('1.85 m')
-    await expect(baseline(page)).toHaveText('1.93 m')
+    await expect(projected(page, 'rcp45')).toHaveText('1.85 meters')
+    await expect(baseline(page)).toHaveText('1.93 meters')
 
     await page.getByRole('radio', { name: 'Imperial' }).click()
     await expect(field(page, 'dryUnitWeight')).toHaveValue('120')
     await expect(field(page, 'conductivity')).toHaveValue('0.78')
-    await expect(projected(page, 'rcp45')).toHaveText('6.1 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.1 feet')
   })
 
   test('The table gives the ensemble median and range', async ({ page }) => {
@@ -1399,7 +1399,7 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(scenarioHeading(page, 0)).toContainText('across 8 projections')
     await expect(scenarioHeading(page, 1)).toContainText('across 9 projections')
     // The median of the other 8 is 6.69 ft.
-    await expect(projected(page, 'rcp45')).toHaveText('6.7 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.7 feet')
   })
 
   test('A model with no seasonal frost is left out of the median', async ({
@@ -1454,12 +1454,12 @@ test.describe('Modified Berggren frost depth', () => {
       const router = window.useNuxtApp().$router
       await router.push('/report/61.2181/-149.9003')
     })
-    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 feet')
     await page.evaluate(async () => {
       const router = window.useNuxtApp().$router
       await router.push('/report/64.8378/-147.7164')
     })
-    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 feet')
     expect(requests.sort()).toEqual([
       'freezing_index 61.2181',
       'freezing_index 64.8378',
@@ -1495,7 +1495,7 @@ test.describe('Modified Berggren frost depth', () => {
       })
     )
     await section(page).getByRole('button', { name: 'Try again' }).click()
-    await expect(projected(page, 'rcp45')).toHaveText('6.6 ft')
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 feet')
     await expect(tocLink(page)).toBeVisible()
     await expect(designIndexToc(page)).toHaveCount(0)
 
