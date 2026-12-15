@@ -45,7 +45,7 @@ export function modelNames(series) {
 
 // The values for start…end (inclusive). Complete only when every year has a
 // finite number.
-function periodValues(years, start, end) {
+export function periodValues(years, start, end) {
   const values = []
   let complete = isPlainObject(years)
   for (let year = start; year <= end; year++) {
