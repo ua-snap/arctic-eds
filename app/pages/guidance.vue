@@ -254,16 +254,11 @@
       </p>
       <p>
         The calculation follows the worked method in Unified Facilities Criteria
-        (UFC) 3-130-06 (U.S. Army Corps of Engineers, 2004), as the
-        <a
-          href="https://github.com/ua-snap/ardac/blob/main/notebooks/content/frost_depth/Modified%20Berggren%20Frost%20Depth.ipynb"
-          >ARDAC frost depth notebook</a
-        >
-        does. You supply the soil&rsquo;s dry unit weight, water content and
-        thermal conductivity, the length of the freezing season, and the
-        n-factors that convert air values to ground surface values. The report
-        supplies the freezing index and mean annual air temperature for the
-        place.
+        (UFC) 3-130-06 (U.S. Army Corps of Engineers, 2004). You supply the
+        soil&rsquo;s dry unit weight, water content and thermal conductivity,
+        the length of the freezing season, and the n-factors that convert air
+        values to ground surface values. The report supplies the freezing index
+        and mean annual air temperature for the place.
       </p>
       <h3>Assumptions</h3>
       <ul>
@@ -299,45 +294,6 @@
         differ from those of the UFC 3-130-06 method used here. Bianchini and
         Gonzalez (2012) discuss the differences.
       </p>
-      <h3>How this tool differs from the ARDAC notebook</h3>
-      <ul>
-        <li>
-          It uses the design freezing index, the mean of the coldest years in
-          the period, instead of the mean freezing index. This follows UFC
-          design practice and matches the design freezing index shown elsewhere
-          in the report. Depth is computed for each model, and the report shows
-          the median across models.
-        </li>
-        <li>
-          The temperature n-factor scales how far the mean annual air
-          temperature is from freezing: surface temperature = 32 + n &times;
-          (air temperature &minus; 32), in °F. The notebook multiplies the °F
-          value itself, which gives a different answer in °C and has no physical
-          meaning.
-        </li>
-        <li>
-          The temperature n-factor defaults to 1.0, which uses the mean annual
-          air temperature as it is. The notebook uses 0.85. The freezing index
-          n-factor keeps the notebook&rsquo;s default of 0.75.
-        </li>
-        <li>
-          One freezing season length applies to the baseline and to every
-          projection. Warming shortens the freezing season, so projected depths
-          are approximate.
-        </li>
-        <li>
-          Intermediate values aren&rsquo;t rounded. The notebook rounds at each
-          step, so results can differ slightly from it.
-        </li>
-        <li>
-          Mean annual air temperature comes from each model&rsquo;s own
-          degree-day series: 32 °F + (thawing index &minus; freezing index)
-          &divide; days in the year, averaged over the period. The separate
-          temperature dataset the notebook uses comes from a different set of
-          models, so its temperatures can&rsquo;t be paired with each
-          model&rsquo;s freezing index.
-        </li>
-      </ul>
       <h3>References</h3>
       <div class="frost-depth-references">
         <p>

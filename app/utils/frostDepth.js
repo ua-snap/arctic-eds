@@ -33,7 +33,7 @@ import {
 // absolute changes to be meaningful, so only the absolute change is given.
 export const NEAR_ZERO_DEPTH = 1
 
-// The six soil and site values, with the notebook's defaults and ranges in
+// The six soil and site values, with their defaults and ranges in
 // imperial units. `precision` is the number of decimals a field shows and
 // accepts, in either unit system.
 export const FROST_DEPTH_INPUTS = [
