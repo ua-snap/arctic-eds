@@ -86,7 +86,7 @@ export const FROST_DEPTH_INPUTS = [
     key: 'nTemperature',
     label: 'Temperature n-factor',
     kind: 'factor',
-    default: 0.85,
+    default: 1,
     min: 0.1,
     max: 1.5,
     precision: 2,

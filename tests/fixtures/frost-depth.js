@@ -8,7 +8,7 @@
 //
 // Under RCP 4.5 the nth model (0–8) has a freezing index of 3,600 + 100n,
 // so the median model's is 4,000 °F·days. With the default inputs that is
-// 6.65 ft (2.03 m) of frost. Under RCP 8.5 it's 2,600 + 100n, median 3,000.
+// 6.61 ft (2.02 m) of frost. Under RCP 8.5 it's 2,600 + 100n, median 3,000.
 // The Daymet baseline is 4,500.
 
 import { MODELS } from './degree-days.js'

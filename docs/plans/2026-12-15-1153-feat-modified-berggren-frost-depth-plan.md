@@ -66,7 +66,7 @@ The report already shows a location's design freezing index, but frost depth is 
   | Average thermal conductivity, frozen and thawed | 0.78 BTU/hr·ft·°F | 0.1–2.0 BTU/hr·ft·°F |
   | Freezing season length | 200 days | 1–365 days |
   | n-factor, air to surface freezing index (n_FI) | 0.75 | 0.10–1.50 |
-  | n-factor, air to surface temperature (n_T) | 0.85 | 0.10–1.50 |
+  | n-factor, air to surface temperature (n_T) | 1.0 (was the notebook's 0.85; changed 2026-12-16 at the user's direction, since 0.85 has no cited source and 1.0 uses the air temperature as it is) | 0.10–1.50 |
 
 - R4. Each field has a short help note. An empty or out-of-range value shows a message at that field, and the results hold rather than computing from it.
 - R5. Results update as soon as an input or control changes. There is no compute button.
@@ -94,7 +94,7 @@ The report already shows a location's design freezing index, but frost depth is 
 
 ### Acceptance Examples
 
-- AE1. Worked depth. **Covers R6, R7, R8.** **Given** the default inputs (100 lb/ft³, 15 %, 0.78, 200 days, n_FI 0.75, n_T 0.85), a model design freezing index of 4000 °F·days and a MAAT of 25 °F, **then** nFI = 3000, L = 2160, c = 28.25, v_s = 15, v_o = 5.95, α ≈ 0.397, μ ≈ 0.196, λ ≈ 0.922, and depth ≈ 6.65 ft (2.03 m).
+- AE1. Worked depth. **Covers R6, R7, R8.** **Given** the default inputs with n_T 0.85, the UFC worked example's value (100 lb/ft³, 15 %, 0.78, 200 days, n_FI 0.75, n_T 0.85), a model design freezing index of 4000 °F·days and a MAAT of 25 °F, **then** nFI = 3000, L = 2160, c = 28.25, v_s = 15, v_o = 5.95, α ≈ 0.397, μ ≈ 0.196, λ ≈ 0.922, and depth ≈ 6.65 ft (2.03 m).
 - AE2. Units don't change the result. **Covers R7, R14.** **Given** the AE1 case entered in metric (1602 kg/m³, 1.35 W/m·K, design freezing index 2222 °C·days, MAAT −3.9 °C), **then** the depth is 2.03 m, the same as AE1 apart from rounding of the converted inputs.
 - AE3. No freezing. **Covers R10.** **Given** a model whose design freezing index is 0 for the period, **then** that model's row reads "no seasonal frost", and the median is taken over the remaining models.
 - AE4. Invalid input. **Covers R4.** **When** the water content field is cleared or set to 60 %, **then** that field shows a message and the previously shown results are held, not recomputed.

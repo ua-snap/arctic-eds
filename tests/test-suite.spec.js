@@ -1243,7 +1243,7 @@ test.describe('Modified Berggren frost depth', () => {
       conductivity: ['0.78', 'BTU/hr·ft·°F'],
       seasonLength: ['200', 'days'],
       nFreezing: ['0.75', null],
-      nTemperature: ['0.85', null],
+      nTemperature: ['1', null],
     }
     for (const [key, [value, unit]] of Object.entries(defaults)) {
       await expect(field(page, key)).toHaveValue(value)
@@ -1256,10 +1256,10 @@ test.describe('Modified Berggren frost depth', () => {
   }) => {
     await openSection(page)
 
-    // Daymet: freezing index 4,500 and 23 °F give 6.95 ft. The median model
-    // has 4,000 and 25 °F under RCP 4.5, which is 6.65 ft (the UFC worked
-    // example), and 3,000 and 25 °F under RCP 8.5, 5.82 ft.
-    await expect(baseline(page)).toHaveText('7.0 feet')
+    // Daymet: freezing index 4,500 and 23 °F give 6.90 ft. The median model
+    // has 4,000 and 25 °F under RCP 4.5, which is 6.61 ft, and 3,000 and
+    // 25 °F under RCP 8.5, 5.79 ft.
+    await expect(baseline(page)).toHaveText('6.9 feet')
     await expect(projected(page, 'rcp45')).toHaveText('6.6 feet')
     await expect(change(page, 'rcp45')).toHaveText('(−0.3 feet, −4%)')
     await expect(projected(page, 'rcp85')).toHaveText('5.8 feet')
@@ -1273,7 +1273,7 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(inputsUsed(page)).toContainText('15% water content')
 
     await field(page, 'waterContent').fill('20')
-    // 5.82 ft for the median model, 6.10 ft for Daymet.
+    // 5.80 ft for the median model, 6.06 ft for Daymet.
     await expect(projected(page, 'rcp45')).toHaveText('5.8 feet')
     await expect(baseline(page)).toHaveText('6.1 feet')
     await expect(inputsUsed(page)).toContainText('20% water content')
@@ -1319,8 +1319,8 @@ test.describe('Modified Berggren frost depth', () => {
     await weight.pressSequentially('20')
     await expect(weight).toHaveValue('120')
     await expect(message(page, 'dryUnitWeight')).toHaveCount(0)
-    // 120 lb/ft³ gives 6.07 ft for the median model.
-    await expect(projected(page, 'rcp45')).toHaveText('6.1 feet')
+    // 120 lb/ft³ gives 6.04 ft for the median model.
+    await expect(projected(page, 'rcp45')).toHaveText('6.0 feet')
   })
 
   test('Switching units converts the entered values and the depths', async ({
@@ -1328,21 +1328,21 @@ test.describe('Modified Berggren frost depth', () => {
   }) => {
     await openSection(page)
     await field(page, 'dryUnitWeight').fill('120')
-    await expect(projected(page, 'rcp45')).toHaveText('6.1 feet')
+    await expect(projected(page, 'rcp45')).toHaveText('6.0 feet')
 
     await page.getByRole('radio', { name: 'Metric' }).click()
-    // 120 x 16.0185 = 1,922 kg/m³; 6.07 ft = 1.85 m, 6.35 ft = 1.93 m.
+    // 120 x 16.0185 = 1,922 kg/m³; 6.04 ft = 1.84 m, 6.30 ft = 1.92 m.
     await expect(field(page, 'dryUnitWeight')).toHaveValue('1922')
     await expect(fieldUnit(page, 'dryUnitWeight')).toHaveText('kg/m³')
     await expect(field(page, 'conductivity')).toHaveValue('1.35')
     await expect(fieldUnit(page, 'conductivity')).toHaveText('W/m·K')
-    await expect(projected(page, 'rcp45')).toHaveText('1.85 meters')
-    await expect(baseline(page)).toHaveText('1.93 meters')
+    await expect(projected(page, 'rcp45')).toHaveText('1.84 meters')
+    await expect(baseline(page)).toHaveText('1.92 meters')
 
     await page.getByRole('radio', { name: 'Imperial' }).click()
     await expect(field(page, 'dryUnitWeight')).toHaveValue('120')
     await expect(field(page, 'conductivity')).toHaveValue('0.78')
-    await expect(projected(page, 'rcp45')).toHaveText('6.1 feet')
+    await expect(projected(page, 'rcp45')).toHaveText('6.0 feet')
   })
 
   test('The table gives the ensemble median and range', async ({ page }) => {
@@ -1358,8 +1358,8 @@ test.describe('Modified Berggren frost depth', () => {
         'Maximum',
       ])
     }
-    // Against a 6.95 ft baseline: median 6.65 ft (−0.30, −4%), shallowest
-    // 6.33 ft (−0.62, −9%).
+    // Against a 6.90 ft baseline: median 6.61 ft (−0.29, −4%), shallowest
+    // 6.30 ft (−0.60, −9%).
     await expect(statCells(page, 'rcp45', 'median')).toHaveText([
       '6.6',
       '−0.3',
@@ -1377,14 +1377,14 @@ test.describe('Modified Berggren frost depth', () => {
       '−16%',
     ])
     await expect(section(page).locator('.historical-row td')).toHaveText([
-      '7.0',
+      '6.9',
       '',
     ])
 
     await page.getByRole('radio', { name: 'Metric' }).click()
-    // 6.65 ft = 2.03 m; −0.30 ft = −0.09 m.
+    // 6.61 ft = 2.02 m; −0.29 ft = −0.09 m.
     await expect(statCells(page, 'rcp45', 'median')).toHaveText([
-      '2.03',
+      '2.02',
       '−0.09',
       '−4%',
     ])
@@ -1398,8 +1398,8 @@ test.describe('Modified Berggren frost depth', () => {
     )
     await expect(scenarioHeading(page, 0)).toContainText('across 8 projections')
     await expect(scenarioHeading(page, 1)).toContainText('across 9 projections')
-    // The median of the other 8 is 6.69 ft.
-    await expect(projected(page, 'rcp45')).toHaveText('6.7 feet')
+    // The median of the other 8 is 6.65 ft.
+    await expect(projected(page, 'rcp45')).toHaveText('6.6 feet')
   })
 
   test('A model with no seasonal frost is left out of the median', async ({

@@ -316,6 +316,11 @@
           meaning.
         </li>
         <li>
+          The temperature n-factor defaults to 1.0, which uses the mean annual
+          air temperature as it is. The notebook uses 0.85. The freezing index
+          n-factor keeps the notebook&rsquo;s default of 0.75.
+        </li>
+        <li>
           One freezing season length applies to the baseline and to every
           projection. Warming shortens the freezing season, so projected depths
           are approximate.

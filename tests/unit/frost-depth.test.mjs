@@ -122,9 +122,11 @@ function stepped() {
 
 const period = { scenario: 'rcp45', start: 2030, end: 2059, n: 3 }
 const defaults = defaultFrostDepthInputs()
+// The UFC worked example uses a temperature n-factor of 0.85.
+const worked = { ...defaults, nTemperature: 0.85 }
 const input = key => FROST_DEPTH_INPUTS.find(i => i.key === key)
 
-test('the inputs table has the notebook defaults, ranges and field precision', () => {
+test('the inputs table has the defaults, ranges and field precision', () => {
   assert.deepEqual(
     FROST_DEPTH_INPUTS.map(i => [
       i.key,
@@ -140,7 +142,7 @@ test('the inputs table has the notebook defaults, ranges and field precision', (
       ['conductivity', 'conductivity', 0.78, 0.1, 2, 2],
       ['seasonLength', 'days', 200, 1, 365, 0],
       ['nFreezing', 'factor', 0.75, 0.1, 1.5, 2],
-      ['nTemperature', 'factor', 0.85, 0.1, 1.5, 2],
+      ['nTemperature', 'factor', 1, 0.1, 1.5, 2],
     ]
   )
   assert.ok(FROST_DEPTH_INPUTS.every(i => i.label))
@@ -150,12 +152,12 @@ test('the inputs table has the notebook defaults, ranges and field precision', (
     conductivity: 0.78,
     seasonLength: 200,
     nFreezing: 0.75,
-    nTemperature: 0.85,
+    nTemperature: 1,
   })
 })
 
-test('worked depth: default inputs, design freezing index 4000, MAAT 25 °F', () => {
-  const d = modBergDepth(4000, 25, defaults)
+test('worked depth: design freezing index 4000, MAAT 25 °F', () => {
+  const d = modBergDepth(4000, 25, worked)
   close(d.nFI, 3000)
   close(d.L, 2160)
   close(d.c, 28.25)
@@ -172,7 +174,7 @@ test('inputs entered in metric give the same depth, apart from rounding', () => 
   const weight = fromDisplayUnits('unitWeight', 1602, 'metric')
   const conductivity = fromDisplayUnits('conductivity', 1.35, 'metric')
   const d = modBergDepth(4000, 25, {
-    ...defaults,
+    ...worked,
     dryUnitWeight: weight,
     conductivity,
   })
@@ -180,8 +182,8 @@ test('inputs entered in metric give the same depth, apart from rounding', () => 
 })
 
 test('the temperature n-factor scales the departure from 32 °F', () => {
-  const below = modBergDepth(4000, 25, defaults)
-  const above = modBergDepth(4000, 39, defaults)
+  const below = modBergDepth(4000, 25, worked)
+  const above = modBergDepth(4000, 39, worked)
   close(below.vo, 5.95)
   close(above.vo, 5.95)
   close(above.value, below.value)
