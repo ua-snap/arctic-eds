@@ -1270,6 +1270,8 @@ test.describe('Modified Berggren frost depth', () => {
     page,
   }) => {
     await openSection(page)
+    // On screen the fields show the inputs, so the line is for print only.
+    await expect(inputsUsed(page)).toBeHidden()
     await expect(inputsUsed(page)).toContainText('15% water content')
 
     await field(page, 'waterContent').fill('20')

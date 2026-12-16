@@ -135,7 +135,7 @@
           ></template
         >.
       </p>
-      <p class="frost-depth-inputs-used">{{ inputsUsed }}</p>
+      <p class="frost-depth-inputs-used print-only">{{ inputsUsed }}</p>
       <p v-if="nearZero" class="chart-note">
         No percent change: the historical depth is under
         {{ displayDepth(NEAR_ZERO_DEPTH) }}&nbsp;{{ depthWord }}.

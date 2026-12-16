@@ -10,6 +10,12 @@
   }
 }
 
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}
+
 // The neutrals as custom properties, for component styles. They match the
 // Bulma settings in bulma-subset.scss.
 :root {
