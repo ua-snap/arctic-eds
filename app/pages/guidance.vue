@@ -293,22 +293,26 @@
       <h3>The λ coefficient</h3>
       <p>
         The coefficient λ accounts for temperature changes within the soil mass.
-        It depends on the fusion parameter μ and the thermal ratio α. It is
-        usually read from a chart, such as the one in Aldrich and Paynter
-        (1966). Here it is computed from equation 2-33 in Aldrich and Paynter
-        (1953) instead:
+        It depends on the thermal ratio α and the fusion parameter μ, and it is
+        usually read from a chart, such as figure 3-1 in TM 5-852-6. Here it is
+        computed from the exact solution the chart is drawn from: the solution
+        for a single soil whose frozen and unfrozen properties are the same
+        (Aldrich and Paynter, 1953). λ = ξ √(2/μ), where ξ solves
       </p>
-      <p>λ = 1 / √(1 + μ(α + 0.5))</p>
+      <p>e<sup>−ξ²</sup>/erf ξ − α e<sup>−ξ²</sup>/erfc ξ = √π ξ/μ</p>
       <p>
-        This gives coefficients suited to high latitudes, where the thermal
-        ratio is low. In more temperate climates it can overstate frost depth.
+        This equation has no closed-form solution, so ξ is found numerically.
+        The values agree with the chart readings in the TM 5-852-6 worked
+        examples. The calculation under each frost depth table shows λ for the
+        baseline and the median projections.
       </p>
       <h3>Comparison with PCASE</h3>
       <p>
         The Pavement-Transportation Computer Assisted Structural Engineering
-        (PCASE) software solves the ModBerg equation numerically, so its depths
-        differ from those of the UFC 3-130-06 method used here. Bianchini and
-        Gonzalez (2012) discuss the differences.
+        (PCASE) software also computes λ numerically, and it handles layered
+        pavement profiles, which this tool does not. Its depths for a layered
+        profile will differ from these single-layer depths. Bianchini and
+        Gonzalez (2012) describe its implementation.
       </p>
       <h3>References</h3>
       <div class="frost-depth-references">

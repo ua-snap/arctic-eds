@@ -1,6 +1,7 @@
-// Modified Berggren frost depth calculations, following UFC 3-130-06. Plain
-// functions with no framework imports, so they can be tested directly with
-// Node.
+// Modified Berggren frost depth calculations, following UFC 3-130-06, with
+// the correction coefficient λ solved numerically (see berggrenLambda).
+// Plain functions with no framework imports, so they can be tested directly
+// with Node.
 //
 // Everything is calculated in imperial units: degree days in °F·days (as the
 // degree-day endpoints return them, see designIndex.js), temperatures in °F,
@@ -169,6 +170,70 @@ export function soilTerms(inputs) {
   }
 }
 
+const SQRT_PI = Math.sqrt(Math.PI)
+
+// erf(x) for 0 ≤ x < 3, from its Taylor series. The terms alternate in sign,
+// but below 3 the cancellation costs only a few of the 16 digits. Near 3,
+// 1 − erf(x) keeps about 9 significant digits, ample for λ.
+function erfSeries(x) {
+  const x2 = x * x
+  let term = x
+  let sum = x
+  for (let n = 1; n < 100; n++) {
+    term *= -x2 / n
+    const next = term / (2 * n + 1)
+    sum += next
+    if (Math.abs(next) < 1e-17 * Math.abs(sum)) break
+  }
+  return (2 / SQRT_PI) * sum
+}
+
+// The scaled complementary error function, erfcx(x) = e^(x²) erfc(x), for
+// x ≥ 0. Below 3 it comes from the series; from 3 up, from the continued
+// fraction for erfc, which converges quickly there and never underflows.
+export function erfcx(x) {
+  if (x < 3) return Math.exp(x * x) * (1 - erfSeries(x))
+  let fraction = 0
+  for (let n = 60; n >= 1; n--) fraction = n / 2 / (x + fraction)
+  return 1 / (SQRT_PI * (x + fraction))
+}
+
+export function erf(x) {
+  if (x < 0) return -erf(-x)
+  return x < 3 ? erfSeries(x) : 1 - Math.exp(-x * x) * erfcx(x)
+}
+
+// The correction coefficient λ for a thermal ratio α ≥ 0 and a fusion
+// parameter μ > 0: the frost depth over the depth with no sensible heat
+// (the Stefan depth). It is the exact solution for a soil whose frozen and
+// unfrozen properties are the same (Aldrich and Paynter, 1953), and it
+// reproduces the λ chart in TM 5-852-6 (figure 3-1): λ = ξ·√(2/μ), where ξ
+// solves
+//
+//   e^(−ξ²)/erf ξ − α·e^(−ξ²)/erfc ξ = √π·ξ/μ.
+//
+// The left side less the right falls steadily as ξ grows, from +∞ near 0 to
+// at most 0 at λ = 1, so there is exactly one root with λ in (0, 1].
+// Bisection on λ finds it to full precision in about 50 steps.
+export function berggrenLambda(alpha, mu) {
+  const scale = Math.sqrt(mu / 2)
+  const excess = lambda => {
+    const xi = lambda * scale
+    return (
+      Math.exp(-xi * xi) / erf(xi) - alpha / erfcx(xi) - (SQRT_PI * xi) / mu
+    )
+  }
+  let low = 0
+  let high = 1
+  while (high - low > 1e-15) {
+    const mid = (low + high) / 2
+    if (mid === low || mid === high) break
+    if (excess(mid) > 0) low = mid
+    else high = mid
+  }
+  return (low + high) / 2
+}
+
 // One depth (ft) from a design freezing index (°F·days), a MAAT (°F) and
 // the inputs. A surface freezing index of zero or less means no seasonal
 // frost. The intermediate values are returned too.
@@ -181,7 +246,7 @@ export function modBergDepth(freezingIndex, maat, inputs) {
   const vo = inputs.nTemperature * Math.abs(maat - 32)
   const alpha = vo / vs
   const mu = (vs * c) / L
-  const lambda = 1 / Math.sqrt(1 + mu * (alpha + 0.5))
+  const lambda = berggrenLambda(alpha, mu)
   const value = lambda * Math.sqrt((48 * inputs.conductivity * nFI) / L)
   return { value, nFI, L, c, vs, vo, alpha, mu, lambda }
 }

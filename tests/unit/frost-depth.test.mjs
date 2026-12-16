@@ -6,11 +6,14 @@ import assert from 'node:assert/strict'
 import { PERIOD_PRESETS, median } from '../../app/utils/designIndex.js'
 import {
   FROST_DEPTH_INPUTS,
+  berggrenLambda,
   checkInput,
   defaultFrostDepthInputs,
   depthChange,
   displayRange,
   displayValue,
+  erf,
+  erfcx,
   frostDepthReasonText,
   frostDepthResult,
   fromDisplayUnits,
@@ -167,9 +170,92 @@ test('worked depth: design freezing index 4000, MAAT 25 °F', () => {
   close(d.vo, 5.95)
   close(d.alpha, 0.397, 0.001)
   close(d.mu, 0.196, 0.001)
-  close(d.lambda, 0.922, 0.001)
-  assert.equal(d.value.toFixed(2), '6.65')
-  assert.equal(toMeters(d.value).toFixed(2), '2.03')
+  close(d.lambda, 0.886, 0.001)
+  assert.equal(d.value.toFixed(2), '6.39')
+  assert.equal(toMeters(d.value).toFixed(2), '1.95')
+})
+
+// erf and erfcx values from Python's math.erf and math.erfc.
+test('erf and erfcx match reference values', () => {
+  close(erf(0.5), 0.5204998778130465, 1e-15)
+  close(erf(1), 0.8427007929497148, 1e-15)
+  close(erf(2.9), 0.9999589021219005, 1e-13)
+  close(erf(3.5), 0.9999992569016276, 1e-15)
+  close(erf(-1), -0.8427007929497148, 1e-15)
+  const relative = (x, expected) => close(erfcx(x) / expected, 1, 1e-8)
+  relative(0, 1)
+  relative(1, 0.42758357615580705)
+  relative(2.99, 0.17954646671027155)
+  relative(3, 0.17900115118138993)
+  relative(10, 0.05614099274382259)
+  relative(26, 0.021683584850562907)
+})
+
+// λ from the same equation solved in Python with math.erf, to 12 decimals.
+const LAMBDA_REFERENCE = [
+  [0, 0.05, 0.991822598691],
+  [0, 0.5, 0.929571841292],
+  [0.003, 0.196, 0.96889480246],
+  [0.15, 0.5, 0.874588431766],
+  [0.397, 0.196, 0.885619621697],
+  [0.506, 0.126, 0.896599759551],
+  [1, 0.05, 0.894842602529],
+  [1, 100, 0.06724132674],
+  [1.5, 0.05, 0.851180808723],
+  [3, 0.05, 0.737023369547],
+  [10, 2, 0.080263955992],
+]
+
+test('λ matches the exact solution solved independently', () => {
+  for (const [alpha, mu, lambda] of LAMBDA_REFERENCE) {
+    close(berggrenLambda(alpha, mu), lambda, 1e-9)
+  }
+})
+
+test('λ solves the equation it comes from', () => {
+  for (const [alpha, mu] of [
+    [0.397, 0.196],
+    [2, 0.01],
+    [0.05, 5],
+  ]) {
+    const xi = berggrenLambda(alpha, mu) * Math.sqrt(mu / 2)
+    const left = Math.exp(-xi * xi) / erf(xi) - alpha / erfcx(xi)
+    close(left, (Math.sqrt(Math.PI) * xi) / mu, 1e-9 * left)
+  }
+})
+
+test('λ reproduces the chart readings in TM 5-852-6', () => {
+  // Equation 3-8: v_o 6.2 and v_s 16.6 °F, μ 0.20, λ 0.89 from figure 3-1.
+  assert.equal(berggrenLambda(6.2 / 16.6, 0.2).toFixed(2), '0.89')
+  // Equation 3-18 (a multilayer example): α 1.35, μ 0.83, λ 0.508.
+  close(berggrenLambda(1.35, 0.83), 0.508, 0.01)
+})
+
+test('λ reproduces the worked example in Andersland and Ladanyi', () => {
+  // Example 3.2-1 (2nd ed., 2004): α 0.506 and μ 0.126 give λ 0.90, read
+  // from the book's chart. Values as quoted in a summary of the book, not
+  // checked against the book itself.
+  assert.equal(berggrenLambda(0.506, 0.126).toFixed(2), '0.90')
+})
+
+test('λ is 1 with no sensible heat, and falls as α or μ grows', () => {
+  close(berggrenLambda(0, 1e-9), 1, 1e-4)
+  const values = [0, 0.5, 1, 2, 5].map(alpha => berggrenLambda(alpha, 0.2))
+  values.slice(1).forEach((v, i) => assert.ok(v < values[i]))
+  const byMu = [0.01, 0.1, 1, 10].map(mu => berggrenLambda(0.5, mu))
+  byMu.slice(1).forEach((v, i) => assert.ok(v < byMu[i]))
+})
+
+test('λ stays between 0 and 1 at the edges of the input ranges', () => {
+  for (const [alpha, mu] of [
+    [0, 1e-8],
+    [1000, 1e-8],
+    [0, 1e5],
+    [1000, 1e5],
+  ]) {
+    const lambda = berggrenLambda(alpha, mu)
+    assert.ok(Number.isFinite(lambda) && lambda > 0 && lambda <= 1)
+  }
 })
 
 test('the soil terms are the ones the depth uses', () => {
@@ -204,7 +290,7 @@ test('inputs entered in metric give the same depth, apart from rounding', () => 
     dryUnitWeight: weight,
     conductivity,
   })
-  assert.equal(toMeters(d.value).toFixed(2), '2.03')
+  assert.equal(toMeters(d.value).toFixed(2), '1.95')
 })
 
 test('the temperature n-factor scales the departure from 32 °F', () => {

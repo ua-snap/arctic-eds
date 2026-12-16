@@ -44,7 +44,7 @@ The report already shows a location's design freezing index, but frost depth is 
 - **Background on the Guidance page, with a short note in the section.** (session-settled: user-directed — chosen over a collapsible block in the section and over showing everything in the section.) Governs R16, R17.
 - **The temperature n-factor scales the departure from 32 °F.** The notebook computes n × MAAT on the °F scale, which gives different answers in different units and isn't physically meaningful. (session-settled: user-directed — chosen over porting the notebook as-is and over dropping the temperature n-factor: n-factors scale departures from freezing, as they do for freezing indices.) Governs R7.
 - **The section has its own Period and Years averaged controls.** It's far down the page from the design index section, so each section stands alone. (session-settled: user-directed — chosen over sharing the design index section's settings and over fixing N at 3.) Governs R2.
-- **λ comes from Aldrich (1953) eq. 2-33, as in the notebook.** It suits high latitudes but can overstate depths in temperate climates. The Guidance page says so (R17). Governs R8.
+- **λ is solved numerically from the exact solution (changed 2026-12-16, user-directed).** First built with the closed form from Aldrich (1953) eq. 2-33, as in the notebook. That form is within about 2% at Fairbanks but overstates depth by 5–25% as α grows. The exact solution for equal frozen and unfrozen properties (λ = ξ√(2/μ), ξ the root of e^(−ξ²)/erf ξ − α·e^(−ξ²)/erfc ξ = √π·ξ/μ) reproduces the TM 5-852-6 figure 3-1 chart readings (0.89 and 0.508), so it replaces the closed form. Bisection on λ in (0, 1], with erf and erfcx written in frostDepth.js. Governs R8.
 - **One freezing season length is used for the baseline and for every projection.** This keeps the inputs simple. Warming shortens the season, so projected v_s is approximate, and the Guidance page states this limitation. Governs R3, R17.
 - **No rounding of intermediate values.** The notebook rounds L, c, α, μ and λ at each step. This section keeps full precision and rounds only for display, so results can differ slightly from the notebook even before the other deviations. Governs R8.
 
@@ -75,7 +75,7 @@ The report already shows a location's design freezing index, but frost depth is 
 
 - R6. For each model and scenario, the surface freezing index is n_FI × the model's design freezing index for the chosen period and N, using the design index section's definition.
 - R7. For each model, MAAT is the model's mean annual air temperature over the whole chosen period, and v_o = n_T × |MAAT − 32 °F|.
-- R8. Each depth follows the UFC 3-130-06 ModBerg steps with soil values in imperial units: L = 144·γd·w, c = γd·(0.17 + 0.75·w), v_s = nFI / d, α = v_o / v_s, μ = v_s·c / L, λ = 1 / √(1 + μ(α + 0.5)), and depth X = λ·√(48·k·nFI / L) in feet.
+- R8. Each depth follows the UFC 3-130-06 ModBerg steps with soil values in imperial units: L = 144·γd·w, c = γd·(0.17 + 0.75·w), v_s = nFI / d, α = v_o / v_s, μ = v_s·c / L, λ = ξ·√(2/μ) with ξ solved numerically (see the λ decision), and depth X = λ·√(48·k·nFI / L) in feet.
 - R9. Each scenario's projected depth is the median of the model depths. The historical baseline depth uses the 1980–2009 baseline freezing index and baseline MAAT with the same inputs.
 - R10. When a surface freezing index is zero, the section says there is no seasonal frost for that model or baseline instead of giving a depth.
 
@@ -89,12 +89,12 @@ The report already shows a location's design freezing index, but frost depth is 
 
 **Background**
 
-- R16. The section opens with a short note. It names the method, says it gives frost depth only for a single homogeneous soil layer, warns that it can overstate depths in temperate climates and differs from PCASE results, and links to the Guidance page.
+- R16. The section opens with a short note. It names the method, says it gives frost depth only for a single homogeneous soil layer, (the temperate-climate warning was dropped on 2026-12-16 with the switch to the exact λ), and links to the Guidance page.
 - R17. The Guidance page gets a Modified Berggren section adapted from the notebook, covering the background, the assumptions, the λ equation and its limits, the PCASE caveat, how this tool departs from the notebook (design freezing index, n_T on the departure from 32 °F, a fixed season length, no intermediate rounding), and the notebook's seven references.
 
 ### Acceptance Examples
 
-- AE1. Worked depth. **Covers R6, R7, R8.** **Given** the default inputs with n_T 0.85, the UFC worked example's value (100 lb/ft³, 15 %, 0.78, 200 days, n_FI 0.75, n_T 0.85), a model design freezing index of 4000 °F·days and a MAAT of 25 °F, **then** nFI = 3000, L = 2160, c = 28.25, v_s = 15, v_o = 5.95, α ≈ 0.397, μ ≈ 0.196, λ ≈ 0.922, and depth ≈ 6.65 ft (2.03 m).
+- AE1. Worked depth. **Covers R6, R7, R8.** **Given** the default inputs with n_T 0.85, the UFC worked example's value (100 lb/ft³, 15 %, 0.78, 200 days, n_FI 0.75, n_T 0.85), a model design freezing index of 4000 °F·days and a MAAT of 25 °F, **then** nFI = 3000, L = 2160, c = 28.25, v_s = 15, v_o = 5.95, α ≈ 0.397, μ ≈ 0.196, λ ≈ 0.886, and depth ≈ 6.39 ft (1.95 m). (With the earlier closed-form λ these were 0.922 and 6.65 ft.)
 - AE2. Units don't change the result. **Covers R7, R14.** **Given** the AE1 case entered in metric (1602 kg/m³, 1.35 W/m·K, design freezing index 2222 °C·days, MAAT −3.9 °C), **then** the depth is 2.03 m, the same as AE1 apart from rounding of the converted inputs.
 - AE3. No freezing. **Covers R10.** **Given** a model whose design freezing index is 0 for the period, **then** that model's row reads "no seasonal frost", and the median is taken over the remaining models.
 - AE4. Invalid input. **Covers R4.** **When** the water content field is cleared or set to 60 %, **then** that field shows a message and the previously shown results are held, not recomputed.
@@ -182,7 +182,7 @@ for each model:
     L = 144 * γd * w;   c = γd * (0.17 + 0.75 * w)
     vs = nFI / d;       vo = n_T * |maat - 32|
     α = vo / vs;        μ = vs * c / L
-    λ = 1 / sqrt(1 + μ * (α + 0.5))
+    λ = berggrenLambda(α, μ)   // exact solution, solved numerically
     depthFt = λ * sqrt(48 * k * nFI / L)
 ```
 
@@ -280,7 +280,7 @@ for each model:
 **Approach:**
 1. Add an h2 "Modified Berggren frost depth" with `id="modified-berggren-frost-depth"` before "References".
 2. Adapt the notebook's background, including the Bianchini and Gonzalez (2012) quote, and its assumptions list: single homogeneous layer, one-dimensional heat flow, step-change surface temperature, and thaw depth not computed.
-3. Add the λ equation (Aldrich 1953, eq. 2-33) with the note that it can overstate depths in temperate climates, and the PCASE caveat.
+3. Add the λ equation and how it is solved (originally Aldrich 1953 eq. 2-33 with a temperate-climate note; since 2026-12-16 the exact solution, solved numerically), and the PCASE caveat.
 4. Add a short "How this tool differs from the ARDAC notebook" list covering the four deviations in R17 and where MAAT comes from (KTD1).
 5. Add an h3 "References" with the seven notebook references, keeping the page's existing citation style (italic titles, DOI links).
 6. Write the prose in the site's plain voice, without a conventional-commit or notebook tone.

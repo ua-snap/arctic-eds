@@ -3,7 +3,7 @@
     <p class="frost-depth-note">
       The Modified Berggren method estimates how deep frost reaches over one
       freezing season. It gives frost depth only, for a single layer of uniform
-      soil, and it can overstate depths in temperate climates. Read more about
+      soil. Read more about
       <NuxtLink to="/guidance#modified-berggren-frost-depth"
         >the method and its assumptions</NuxtLink
       >. Enter soil and site parameters to compute Modified Berggren design
