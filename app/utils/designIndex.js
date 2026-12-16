@@ -6,9 +6,11 @@
 // in °F·days, one value per calendar year. Every value here stays in °F·days
 // at full precision; converting and rounding happen only for display.
 //
-// A model's design index is the mean of its N largest annual values in the
-// period. The projected design index is the median of the model design
-// indices, so every model counts once however its years are spread.
+// A model's design index is the mean of its annual values in the period plus
+// 1.5 times their standard deviation, as UFC 3-130-01 (2026, paragraph 2-5.3)
+// directs for pavement and foundation design. The projected design index is
+// the median of the model design indices, so every model counts once however
+// its years are spread.
 
 export const BASELINE_MODEL = 'daymet'
 export const BASELINE_SCENARIO = 'modeled_baseline'
@@ -30,6 +32,9 @@ export const PERIOD_PRESETS = [
 ]
 
 export const SCENARIOS = ['rcp45', 'rcp85']
+
+// How many standard deviations above the mean the design index sits.
+export const STANDARD_DEVIATIONS = 1.5
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -59,30 +64,21 @@ export function periodValues(years, start, end) {
   return { values, complete }
 }
 
-function byMostExtreme(a, b) {
-  return a.dd !== b.dd ? b.dd - a.dd : a.year - b.year
+// The mean plus STANDARD_DEVIATIONS sample standard deviations (n − 1 in
+// the denominator) of the values. A standard deviation needs two values.
+export function designIndexOf(values) {
+  if (values.length < 2) return { value: null, reason: 'too-few-years' }
+  const count = values.length
+  const mean = values.reduce((sum, v) => sum + v.dd, 0) / count
+  const squares = values.reduce((sum, v) => sum + (v.dd - mean) ** 2, 0)
+  const sd = Math.sqrt(squares / (count - 1))
+  return { value: mean + STANDARD_DEVIATIONS * sd, mean, sd }
 }
 
-// The mean of the n largest values. Tied values give the same mean whichever
-// is picked; the earlier year is listed first.
-export function designIndexOf(values, n) {
-  if (!Number.isInteger(n) || n < 1 || n > values.length) {
-    return { value: null, used: [], reason: 'invalid-n' }
-  }
-  const used = [...values].sort(byMostExtreme).slice(0, n)
-  const value = used.reduce((sum, v) => sum + v.dd, 0) / n
-  return { value, used }
-}
-
-function designIndexFor(years, start, end, n) {
+function designIndexFor(years, start, end) {
   const { values, complete } = periodValues(years, start, end)
-  if (!Number.isInteger(n) || n < 1 || n > end - start + 1) {
-    return { value: null, used: [], reason: 'invalid-n' }
-  }
-  if (!complete) {
-    return { value: null, used: [], reason: 'incomplete' }
-  }
-  return designIndexOf(values, n)
+  if (!complete) return { value: null, reason: 'incomplete' }
+  return designIndexOf(values)
 }
 
 export function median(values) {
@@ -114,19 +110,18 @@ export function ensembleStats(models) {
   }
 }
 
-export function modelDesignIndices(series, { scenario, start, end, n }) {
+export function modelDesignIndices(series, { scenario, start, end }) {
   return modelNames(series).map(model => ({
     model,
-    ...designIndexFor(series[model]?.[scenario], start, end, n),
+    ...designIndexFor(series[model]?.[scenario], start, end),
   }))
 }
 
-export function historicalDesignIndex(series, n) {
+export function historicalDesignIndex(series) {
   return designIndexFor(
     series?.[BASELINE_MODEL]?.[BASELINE_SCENARIO],
     BASELINE_START,
-    BASELINE_END,
-    n
+    BASELINE_END
   )
 }
 
@@ -141,26 +136,25 @@ export function change(value, historical) {
 }
 
 // How far a model's own 1980–2009 design index sits from Daymet's. The model
-// data are bias-adjusted to Daymet, but their most extreme years needn't
+// data are bias-adjusted to Daymet, but their year-to-year spread needn't
 // match, so part of any change from Daymet is this offset.
-function ownOffset(series, model, scenario, n, historical) {
+function ownOffset(series, model, scenario, historical) {
   const own = designIndexFor(
     series[model]?.[scenario],
     BASELINE_START,
-    BASELINE_END,
-    n
+    BASELINE_END
   ).value
   return { own, ...change(own, historical) }
 }
 
 // Everything the section shows for one index and one set of inputs.
-export function designIndexResult(series, { scenario, start, end, n }) {
-  const historical = historicalDesignIndex(series, n)
-  const models = modelDesignIndices(series, { scenario, start, end, n }).map(
+export function designIndexResult(series, { scenario, start, end }) {
+  const historical = historicalDesignIndex(series)
+  const models = modelDesignIndices(series, { scenario, start, end }).map(
     result => ({
       ...result,
       change: change(result.value, historical.value),
-      offset: ownOffset(series, result.model, scenario, n, historical.value),
+      offset: ownOffset(series, result.model, scenario, historical.value),
     })
   )
   const ensemble = ensembleStats(models)
@@ -177,14 +171,14 @@ export function designIndexResult(series, { scenario, start, end, n }) {
   }
 }
 
-// An x-axis range for one index and N that stays put across scenarios and
+// An x-axis range for one index that stays put across scenarios and
 // preset periods: it covers every model design index for both scenarios and
 // all presets, plus the historical value. A custom period ({ start, end },
 // both scenarios) widens it only when its values fall outside.
-export function stableDomain(series, n, custom) {
+export function stableDomain(series, custom) {
   const values = []
   const collect = input => {
-    for (const m of modelDesignIndices(series, { ...input, n })) {
+    for (const m of modelDesignIndices(series, input)) {
       if (m.value !== null) values.push(m.value)
     }
   }
@@ -192,7 +186,7 @@ export function stableDomain(series, n, custom) {
     for (const [start, end] of PERIOD_PRESETS) collect({ scenario, start, end })
     if (custom) collect({ scenario, start: custom.start, end: custom.end })
   }
-  const historical = historicalDesignIndex(series, n).value
+  const historical = historicalDesignIndex(series).value
   if (historical !== null) values.push(historical)
   if (values.length === 0) return null
   return [Math.min(...values), Math.max(...values)]
@@ -200,7 +194,7 @@ export function stableDomain(series, n, custom) {
 
 const REASONS = {
   incomplete: 'no data for this period',
-  'invalid-n': 'fewer years in the period than the number of extreme years',
+  'too-few-years': 'fewer than two years in the period',
   'no-models': 'no model has data for the whole period',
 }
 
@@ -217,13 +211,13 @@ function csvField(value) {
 // a row per model and the ensemble statistics, and last the historical value.
 // `results` is [{ scenario: 'RCP 4.5', result }]; `convert` turns °F·days
 // into the display unit.
-export function designIndexCsv(results, { index, period, n, unit, convert }) {
+export function designIndexCsv(results, { index, period, unit, convert }) {
   // Rounded as the page rounds them (half away from zero), so the file
   // matches what's on screen.
   const round = v => (v === null ? '' : Number(convert(v).toFixed(0)))
   const pct = v => (v === null ? '' : Number(v.toFixed(0)))
-  const years = used =>
-    used.map(v => `${v.year}: ${Math.round(convert(v.dd))}`).join('; ')
+  // A standard deviation converts by the same factor as a difference.
+  const roundOf = v => (v === undefined ? '' : round(v))
   const included = ({ scenario, result }) => {
     const excluded = result.models.filter(m => m.value === null)
     return (
@@ -239,7 +233,7 @@ export function designIndexCsv(results, { index, period, n, unit, convert }) {
     `# ${index}`,
     `# Scenarios: ${results.map(r => r.scenario).join(', ')}`,
     `# Period: ${period}`,
-    `# Mean of the ${n} most extreme years per model; projected value is the ensemble median of the model design indices`,
+    `# Design index: mean plus ${STANDARD_DEVIATIONS} standard deviations of the annual values per model; projected value is the ensemble median of the model design indices`,
     `# Historical baseline: Daymet, ${BASELINE_START}–${BASELINE_END}`,
     `# Units: ${unit}`,
     ...results.map(included),
@@ -251,7 +245,8 @@ export function designIndexCsv(results, { index, period, n, unit, convert }) {
     'change_from_historical',
     'percent_change',
     'own_1980_2009_offset_from_daymet',
-    'extreme_years',
+    'mean',
+    'standard_deviation',
     'note',
   ]
   const rows = results.flatMap(({ scenario, result }) => {
@@ -260,6 +255,7 @@ export function designIndexCsv(results, { index, period, n, unit, convert }) {
       scenario,
       label,
       round(value),
+      '',
       '',
       '',
       '',
@@ -274,7 +270,8 @@ export function designIndexCsv(results, { index, period, n, unit, convert }) {
         round(m.change.absolute),
         pct(m.change.percent),
         round(m.offset.absolute),
-        years(m.used),
+        roundOf(m.mean),
+        roundOf(m.sd),
         m.value === null ? reasonText(m.reason) : '',
       ]),
       [
@@ -284,6 +281,7 @@ export function designIndexCsv(results, { index, period, n, unit, convert }) {
         round(result.change.absolute),
         pct(result.change.percent),
         round(result.offset.absolute),
+        '',
         '',
         result.projectedReason ? reasonText(result.projectedReason) : '',
       ],
@@ -301,7 +299,8 @@ export function designIndexCsv(results, { index, period, n, unit, convert }) {
     '',
     '',
     '',
-    years(historical.used),
+    roundOf(historical.mean),
+    roundOf(historical.sd),
     historical.value === null ? reasonText(historical.reason) : '',
   ])
   return (

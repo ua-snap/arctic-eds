@@ -284,13 +284,9 @@ function depthFrom(freezingIndex, maat, inputs) {
 
 // Every model in either series, so one missing from the other is listed and
 // excluded as incomplete.
-function modelDepths(
-  { freezing, thawing },
-  { scenario, start, end, n },
-  inputs
-) {
+function modelDepths({ freezing, thawing }, { scenario, start, end }, inputs) {
   const indices = new Map(
-    modelDesignIndices(freezing, { scenario, start, end, n }).map(r => [
+    modelDesignIndices(freezing, { scenario, start, end }).map(r => [
       r.model,
       r,
     ])
@@ -306,14 +302,16 @@ function modelDepths(
     return {
       model,
       freezingIndex: fi.value,
+      freezingMean: fi.mean,
+      freezingSd: fi.sd,
       maat: maat.value,
       ...depthFrom(fi, maat, inputs),
     }
   })
 }
 
-function historicalDepth({ freezing, thawing }, n, inputs) {
-  const fi = historicalDesignIndex(freezing, n)
+function historicalDepth({ freezing, thawing }, inputs) {
+  const fi = historicalDesignIndex(freezing)
   const maat = periodMaat(
     freezing?.[BASELINE_MODEL]?.[BASELINE_SCENARIO],
     thawing?.[BASELINE_MODEL]?.[BASELINE_SCENARIO],
@@ -322,6 +320,8 @@ function historicalDepth({ freezing, thawing }, n, inputs) {
   )
   return {
     freezingIndex: fi.value,
+    freezingMean: fi.mean,
+    freezingSd: fi.sd,
     maat: maat.value,
     ...depthFrom(fi, maat, inputs),
   }
@@ -349,11 +349,11 @@ export function depthChange(value, historical) {
   return { absolute, percent }
 }
 
-// Everything the section shows for one scenario, period, N and set of
-// inputs. `series` is { freezing, thawing }.
-export function frostDepthResult(series, { scenario, start, end, n }, inputs) {
-  const models = modelDepths(series, { scenario, start, end, n }, inputs)
-  const historical = historicalDepth(series, n, inputs)
+// Everything the section shows for one scenario, period and set of inputs.
+// `series` is { freezing, thawing }.
+export function frostDepthResult(series, { scenario, start, end }, inputs) {
+  const models = modelDepths(series, { scenario, start, end }, inputs)
+  const historical = historicalDepth(series, inputs)
   const ensemble = ensembleStats(models)
   let projectedReason = null
   if (ensemble.count === 0) {

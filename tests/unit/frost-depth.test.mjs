@@ -113,8 +113,8 @@ function build({
   }
 }
 
-// Gives the models' top 3 freezing years in 2030–2059 values that make each
-// model's design freezing index 4000 + 100…900 in sorted order.
+// Raises three of each model's freezing years in 2030–2059 by 100…900 in
+// sorted order, so the models' design freezing indices rise in that order.
 function stepped() {
   const plantFreezing = []
   SORTED.forEach((model, i) => {
@@ -125,7 +125,7 @@ function stepped() {
   return build({ plantFreezing })
 }
 
-const period = { scenario: 'rcp45', start: 2030, end: 2059, n: 3 }
+const period = { scenario: 'rcp45', start: 2030, end: 2059 }
 const defaults = defaultFrostDepthInputs()
 // The UFC worked example uses a temperature n-factor of 0.85.
 const worked = { ...defaults, nTemperature: 0.85 }
@@ -337,7 +337,11 @@ test("each model's depth uses that model's own design freezing index and MAAT", 
   const result = frostDepthResult(series, period, defaults)
   const ccsm4 = result.models.find(m => m.model === 'CCSM4')
   const miroc5 = result.models.find(m => m.model === 'MIROC5')
-  close(ccsm4.freezingIndex, 7000)
+  // 27 years of 4000 and 9000, 6000, 6000: mean 4300, and squared
+  // deviations summing to 30,300,000.
+  close(ccsm4.freezingMean, 4300)
+  close(ccsm4.freezingSd, Math.sqrt(30_300_000 / 29))
+  close(ccsm4.freezingIndex, 4300 + 1.5 * Math.sqrt(30_300_000 / 29))
   close(
     ccsm4.value,
     modBergDepth(ccsm4.freezingIndex, ccsm4.maat, defaults).value

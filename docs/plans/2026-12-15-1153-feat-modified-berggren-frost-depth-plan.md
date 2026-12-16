@@ -38,12 +38,13 @@ The report already shows a location's design freezing index, but frost depth is 
 
 - **New section at the bottom of the report, separate from the design index section.** Frost depth is a derived design value, so it sits after the climate sections it builds on. (session-settled: user-directed — chosen over adding it inside the design index section or making a standalone calculator page: the user wanted its own report section, placed at the bottom.) Governs R1.
 - **Design freezing index, not the mean freezing index.** Follows UFC design practice and matches the number the report already shows. (session-settled: user-directed — chosen over the notebook's mean freezing index and over showing both: design depth is the engineering need.) Governs R6.
+- **The design index is the mean plus 1.5 standard deviations (changed 2026-12-16, user-directed).** Both the design index section and this section first used the mean of the N coldest years (N = 2–5, default 3). UFC 3-130-01 (2026, paragraph 2-5.3) calls that the traditional method and directs the mean freezing index plus 1.5 times the standard deviation for pavement and foundation designs, so both sections now use it, for the thawing index too, and the Years averaged controls are gone. Sample standard deviation (n − 1) of the period's calendar-year values, per projection, then the ensemble median as before. At Fairbanks and Utqiagvik the baselines move under 0.5% and the projections 0–6% lower than with the mean of the 3 coldest. (user-directed — chosen over keeping the mean of the N coldest years and over offering both methods: align tightly with the UFCs.) Governs R2, R6.
 - **Same result layout as the design index section.** A baseline depth, median projected depths and a spread across models, computed per model and not from averaged inputs. (session-settled: user-directed — chosen over one number per scenario, as in the notebook, and over showing worked intermediate steps.) Governs R9, R11, R12, R13.
 - **Numeric input fields with the notebook's defaults.** (session-settled: user-directed — chosen over soil-type presets, which would need a sourced table of typical values, and over notebook-style sliders.) Governs R3, R4, R5.
 - **Inputs and outputs both follow the metric/imperial toggle.** The calculation itself runs in imperial. (session-settled: user-directed — chosen over imperial-only inputs and over an imperial-only section: consistency with the rest of the report.) Governs R14.
 - **Background on the Guidance page, with a short note in the section.** (session-settled: user-directed — chosen over a collapsible block in the section and over showing everything in the section.) Governs R16, R17.
 - **The temperature n-factor scales the departure from 32 °F.** The notebook computes n × MAAT on the °F scale, which gives different answers in different units and isn't physically meaningful. (session-settled: user-directed — chosen over porting the notebook as-is and over dropping the temperature n-factor: n-factors scale departures from freezing, as they do for freezing indices.) Governs R7.
-- **The section has its own Period and Years averaged controls.** It's far down the page from the design index section, so each section stands alone. (session-settled: user-directed — chosen over sharing the design index section's settings and over fixing N at 3.) Governs R2.
+- **The section has its own Period control.** It's far down the page from the design index section, so each section stands alone. (session-settled: user-directed — chosen over sharing the design index section's settings and over fixing N at 3. Its Years averaged control was removed on 2026-12-16 with the change to mean plus 1.5 standard deviations.) Governs R2.
 - **λ is solved numerically from the exact solution (changed 2026-12-16, user-directed).** First built with the closed form from Aldrich (1953) eq. 2-33, as in the notebook. That form is within about 2% at Fairbanks but overstates depth by 5–25% as α grows. The exact solution for equal frozen and unfrozen properties (λ = ξ√(2/μ), ξ the root of e^(−ξ²)/erf ξ − α·e^(−ξ²)/erfc ξ = √π·ξ/μ) reproduces the TM 5-852-6 figure 3-1 chart readings (0.89 and 0.508), so it replaces the closed form. Bisection on λ in (0, 1], with erf and erfcx written in frostDepth.js. Governs R8.
 - **One freezing season length is used for the baseline and for every projection.** This keeps the inputs simple. Warming shortens the season, so projected v_s is approximate, and the Guidance page states this limitation. Governs R3, R17.
 - **No rounding of intermediate values.** The notebook rounds L, c, α, μ and λ at each step. This section keeps full precision and rounds only for display, so results can differ slightly from the notebook even before the other deviations. Governs R8.
@@ -53,7 +54,7 @@ The report already shows a location's design freezing index, but frost depth is 
 **Placement and controls**
 
 - R1. The report gets a "Modified Berggren frost depth" section as its last section, after Hydrology and before the "About these data" block, with a matching entry in the report's contents list.
-- R2. The section has its own Period (the same 30-year presets plus custom, with the same minimum length) and Years averaged (N = 2–5) controls, with the same defaults as the design index section and independent of it.
+- R2. The section has its own Period control (the same 30-year presets plus custom, with the same minimum length), with the same default as the design index section and independent of it.
 
 **Inputs**
 
@@ -73,7 +74,7 @@ The report already shows a location's design freezing index, but frost depth is 
 
 **Calculation**
 
-- R6. For each model and scenario, the surface freezing index is n_FI × the model's design freezing index for the chosen period and N, using the design index section's definition.
+- R6. For each model and scenario, the surface freezing index is n_FI × the model's design freezing index for the chosen period, using the design index section's definition: the mean plus 1.5 standard deviations of the period's annual values.
 - R7. For each model, MAAT is the model's mean annual air temperature over the whole chosen period, and v_o = n_T × |MAAT − 32 °F|.
 - R8. Each depth follows the UFC 3-130-06 ModBerg steps with soil values in imperial units: L = 144·γd·w, c = γd·(0.17 + 0.75·w), v_s = nFI / d, α = v_o / v_s, μ = v_s·c / L, λ = ξ·√(2/μ) with ξ solved numerically (see the λ decision), and depth X = λ·√(48·k·nFI / L) in feet.
 - R9. Each scenario's projected depth is the median of the model depths. The historical baseline depth uses the 1980–2009 baseline freezing index and baseline MAAT with the same inputs.
@@ -139,7 +140,7 @@ The report already shows a location's design freezing index, but frost depth is 
 
 - KTD1. **MAAT is derived from the degree-day series: MAAT_y = 32 °F + (TI_y − FI_y) / days in year y.** When both indices are daily sums against 32 °F, their difference is the sum of (T − 32) over the year. This gives each of the 9 models, and the Daymet baseline, a temperature consistent with its own freezing index, with no new request. Leap years use 366 days. The period MAAT is the mean of the yearly values, computed for each model and scenario from that scenario's own series (R13 shows MAAT per model and scenario). The live check above shows Daymet-derived and CRU-TS baselines within 0.2 °F. The integer rounding of the API's degree days contributes under 0.01 °F. The rejected alternative was the `/temperature` endpoint: it has a different set of models, so it can't pair a temperature with each model's own freezing index (R7, R9), and it has no Daymet baseline. Governs R7, R9.
 - KTD2. **Both sections share one load of the degree-day series.** `useDesignIndex` caches the in-flight request per place, not only the finished result, so the design index and frost depth sections trigger one freezing and one thawing request between them. A failed load is evicted from the cache so "Try again" refetches. Each component instance keeps its own stale-response guard and its own `onScopeDispose`. The rejected alternative was letting each section fetch on its own, which would double the two largest degree-day requests on every report load. Governs R15.
-- KTD3. **The calculation lives in a framework-free module, `app/utils/frostDepth.js`, next to `designIndex.js`.** It takes the two series, the period, N and imperial inputs, and returns per-model and baseline results, ensemble stats and the change from baseline. It reuses `modelNames`, `modelDesignIndices`, `historicalDesignIndex`, `median`, `ensembleStats`, `PERIOD_PRESETS` and the baseline years from `designIndex.js`. It also uses `designIndex.js`'s private `periodValues` helper, which gets exported for this. A model is excluded with reason `incomplete` when either series lacks a year in the period. Keeping it pure follows the design index pattern, so `node --test` covers it directly. Governs R6–R10, R13.
+- KTD3. **The calculation lives in a framework-free module, `app/utils/frostDepth.js`, next to `designIndex.js`.** It takes the two series, the period and imperial inputs, and returns per-model and baseline results, ensemble stats and the change from baseline. It reuses `modelNames`, `modelDesignIndices`, `historicalDesignIndex`, `median`, `ensembleStats`, `PERIOD_PRESETS` and the baseline years from `designIndex.js`. It also uses `designIndex.js`'s private `periodValues` helper, which gets exported for this. A model is excluded with reason `incomplete` when either series lacks a year in the period. Keeping it pure follows the design index pattern, so `node --test` covers it directly. Governs R6–R10, R13.
 - KTD4. **Inputs are stored in imperial units, and the metric/imperial toggle only changes how they are shown and entered.**
   - **Conversion constants:** 1 lb/ft³ = 16.0185 kg/m³, 1 BTU/hr·ft·°F = 1.730735 W/m·K, 1 ft = 0.3048 m, and °F·days × 5/9 = °C·days.
   - **Field precision:** whole numbers for unit weight and days, one decimal for water content, two decimals for conductivity and the n-factors.
@@ -149,17 +150,17 @@ The report already shows a location's design freezing index, but frost depth is 
 - KTD5. **"No seasonal frost" means a surface freezing index ≤ 0.** That is the case where v_s = 0 and α can't be computed. Any positive index gives a finite, small depth. Models with no seasonal frost are left out of the median (AE3). When the baseline has no seasonal frost, the summary says so instead of giving a baseline depth, and there is no change from baseline to report. Governs R10, R11.
 - KTD6. **Depth display: 0.1 ft or 0.01 m, with absolute change in the same unit.** The percent change is left out when the baseline depth is under 1 ft (0.3048 m) or isn't available, which is the depth equivalent of the design index section's `NEAR_ZERO_HISTORICAL` rule. Governs R11, R13.
 - KTD7. **Inputs are local to the section.** They are component state: not in the store, not persisted, and not in the URL. The results come from the last snapshot in which every field was valid, so an invalid field holds the results (AE4) without any special-casing elsewhere. Governs R4, R5.
-- KTD8. **The chart axis stays still across periods and scenarios but follows the inputs.** Like `stableDomain`, the domain covers every model depth for both scenarios and every preset period, plus the baseline, and widens for a custom period, all at the current N and inputs. Changing a soil value is expected to rescale the axis. Governs R12.
+- KTD8. **The chart axis stays still across periods and scenarios but follows the inputs.** Like `stableDomain`, the domain covers every model depth for both scenarios and every preset period, plus the baseline, and widens for a custom period, all at the current inputs. Changing a soil value is expected to rescale the axis. Governs R12.
 - KTD9. **Section identity and wiring.** The section id is `frost-depth`, its contents label is "Modified Berggren frost depth", and it's present whenever the design index section is (both series in `/eds/all`). It reports its own data failure through a `failed` event handled the way `onDesignIndexFailed` is. The data panel reuses `<DataPanel dataset="degree-days">` with the freezing and thawing index downloads. Governs R1, R15.
 - KTD10. **The Guidance content is a new h2, "Modified Berggren frost depth", with the anchor `modified-berggren-frost-depth`, placed just before "References".** The method's seven references go in that section under its own heading, separate from the page's general references. The report section's note links to `/guidance#modified-berggren-frost-depth`. Governs R16, R17.
 
 ### High-Level Technical Design
 
-Data flow for one set of inputs. Every step is a plain function of its inputs, so the section's computed state is a single derivation from (series, period, N, valid inputs).
+Data flow for one set of inputs. Every step is a plain function of its inputs, so the section's computed state is a single derivation from (series, period, valid inputs).
 
 ```mermaid
 flowchart TB
-  A["/degree_days/freezing_index<br/>/degree_days/thawing_index<br/>(one shared load, KTD2)"] --> B["Per model and scenario:<br/>design FI for period and N (R6)<br/>MAAT = mean of 32 + (TI − FI) / days (KTD1, R7)"]
+  A["/degree_days/freezing_index<br/>/degree_days/thawing_index<br/>(one shared load, KTD2)"] --> B["Per model and scenario:<br/>design FI for period (R6)<br/>MAAT = mean of 32 + (TI − FI) / days (KTD1, R7)"]
   A --> C["Daymet 1980–2009:<br/>design FI and MAAT"]
   I["Valid input snapshot<br/>(imperial, KTD4, KTD7)"] --> D
   B --> D["ModBerg per model (R8)<br/>nFI ≤ 0 means no seasonal frost (KTD5)"]
@@ -174,7 +175,7 @@ Directional sketch of the per-model step, not an implementation spec:
 
 ```text
 for each model:
-  fi    = designFreezingIndex(model, scenario, period, N)    # null if incomplete
+  fi    = designFreezingIndex(model, scenario, period)       # mean + 1.5 sd; null if incomplete
   maat  = mean over years in period of 32 + (ti[y] - fi[y]) / daysIn(y)
   nFI   = n_FI * fi
   if nFI <= 0: result = no-seasonal-frost
@@ -197,7 +198,7 @@ for each model:
 
 ### U1. Frost depth calculation module
 
-**Goal:** A pure, tested module that turns the degree-day series, a period, N and imperial inputs into everything the section shows.
+**Goal:** A pure, tested module that turns the degree-day series, a period and imperial inputs into everything the section shows.
 
 **Requirements:** R3, R4, R6, R7, R8, R9, R10, R11, R13, R14; KTD1, KTD3, KTD4, KTD5, KTD6, KTD8. Covers AE1, AE2, AE3, AE5.
 
@@ -308,7 +309,7 @@ for each model:
 - Modify `tests/test-suite.spec.js`.
 
 **Approach:**
-1. **Section shell:** `<ReportSection id="frost-depth" title="Modified Berggren frost depth">`, then the R16 note with a link per KTD10, then the inputs, the Period and Years averaged controls (copied from `DesignIndex.vue`'s control block and its custom-period rules), the summary sentence, `EnsembleRangePlot`, the exclusion note, "Show the numbers", and `<DataPanel dataset="degree-days">` (KTD9).
+1. **Section shell:** `<ReportSection id="frost-depth" title="Modified Berggren frost depth">`, then the R16 note with a link per KTD10, then the inputs, the Period control (copied from `DesignIndex.vue`'s control block and its custom-period rules), the summary sentence, `EnsembleRangePlot`, the exclusion note, "Show the numbers", and `<DataPanel dataset="degree-days">` (KTD9).
 2. **Inputs:**
    - One labeled `<input type="number">` per row of U1's input table, each with its help note and a unit suffix taken from `useUnitLabels` plus the new unit kinds.
    - A field-level message with `aria-describedby`, and `aria-invalid` when the value fails the range check (R4). Results recompute on every input event that leaves all fields valid (R5), but a field's message appears only when the field loses focus. Typing "100" therefore doesn't flash a range error at "1" and "10" against the 20 lb/ft³ minimum.
@@ -325,7 +326,7 @@ for each model:
 
 **Test scenarios:**
 - The section is last: its contents entry follows Hydrology, and the section sits before "About these data".
-- Defaults show: Period 2030–2059, Years averaged 3, and the six fields with R3's defaults and imperial units.
+- Defaults show: Period 2030–2059 and the six fields with R3's defaults and imperial units.
 - The summary sentence gives the baseline depth and each scenario's median depth and change, matching depths computed by hand from the fixture.
 - Changing water content from 15 to 20 updates the median depth with no button press.
 - Covers AE4. Clearing water content and moving focus away shows a field message and leaves the summary and table showing the previous values. Entering 60 does the same. Fixing the value recomputes.

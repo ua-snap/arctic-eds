@@ -70,6 +70,16 @@
       <ul class="frost-depth-equations">
         <li>
           <math>
+            <mi>F</mi>
+            <mo>=</mo>
+            <mover><mi>F</mi><mo stretchy="true">&#x2015;</mo></mover>
+            <mo>+</mo>
+            <mn>1.5</mn>
+            <mi>s</mi>
+          </math>
+        </li>
+        <li>
+          <math>
             <mi>n</mi>
             <mi>F</mi>
             <mo>=</mo>
@@ -248,7 +258,12 @@
       </ul>
       <p>
         where <math><mi>F</mi></math> is the design freezing index (°F·days),
-        the mean freezing index of the {{ years }} coldest years in the period;
+        from the mean
+        <math
+          ><mover><mi>F</mi><mo stretchy="true">&#x2015;</mo></mover></math
+        >
+        and standard deviation <math><mi>s</mi></math> of the annual freezing
+        indices in the period;
         <math
           ><msub><mi>T</mi><mi mathvariant="normal">m</mi></msub></math
         >
@@ -288,7 +303,11 @@
             <th scope="row" class="has-text-weight-normal">
               <template v-if="step.label">{{ step.label }}, </template>
               <math>
-                <template v-if="step.sub">
+                <mover v-if="step.bar">
+                  <mi>{{ step.symbol }}</mi>
+                  <mo stretchy="true">&#x2015;</mo>
+                </mover>
+                <template v-else-if="step.sub">
                   <msub>
                     <mi>{{ step.symbol }}</mi>
                     <mi mathvariant="normal">{{ step.sub }}</mi>
@@ -326,12 +345,23 @@ defineProps({
   columns: Array,
   notes: Array,
   caption: String,
-  // How many of the coldest years the design freezing index averages.
-  years: Number,
 })
 
 // The table's rows, in the order of the equations above it.
 const STEPS = [
+  {
+    key: 'fimean',
+    label: 'Mean freezing index',
+    symbol: 'F',
+    bar: true,
+    unit: '°F·days',
+  },
+  {
+    key: 'fisd',
+    label: 'Standard deviation',
+    symbol: 's',
+    unit: '°F·days',
+  },
   { key: 'fi', label: 'Design freezing index', symbol: 'F', unit: '°F·days' },
   {
     key: 'nfi',

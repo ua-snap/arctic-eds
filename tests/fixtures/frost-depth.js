@@ -1,7 +1,7 @@
 // Handmade degree-day series for the frost depth section, shaped like the
 // API's JSON response (see degree-days.js). Every year of a series has the
-// same value, so any period and number of years averaged gives the same
-// design freezing index. Each year's thawing index is the freezing index
+// same value, so any period gives the same design freezing index: with no
+// spread from year to year, it's that value. Each year's thawing index is the freezing index
 // less a whole number of degrees per day of that year, which makes the mean
 // annual air temperature (32 °F + (thawing − freezing) ÷ days) a round
 // number: 25 °F for the models and 23 °F for the Daymet baseline.

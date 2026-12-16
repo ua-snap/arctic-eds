@@ -84,14 +84,6 @@
           </select>
         </label>
       </template>
-      <label class="chart-select">
-        <span>Coldest years in design freezing index</span>
-        <select v-model.number="n" class="frost-depth-n">
-          <option v-for="count in counts" :key="count" :value="count">
-            {{ count }}
-          </option>
-        </select>
-      </label>
     </div>
     <p v-if="periodKey === 'custom'" class="chart-note">
       Custom periods are at least {{ MIN_YEARS }} years long. A best practice
@@ -148,7 +140,7 @@
         <table class="table is-narrow">
           <caption>
             {{
-              `${periodText} design frost depth, ${depthUnit}, from each projection’s design freezing index: the mean of its ${n} coldest years`
+              `${periodText} design frost depth, ${depthUnit}, from each projection’s design freezing index: the mean plus 1.5 standard deviations of its annual freezing indices`
             }}
           </caption>
           <thead>
@@ -208,7 +200,6 @@
         :columns="calculation.columns"
         :notes="calculation.notes"
         :caption="stepsCaption"
-        :years="n"
       />
     </template>
 
@@ -258,8 +249,6 @@ const scenarios = [
 const FIRST_YEAR = 2018
 const LAST_YEAR = 2099
 const MIN_YEARS = 10
-const MIN_N = 2
-const MAX_N = 5
 
 const baselineText = `${BASELINE_START}–${BASELINE_END}`
 
@@ -366,8 +355,7 @@ const inputsUsed = computed(() => {
   )
 })
 
-// Period and years averaged, as in the design index section but separate
-// from it.
+// Period, as in the design index section but separate from it.
 
 const range = (start, end) =>
   Array.from({ length: end - start + 1 }, (_, i) => start + i)
@@ -375,7 +363,6 @@ const range = (start, end) =>
 const periodKey = ref('2030-2059')
 const customStart = ref(2030)
 const customEnd = ref(2059)
-const n = ref(3)
 
 const periodOptions = [
   ...PERIOD_PRESETS.map(([start, end]) => ({
@@ -410,8 +397,6 @@ watch(customStart, start => {
     customEnd.value = start + MIN_YEARS - 1
   }
 })
-
-const counts = range(MIN_N, MAX_N)
 
 const periodText = computed(() => `${period.value.start}–${period.value.end}`)
 const stepsCaption = computed(() => `Step by step, ${periodText.value}`)
@@ -468,7 +453,6 @@ const views = computed(() => {
         scenario: sc.key,
         start: period.value.start,
         end: period.value.end,
-        n: n.value,
       },
       inputs.value
     )
@@ -513,11 +497,13 @@ const nearZero = computed(() =>
 const plain = (value, digits) =>
   value.toLocaleString('en-US', { maximumFractionDigits: digits })
 
-function calculationCells(freezingIndex, maat) {
+function calculationCells({ freezingMean, freezingSd, freezingIndex, maat }) {
   const d = modBergDepth(freezingIndex, maat, inputs.value)
   const cell = (value, digits) =>
     value === undefined ? '—' : formatNumber(value, digits)
   return [
+    cell(freezingMean, 0),
+    cell(freezingSd, 0),
     cell(freezingIndex, 0),
     cell(d.nFI, 0),
     cell(maat, 1),
@@ -551,7 +537,7 @@ const calculation = computed(() => {
       key: 'historical',
       label: 'Historical baseline',
       detail: `(${baselineText})`,
-      cells: calculationCells(base.freezingIndex, base.maat),
+      cells: calculationCells(base),
     })
   }
   for (const sc of views.value) {
@@ -566,7 +552,7 @@ const calculation = computed(() => {
           middle.length === 1
             ? 'median'
             : `middle two, ${k === 0 ? 'shallower' : 'deeper'}`,
-        cells: calculationCells(m.freezingIndex, m.maat),
+        cells: calculationCells(m),
       })
     })
     if (middle.length === 2) {

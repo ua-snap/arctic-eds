@@ -704,8 +704,8 @@ test.describe('Design freezing and thawing index', () => {
       page.locator('.report-toc li:has(a[href="#temperature-indices"]) + li a')
     ).toHaveAttribute('href', '#design-index')
 
-    // Both scenarios are shown, so there's no scenario to choose. Inputs
-    // default to 2030-2059 and 3 extreme years.
+    // Both scenarios are shown, so there's no scenario to choose. The period
+    // defaults to 2030-2059.
     await expect(section(page).getByRole('radio')).toHaveCount(0)
     await expect(section(page).getByLabel('Period')).toHaveValue('2030-2059')
     await expect(
@@ -718,15 +718,17 @@ test.describe('Design freezing and thawing index', () => {
       '2070–2099',
       'Custom',
     ])
-    await expect(section(page).getByLabel('Years averaged')).toHaveValue('3')
+    // The design index is the mean plus 1.5 standard deviations, so there's
+    // no number of years to choose.
+    await expect(section(page).getByLabel('Years averaged')).toHaveCount(0)
     // A 30-year period needs no note about its length.
     await expect(
       section(page).locator('.design-index-period-note')
     ).toHaveCount(0)
 
     // Freezing: model design indices 1,100 ... 1,900, median 1,500. Daymet
-    // 1980-2009: 1,300, 1,200, 1,100 -> 1,200 (the 9,000 in 2012 is outside
-    // the baseline). Change +300, +25%.
+    // 1980-2009: 1,200 (the 9,000 in 2012 is outside the baseline). Change
+    // +300, +25%.
     await expect(projected(page, 'freezing')).toHaveText('1,500')
     await expect(baseline(page, 'freezing')).toHaveText('1,200')
     await expect(change(page, 'freezing')).toHaveText('+300')
@@ -909,12 +911,8 @@ test.describe('Design freezing and thawing index', () => {
     )
   })
 
-  test('A custom period is at least 10 years, and 2 to 5 are averaged', async ({
-    page,
-  }) => {
+  test('A custom period is at least 10 years', async ({ page }) => {
     await openSection(page)
-    const n = section(page).getByLabel('Years averaged')
-    await expect(n.locator('option')).toHaveText(['2', '3', '4', '5'])
     await expect(section(page).locator('.design-index-min-note')).toHaveCount(0)
 
     await section(page).getByLabel('Period').selectOption('custom')
@@ -1001,7 +999,7 @@ test.describe('Design freezing and thawing index', () => {
     await showNumbers(page)
     const table = results(page, 'freezing')
     await expect(table.locator('caption')).toHaveText(
-      '2030–2059 design freezing index, °F·days: mean of the 3 most extreme years per projection'
+      '2030–2059 design freezing index, °F·days: mean plus 1.5 standard deviations of each projection’s annual values'
     )
     // Only the ensemble statistics and the baseline: no row per model.
     await expect(table.locator('[data-model]')).toHaveCount(0)
@@ -1045,6 +1043,10 @@ test.describe('Design freezing and thawing index', () => {
     await method.locator('summary').click()
     await expect(method).toContainText('calendar year')
     await expect(method).toContainText('every projection is weighted equally')
+    await expect(method).toContainText(
+      'the mean of the annual values plus 1.5 times their standard deviation'
+    )
+    await expect(method).toContainText('UFC 3-130-01 (2026)')
   })
 
   test('A narrow screen stacks the plots without side-scrolling', async ({
@@ -1154,7 +1156,7 @@ test.describe('Guidance: Modified Berggren frost depth', () => {
     await expect(heading).toBeInViewport()
 
     const references = page.locator('.frost-depth-references > p')
-    await expect(references).toHaveCount(8)
+    await expect(references).toHaveCount(9)
     await expect(
       references.locator('a', { hasText: 'ufc_3_130_06_2004.pdf' })
     ).toHaveAttribute(
@@ -1164,6 +1166,12 @@ test.describe('Guidance: Modified Berggren frost depth', () => {
     await expect(
       references.filter({ hasText: 'UFC 3-130-03, version September 30, 2026' })
     ).toHaveCount(1)
+    await expect(
+      references.filter({ hasText: 'UFC 3-130-01, version July 31, 2026' })
+    ).toHaveCount(1)
+    await expect(page.locator('.content.prose')).toContainText(
+      'The design freezing index is the mean annual freezing index plus 1.5 times its standard deviation'
+    )
   })
 })
 
@@ -1242,7 +1250,9 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(section(page).locator('.frost-depth-period')).toHaveValue(
       '2030-2059'
     )
-    await expect(section(page).locator('.frost-depth-n')).toHaveValue('3')
+    // No number of coldest years to choose: the design freezing index is the
+    // mean plus 1.5 standard deviations.
+    await expect(section(page).locator('.frost-depth-n')).toHaveCount(0)
     const defaults = {
       dryUnitWeight: ['100', 'lb/ft³'],
       waterContent: ['15', '%'],
@@ -1422,9 +1432,17 @@ test.describe('Modified Berggren frost depth', () => {
         /Future extremes\s*median$/,
       ]
     )
+    await expect(
+      calculation(page)
+        .locator('.frost-depth-equations:not(.frost-depth-soil-terms) li')
+        .first()
+    ).toHaveText(/^\s*F\s*=\s*F\s*―\s*\+\s*1\.5\s*s\s*$/)
     // Daymet: 4,500 °F·days and 23 °F. The RCP 4.5 median model: 4,000 and
-    // 25 °F. The RCP 8.5 median model: 3,000 and 25 °F.
+    // 25 °F. The RCP 8.5 median model: 3,000 and 25 °F. Every year of a
+    // series is the same, so there's no spread.
     const expected = {
+      fimean: ['4,500', '4,000', '3,000'],
+      fisd: ['0', '0', '0'],
       fi: ['4,500', '4,000', '3,000'],
       nfi: ['3,375', '3,000', '2,250'],
       maat: ['23.0', '25.0', '25.0'],

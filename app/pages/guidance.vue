@@ -258,7 +258,11 @@
         soil&rsquo;s dry unit weight, water content and average thermal
         conductivity, the length of the freezing season, and the n-factors that
         convert air values to ground surface values. The report supplies the
-        freezing index and mean annual air temperature for the place.
+        design freezing index and mean annual air temperature for the place. The
+        design freezing index is the mean annual freezing index plus 1.5 times
+        its standard deviation, the method
+        <span class="is-nowrap">UFC 3-130-01</span> (2026) directs for pavement
+        and foundation design.
       </p>
       <h3>Assumptions</h3>
       <ul>
@@ -372,6 +376,15 @@
           <a
             href="https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf"
             >https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf</a
+          >
+        </p>
+        <p>
+          U.S. Department of Defense. (2026).
+          <i>Arctic and subarctic engineering</i>
+          (<span class="is-nowrap">UFC 3-130-01</span>, version July 31, 2026).
+          Unified Facilities Criteria.
+          <a href="https://www.wbdg.org/dod/ufc/ufc-3-130-01"
+            >https://www.wbdg.org/dod/ufc/ufc-3-130-01</a
           >
         </p>
         <p>
