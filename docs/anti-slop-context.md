@@ -40,6 +40,11 @@ scripts; this file holds only what is specific to this site. Date changes.
 - **Family:** IBM Plex Sans. Barlow 900 is only the wordmark
   (`.is-family-secondary`). Numbers use `tabular-nums`, not a monospace
   face.
+- **Equations** are MathML, set in the system math font (STIX Two Math
+  on macOS, Cambria Math on Windows) at the text's size, one to a line
+  on the text's left edge, split at their equals signs so they wrap on
+  phones. Symbols in table row headers carry a name too ("Thermal ratio,
+  α"), since axe doesn't read MathML text. (2026-12-16)
 - **No grey text.** Everything is in the ink color; the one exception is
   input placeholders (6.2:1). (2026-12-08)
 - **Line length:** 65ch, set once in `app/assets/scss/main.scss` on `p`,

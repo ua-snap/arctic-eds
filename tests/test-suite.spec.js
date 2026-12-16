@@ -1404,12 +1404,15 @@ test.describe('Modified Berggren frost depth', () => {
 
     await expect(
       calculation(page).locator('.frost-depth-soil-terms li')
-    ).toHaveText([/=\s+2,160\s+BTU\/ft³\s*$/, /=\s+28\.25\s+BTU\/ft³·°F\s*$/])
+    ).toHaveText([
+      /=\s*2,160\s*BTU\/ft³\s*$/,
+      /=\s*28\.25\s*BTU\/\(ft³·°F\)\s*$/,
+    ])
     await expect(calculation(page).locator('thead th[data-column]')).toHaveText(
       [
         /Historical baseline\s*\(1980–2009\)/,
-        /Moderate warming\s*median, GFDL-ESM2M/,
-        /Future extremes\s*median, GFDL-ESM2M/,
+        /Moderate warming\s*median$/,
+        /Future extremes\s*median$/,
       ]
     )
     // Daymet: 4,500 °F·days and 23 °F. The RCP 4.5 median model: 4,000 and
@@ -1448,9 +1451,9 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(calculation(page).locator('thead th[data-column]')).toHaveText(
       [
         /Historical baseline/,
-        /Moderate warming\s*middle two, GFDL-ESM2M/,
-        /Moderate warming\s*middle two, inmcm4/,
-        /Future extremes\s*median, GFDL-ESM2M/,
+        /Moderate warming\s*middle two, shallower$/,
+        /Moderate warming\s*middle two, deeper$/,
+        /Future extremes\s*median$/,
       ]
     )
     await expect(stepCells(page, 'depth')).toHaveText([

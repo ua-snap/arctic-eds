@@ -203,103 +203,12 @@
         </table>
       </div>
 
-      <details class="chart-table frost-depth-calculation">
-        <summary class="has-text-weight-semibold">Show the calculation</summary>
-        <div class="frost-depth-calculation-text">
-          <p>
-            The calculation follows UFC 3-130-06 in imperial units. The soil
-            terms depend only on the inputs, so they are the same for every
-            projection:
-          </p>
-          <ul class="frost-depth-soil-terms">
-            <li>
-              Latent heat, L = 144 × γ<sub>d</sub> × w = 144 ×
-              {{ calculation.soil.weight }} × {{ calculation.soil.w }} =
-              {{ calculation.soil.L }}&nbsp;BTU/ft³
-            </li>
-            <li>
-              Heat capacity, c = γ<sub>d</sub> × (0.17 + 0.75w) =
-              {{ calculation.soil.weight }} × (0.17 + 0.75 ×
-              {{ calculation.soil.w }}) =
-              {{ calculation.soil.c }}&nbsp;BTU/ft³·°F
-            </li>
-          </ul>
-          <p>Then, for each projection:</p>
-          <ul>
-            <li>
-              Surface freezing index, nF = {{ calculation.soil.nFreezing }} ×
-              design freezing index
-            </li>
-            <li>
-              v<sub>s</sub> = nF ÷ {{ calculation.soil.days }} days, the
-              freezing season length
-            </li>
-            <li>
-              v<sub>o</sub> = {{ calculation.soil.nTemperature }} × |mean annual
-              air temperature − 32|
-            </li>
-            <li>
-              α = v<sub>o</sub> ÷ v<sub>s</sub>, and μ = v<sub>s</sub> × c ÷ L
-            </li>
-            <li>λ = 1 / √(1 + μ(α + 0.5))</li>
-            <li>
-              Depth = λ × √(48 × {{ calculation.soil.k }} × nF ÷ L), with
-              thermal conductivity in BTU/hr·ft·°F
-            </li>
-          </ul>
-        </div>
-        <div v-scroll-region class="table-container frost-depth-steps">
-          <table class="table is-narrow">
-            <caption>
-              {{
-                stepsCaption
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col"><span class="is-sr-only">Step</span></th>
-                <th
-                  v-for="col in calculation.columns"
-                  :key="col.key"
-                  scope="col"
-                  class="has-text-right"
-                  :data-column="col.key"
-                >
-                  {{ col.label }}<br />{{ col.detail }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="(step, r) in STEPS"
-                :key="step.key"
-                :data-step="step.key"
-              >
-                <th scope="row" class="has-text-weight-normal">
-                  <template v-if="step.sub"
-                    >{{ step.symbol }}<sub>{{ step.sub }}</sub></template
-                  ><template v-else>{{ step.label }}</template
-                  ><template v-if="step.unit"> ({{ step.unit }})</template>
-                </th>
-                <td
-                  v-for="col in calculation.columns"
-                  :key="col.key"
-                  class="has-text-right"
-                >
-                  {{ col.cells[r] }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p
-          v-for="note in calculation.notes"
-          :key="note"
-          class="chart-note frost-depth-calculation-note"
-        >
-          {{ note }}
-        </p>
-      </details>
+      <FrostDepthCalculation
+        :soil="calculation.soil"
+        :columns="calculation.columns"
+        :notes="calculation.notes"
+        :caption="stepsCaption"
+      />
     </template>
 
     <template #panel>
@@ -313,6 +222,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
+import FrostDepthCalculation from '~/components/reports/FrostDepthCalculation'
 import { formatNumber, formatSigned } from '~/utils/chart'
 import { useDesignIndex } from '~/composables/useDesignIndex'
 import {
@@ -600,19 +510,6 @@ const nearZero = computed(() =>
 const plain = (value, digits) =>
   value.toLocaleString('en-US', { maximumFractionDigits: digits })
 
-// The table's rows, in the order of the steps above it.
-const STEPS = [
-  { key: 'fi', label: 'Design freezing index', unit: '°F·days' },
-  { key: 'nfi', label: 'Surface freezing index, nF', unit: '°F·days' },
-  { key: 'maat', label: 'Mean annual air temperature', unit: '°F' },
-  { key: 'vs', symbol: 'v', sub: 's', unit: '°F' },
-  { key: 'vo', symbol: 'v', sub: 'o', unit: '°F' },
-  { key: 'alpha', label: 'α' },
-  { key: 'mu', label: 'μ' },
-  { key: 'lambda', label: 'λ' },
-  { key: 'depth', label: 'Depth', unit: 'ft' },
-]
-
 function calculationCells(freezingIndex, maat) {
   const d = modBergDepth(freezingIndex, maat, inputs.value)
   const cell = (value, digits) =>
@@ -656,15 +553,19 @@ const calculation = computed(() => {
   }
   for (const sc of views.value) {
     const middle = medianModels(sc.result.models)
-    for (const m of middle) {
+    middle.forEach((m, k) => {
       columns.push({
         key: `${sc.key}-${m.model}`,
         label: sc.label,
+        // The model names are left out: the scenario and its place in the
+        // ensemble are what matter here.
         detail:
-          middle.length === 1 ? `median, ${m.model}` : `middle two, ${m.model}`,
+          middle.length === 1
+            ? 'median'
+            : `middle two, ${k === 0 ? 'shallower' : 'deeper'}`,
         cells: calculationCells(m.freezingIndex, m.maat),
       })
-    }
+    })
     if (middle.length === 2) {
       notes.push(
         `${sc.label}: with an even number of projections, the median, ` +
