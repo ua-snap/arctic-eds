@@ -159,15 +159,23 @@ export function checkInput(input, raw, units) {
   return { value: fromDisplayUnits(input.kind, value, units) }
 }
 
+// The soil's volumetric latent heat L (BTU/ft³) and volumetric heat
+// capacity c (BTU/ft³·°F), which depend only on the inputs.
+export function soilTerms(inputs) {
+  const w = inputs.waterContent / 100
+  return {
+    L: 144 * inputs.dryUnitWeight * w,
+    c: inputs.dryUnitWeight * (0.17 + 0.75 * w),
+  }
+}
+
 // One depth (ft) from a design freezing index (°F·days), a MAAT (°F) and
 // the inputs. A surface freezing index of zero or less means no seasonal
 // frost. The intermediate values are returned too.
 export function modBergDepth(freezingIndex, maat, inputs) {
   const nFI = inputs.nFreezing * freezingIndex
   if (nFI <= 0) return { value: null, nFI, reason: 'no-seasonal-frost' }
-  const w = inputs.waterContent / 100
-  const L = 144 * inputs.dryUnitWeight * w
-  const c = inputs.dryUnitWeight * (0.17 + 0.75 * w)
+  const { L, c } = soilTerms(inputs)
   const vs = nFI / inputs.seasonLength
   // The n-factor scales the departure from freezing, not the temperature.
   const vo = inputs.nTemperature * Math.abs(maat - 32)
@@ -252,6 +260,18 @@ function historicalDepth({ freezing, thawing }, n, inputs) {
     maat: maat.value,
     ...depthFrom(fi, maat, inputs),
   }
+}
+
+// The models whose depths make the median, shallowest first: the middle
+// one of an odd count, or the middle two of an even count, whose mean is
+// the median. Models without a depth are left out, as in the median.
+export function medianModels(models) {
+  const used = models
+    .filter(m => m.value !== null)
+    .sort((a, b) => a.value - b.value)
+  if (used.length === 0) return []
+  const mid = Math.floor(used.length / 2)
+  return used.length % 2 ? [used[mid]] : [used[mid - 1], used[mid]]
 }
 
 export function depthChange(value, historical) {

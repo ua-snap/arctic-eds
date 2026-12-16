@@ -558,7 +558,8 @@ svg.chart {
 // darker rule with space above, so the group heading reads apart from the
 // statistics under it.
 .design-index-results,
-.frost-depth-results {
+.frost-depth-results,
+.frost-depth-steps {
   caption {
     text-align: left;
   }
@@ -638,6 +639,26 @@ svg.chart {
 
   p + p {
     margin-top: 0.6rem;
+  }
+}
+// The steps sit on the text's left edge, one to a line, without bullets.
+.frost-depth-calculation-text {
+  margin-top: 0.75rem;
+  font-variant-numeric: tabular-nums;
+
+  ul {
+    margin: 0.5rem 0 0.75rem;
+  }
+  li + li {
+    margin-top: 0.35rem;
+  }
+}
+.frost-depth-steps {
+  font-variant-numeric: tabular-nums;
+
+  // Each column heading keeps to two lines: the scenario, then the model.
+  thead th {
+    white-space: nowrap;
   }
 }
 

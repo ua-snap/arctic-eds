@@ -1188,6 +1188,9 @@ test.describe('Modified Berggren frost depth', () => {
     )
   const scenarioHeading = (page, index) =>
     section(page).locator('tbody.scenario-heading th').nth(index)
+  const calculation = page => section(page).locator('.frost-depth-calculation')
+  const stepCells = (page, step) =>
+    calculation(page).locator(`tr[data-step="${step}"] td`)
   const tocLink = page => page.locator('.report-toc a[href="#frost-depth"]')
   const designIndexToc = page =>
     page.locator('.report-toc a[href="#design-index"]')
@@ -1390,6 +1393,77 @@ test.describe('Modified Berggren frost depth', () => {
       '−0.09',
       '−4%',
     ])
+  })
+
+  test('The calculation shows each step for the baseline and the medians', async ({
+    page,
+  }) => {
+    await openSection(page)
+    await expect(calculation(page).locator('table')).toBeHidden()
+    await calculation(page).locator('summary').click()
+
+    await expect(
+      calculation(page).locator('.frost-depth-soil-terms li')
+    ).toHaveText([/=\s+2,160\s+BTU\/ft³\s*$/, /=\s+28\.25\s+BTU\/ft³·°F\s*$/])
+    await expect(calculation(page).locator('thead th[data-column]')).toHaveText(
+      [
+        /Historical baseline\s*\(1980–2009\)/,
+        /Moderate warming\s*median, GFDL-ESM2M/,
+        /Future extremes\s*median, GFDL-ESM2M/,
+      ]
+    )
+    // Daymet: 4,500 °F·days and 23 °F. The RCP 4.5 median model: 4,000 and
+    // 25 °F. The RCP 8.5 median model: 3,000 and 25 °F.
+    const expected = {
+      fi: ['4,500', '4,000', '3,000'],
+      nfi: ['3,375', '3,000', '2,250'],
+      maat: ['23.0', '25.0', '25.0'],
+      vs: ['16.88', '15.00', '11.25'],
+      vo: ['9.00', '7.00', '7.00'],
+      alpha: ['0.533', '0.467', '0.622'],
+      mu: ['0.221', '0.196', '0.147'],
+      lambda: ['0.902', '0.917', '0.926'],
+      depth: ['6.90', '6.61', '5.79'],
+    }
+    for (const [step, cells] of Object.entries(expected)) {
+      await expect(stepCells(page, step)).toHaveText(cells)
+    }
+    await expect(
+      calculation(page).locator('.frost-depth-calculation-note')
+    ).toHaveCount(0)
+
+    // Imperial whatever the units, as UFC 3-130-06 is.
+    await page.getByRole('radio', { name: 'Metric' }).click()
+    await expect(stepCells(page, 'depth')).toHaveText(expected.depth)
+  })
+
+  test('With an even count, the calculation shows the middle two', async ({
+    page,
+  }) => {
+    await openSection(page, { thawing: frostThawingIncomplete })
+    await calculation(page).locator('summary').click()
+
+    // CCSM4 is out under RCP 4.5, so 8 models remain: the middle two have
+    // 4,000 and 4,100 °F·days, 6.61 and 6.69 ft.
+    await expect(calculation(page).locator('thead th[data-column]')).toHaveText(
+      [
+        /Historical baseline/,
+        /Moderate warming\s*middle two, GFDL-ESM2M/,
+        /Moderate warming\s*middle two, inmcm4/,
+        /Future extremes\s*median, GFDL-ESM2M/,
+      ]
+    )
+    await expect(stepCells(page, 'depth')).toHaveText([
+      '6.90',
+      '6.61',
+      '6.69',
+      '5.79',
+    ])
+    await expect(
+      calculation(page).locator('.frost-depth-calculation-note')
+    ).toHaveText(
+      'Moderate warming: with an even number of projections, the median, 6.65 ft, is the mean of the middle two depths.'
+    )
   })
 
   test('A model missing a year is named and left out', async ({ page }) => {

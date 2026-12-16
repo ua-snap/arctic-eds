@@ -14,8 +14,10 @@ import {
   frostDepthReasonText,
   frostDepthResult,
   fromDisplayUnits,
+  medianModels,
   modBergDepth,
   periodMaat,
+  soilTerms,
   toDisplayUnits,
   toMeters,
 } from '../../app/utils/frostDepth.js'
@@ -168,6 +170,30 @@ test('worked depth: design freezing index 4000, MAAT 25 °F', () => {
   close(d.lambda, 0.922, 0.001)
   assert.equal(d.value.toFixed(2), '6.65')
   assert.equal(toMeters(d.value).toFixed(2), '2.03')
+})
+
+test('the soil terms are the ones the depth uses', () => {
+  const { L, c } = soilTerms(worked)
+  close(L, 2160)
+  close(c, 28.25)
+  const d = modBergDepth(4000, 25, worked)
+  assert.equal(d.L, L)
+  assert.equal(d.c, c)
+})
+
+test('the median comes from the middle model, or the middle two', () => {
+  const m = (model, value) => ({ model, value })
+  const odd = [m('a', 3), m('b', 1), m('c', null), m('d', 2)]
+  assert.deepEqual(
+    medianModels(odd).map(x => x.model),
+    ['d']
+  )
+  const even = [m('a', 4), m('b', 1), m('c', 3), m('d', 2)]
+  assert.deepEqual(
+    medianModels(even).map(x => x.model),
+    ['d', 'c']
+  )
+  assert.deepEqual(medianModels([m('a', null)]), [])
 })
 
 test('inputs entered in metric give the same depth, apart from rounding', () => {

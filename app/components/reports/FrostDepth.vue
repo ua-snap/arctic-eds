@@ -202,6 +202,104 @@
           </tbody>
         </table>
       </div>
+
+      <details class="chart-table frost-depth-calculation">
+        <summary class="has-text-weight-semibold">Show the calculation</summary>
+        <div class="frost-depth-calculation-text">
+          <p>
+            The calculation follows UFC 3-130-06 in imperial units. The soil
+            terms depend only on the inputs, so they are the same for every
+            projection:
+          </p>
+          <ul class="frost-depth-soil-terms">
+            <li>
+              Latent heat, L = 144 × γ<sub>d</sub> × w = 144 ×
+              {{ calculation.soil.weight }} × {{ calculation.soil.w }} =
+              {{ calculation.soil.L }}&nbsp;BTU/ft³
+            </li>
+            <li>
+              Heat capacity, c = γ<sub>d</sub> × (0.17 + 0.75w) =
+              {{ calculation.soil.weight }} × (0.17 + 0.75 ×
+              {{ calculation.soil.w }}) =
+              {{ calculation.soil.c }}&nbsp;BTU/ft³·°F
+            </li>
+          </ul>
+          <p>Then, for each projection:</p>
+          <ul>
+            <li>
+              Surface freezing index, nF = {{ calculation.soil.nFreezing }} ×
+              design freezing index
+            </li>
+            <li>
+              v<sub>s</sub> = nF ÷ {{ calculation.soil.days }} days, the
+              freezing season length
+            </li>
+            <li>
+              v<sub>o</sub> = {{ calculation.soil.nTemperature }} × |mean annual
+              air temperature − 32|
+            </li>
+            <li>
+              α = v<sub>o</sub> ÷ v<sub>s</sub>, and μ = v<sub>s</sub> × c ÷ L
+            </li>
+            <li>λ = 1 / √(1 + μ(α + 0.5))</li>
+            <li>
+              Depth = λ × √(48 × {{ calculation.soil.k }} × nF ÷ L), with
+              thermal conductivity in BTU/hr·ft·°F
+            </li>
+          </ul>
+        </div>
+        <div v-scroll-region class="table-container frost-depth-steps">
+          <table class="table is-narrow">
+            <caption>
+              {{
+                stepsCaption
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col"><span class="is-sr-only">Step</span></th>
+                <th
+                  v-for="col in calculation.columns"
+                  :key="col.key"
+                  scope="col"
+                  class="has-text-right"
+                  :data-column="col.key"
+                >
+                  {{ col.label }}<br />{{ col.detail }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(step, r) in STEPS"
+                :key="step.key"
+                :data-step="step.key"
+              >
+                <th scope="row" class="has-text-weight-normal">
+                  <template v-if="step.sub"
+                    >{{ step.symbol }}<sub>{{ step.sub }}</sub></template
+                  ><template v-else>{{ step.label }}</template
+                  ><template v-if="step.unit"> ({{ step.unit }})</template>
+                </th>
+                <td
+                  v-for="col in calculation.columns"
+                  :key="col.key"
+                  class="has-text-right"
+                >
+                  {{ col.cells[r] }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p
+          v-for="note in calculation.notes"
+          :key="note"
+          class="chart-note frost-depth-calculation-note"
+        >
+          {{ note }}
+        </p>
+      </details>
     </template>
 
     <template #panel>
@@ -232,6 +330,9 @@ import {
   displayValue,
   frostDepthReasonText,
   frostDepthResult,
+  medianModels,
+  modBergDepth,
+  soilTerms,
   toMeters,
 } from '~/utils/frostDepth'
 
@@ -400,6 +501,7 @@ watch(customStart, start => {
 const counts = range(MIN_N, MAX_N)
 
 const periodText = computed(() => `${period.value.start}–${period.value.end}`)
+const stepsCaption = computed(() => `Step by step, ${periodText.value}`)
 
 // Display: depths to 0.1 ft or 0.01 m, freezing indices as whole degree
 // days, temperatures to 0.1°.
@@ -489,6 +591,90 @@ const nearZero = computed(() =>
       sc.result.change.percent === null
   )
 )
+
+// The calculation, step by step, for the baseline and each scenario's
+// median projection. Always in imperial units: the UFC 3-130-06 constants
+// (144 and 48) assume them.
+
+// Up to `digits` decimals, without trailing zeros: 0.15, not 0.150.
+const plain = (value, digits) =>
+  value.toLocaleString('en-US', { maximumFractionDigits: digits })
+
+// The table's rows, in the order of the steps above it.
+const STEPS = [
+  { key: 'fi', label: 'Design freezing index', unit: '°F·days' },
+  { key: 'nfi', label: 'Surface freezing index, nF', unit: '°F·days' },
+  { key: 'maat', label: 'Mean annual air temperature', unit: '°F' },
+  { key: 'vs', symbol: 'v', sub: 's', unit: '°F' },
+  { key: 'vo', symbol: 'v', sub: 'o', unit: '°F' },
+  { key: 'alpha', label: 'α' },
+  { key: 'mu', label: 'μ' },
+  { key: 'lambda', label: 'λ' },
+  { key: 'depth', label: 'Depth', unit: 'ft' },
+]
+
+function calculationCells(freezingIndex, maat) {
+  const d = modBergDepth(freezingIndex, maat, inputs.value)
+  const cell = (value, digits) =>
+    value === undefined ? '—' : formatNumber(value, digits)
+  return [
+    cell(freezingIndex, 0),
+    cell(d.nFI, 0),
+    cell(maat, 1),
+    cell(d.vs, 2),
+    cell(d.vo, 2),
+    cell(d.alpha, 3),
+    cell(d.mu, 3),
+    cell(d.lambda, 3),
+    d.value === null ? '—' : formatNumber(d.value, 2),
+  ]
+}
+
+const calculation = computed(() => {
+  const i = inputs.value
+  const { L, c } = soilTerms(i)
+  const soil = {
+    weight: plain(i.dryUnitWeight, 2),
+    w: plain(i.waterContent / 100, 4),
+    L: formatNumber(L, 0),
+    c: formatNumber(c, 2),
+    days: plain(i.seasonLength, 0),
+    k: plain(i.conductivity, 2),
+    nFreezing: plain(i.nFreezing, 2),
+    nTemperature: plain(i.nTemperature, 2),
+  }
+  const columns = []
+  const notes = []
+  const base = historical.value
+  if (base.freezingIndex !== null && base.maat !== null) {
+    columns.push({
+      key: 'historical',
+      label: 'Historical baseline',
+      detail: `(${baselineText})`,
+      cells: calculationCells(base.freezingIndex, base.maat),
+    })
+  }
+  for (const sc of views.value) {
+    const middle = medianModels(sc.result.models)
+    for (const m of middle) {
+      columns.push({
+        key: `${sc.key}-${m.model}`,
+        label: sc.label,
+        detail:
+          middle.length === 1 ? `median, ${m.model}` : `middle two, ${m.model}`,
+        cells: calculationCells(m.freezingIndex, m.maat),
+      })
+    }
+    if (middle.length === 2) {
+      notes.push(
+        `${sc.label}: with an even number of projections, the median, ` +
+          `${formatNumber(sc.result.projected, 2)} ft, is the mean of the ` +
+          `middle two depths.`
+      )
+    }
+  }
+  return { soil, columns, notes }
+})
 
 // A median from fewer models is never shown without saying which were left
 // out and why.
