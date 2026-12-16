@@ -65,7 +65,10 @@ scripts; this file holds only what is specific to this site. Date changes.
   `--bulma-white`); in charts use `palette` from `app/utils/chart.js`.
   (2026-12-10)
 - **Data colors:** red-orange means warmer, blue means cooler. Keep orange,
-  amber and red out of the interface.
+  amber and red out of the interface. One exception: form validation
+  messages and the invalid field's border keep Bulma's `is-danger` red,
+  a convention readers expect, shown only while a value can't be used.
+  (2026-12-16)
 - **Where tokens live:** `app/assets/scss/bulma-subset.scss`,
   `app/assets/scss/main.scss`, the chart palette in `app/utils/chart.js`,
   and the dataset pages' map legends in `app/data/map_content.js`. Pass all four to

@@ -141,11 +141,12 @@ Findings:
 - [x] The summary sentence uses unit symbols ("8.0 ft", "−0.2 ft"); the
       context file spells out units in sentences ("8.0 feet"). Medium.
       Fixed in pass 1.
-- [ ] The invalid-value message is red (`#cc0029`, 5.8:1) with a pink
+- [x] The invalid-value message is red (`#cc0029`, 5.8:1) with a pink
       field border (`#ff6685`, 2.8:1); the context file keeps red out of
       the interface because red-orange means warmer in the data. The
       message text carries the state, so the border's contrast isn't a
-      WCAG failure. Question for the user.
+      WCAG failure. Kept as is: the user chose red for validation, now
+      recorded as an exception in the context file. (2026-12-16)
 - [x] "Computed for … 15.0% water content" shows a decimal the field
       doesn't ("15"). Low. Fixed in pass 1.
 - [x] The note at the top names PCASE without saying what it is; the
