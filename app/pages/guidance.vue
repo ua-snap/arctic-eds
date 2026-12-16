@@ -273,7 +273,23 @@
           stays there for the whole season.
         </li>
         <li>Only frost depth is computed. Thaw depth isn&rsquo;t.</li>
+        <li>
+          The n-factors are the same for the historical baseline and every
+          projection. Snow cover, precipitation and wind all affect a
+          site&rsquo;s n-factors, and UFC 3-130-03 (2026) notes that projected
+          changes in them should be considered, so projected depths carry this
+          uncertainty too.
+        </li>
       </ul>
+      <h3>Using these results in design</h3>
+      <p>
+        These depths are screening estimates for planning. UFC 3-130-03 (2026)
+        requires that ground thermal analyses for foundation design be done by
+        experienced practitioners from site-specific information and
+        measurements, with models calibrated against measured ground
+        temperatures and tested for sensitivity. Use these results to frame that
+        work, not to replace it.
+      </p>
       <h3>The λ coefficient</h3>
       <p>
         The coefficient λ accounts for temperature changes within the soil mass.
@@ -334,6 +350,19 @@
           <a
             href="https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf"
             >https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf</a
+          >
+        </p>
+        <p>
+          U.S. Department of Defense. (2026).
+          <i
+            >Arctic and subarctic foundations for freezing and thawing
+            conditions</i
+          >
+          (UFC 3-130-03, version September 30, 2026). Unified Facilities
+          Criteria.
+          <a
+            href="https://digital.wbdg.org/versions/5799f4a4-e8fc-4f86-ac26-3ea1d96fdeaa"
+            >https://digital.wbdg.org/versions/5799f4a4-e8fc-4f86-ac26-3ea1d96fdeaa</a
           >
         </p>
         <p>

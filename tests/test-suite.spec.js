@@ -1154,13 +1154,16 @@ test.describe('Guidance: Modified Berggren frost depth', () => {
     await expect(heading).toBeInViewport()
 
     const references = page.locator('.frost-depth-references > p')
-    await expect(references).toHaveCount(7)
+    await expect(references).toHaveCount(8)
     await expect(
       references.locator('a', { hasText: 'ufc_3_130_06_2004.pdf' })
     ).toHaveAttribute(
       'href',
       'https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf'
     )
+    await expect(
+      references.filter({ hasText: 'UFC 3-130-03, version September 30, 2026' })
+    ).toHaveCount(1)
   })
 })
 
