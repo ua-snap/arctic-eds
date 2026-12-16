@@ -600,10 +600,6 @@ svg.chart {
 }
 .frost-depth-inputs {
   margin-bottom: 1rem;
-
-  legend {
-    margin-bottom: 0.5rem;
-  }
 }
 .frost-depth-fields {
   display: grid;
