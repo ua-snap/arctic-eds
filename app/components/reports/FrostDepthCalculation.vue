@@ -204,12 +204,13 @@
       </ul>
       <p>
         where <math><mi>F</mi></math> is the design freezing index (°F·days),
+        the mean freezing index of the {{ years }} coldest years in the period;
         <math
           ><msub><mi>T</mi><mi mathvariant="normal">m</mi></msub></math
         >
-        the mean annual air temperature (°F),
-        <math><mi>d</mi></math> the freezing season length (days),
-        <math><mi>k</mi></math> the thermal conductivity (BTU/(hr·ft·°F)) and
+        the mean annual air temperature (°F) over every year of the period;
+        <math><mi>d</mi></math> the freezing season length (days);
+        <math><mi>k</mi></math> the thermal conductivity (BTU/(hr·ft·°F)); and
         <math><mi>X</mi></math> the frost depth (ft).
       </p>
     </div>
@@ -277,6 +278,8 @@ defineProps({
   columns: Array,
   notes: Array,
   caption: String,
+  // How many of the coldest years the design freezing index averages.
+  years: Number,
 })
 
 // The table's rows, in the order of the equations above it.

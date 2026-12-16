@@ -85,7 +85,7 @@
         </label>
       </template>
       <label class="chart-select">
-        <span>Years averaged</span>
+        <span>Coldest years in design freezing index</span>
         <select v-model.number="n" class="frost-depth-n">
           <option v-for="count in counts" :key="count" :value="count">
             {{ count }}
@@ -148,7 +148,7 @@
         <table class="table is-narrow">
           <caption>
             {{
-              `${periodText} design frost depth, ${depthUnit}: mean of the ${n} coldest years per projection`
+              `${periodText} design frost depth, ${depthUnit}, from each projection’s design freezing index: the mean of its ${n} coldest years`
             }}
           </caption>
           <thead>
@@ -208,6 +208,7 @@
         :columns="calculation.columns"
         :notes="calculation.notes"
         :caption="stepsCaption"
+        :years="n"
       />
     </template>
 
