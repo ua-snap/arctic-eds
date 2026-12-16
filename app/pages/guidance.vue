@@ -255,10 +255,10 @@
       <p>
         The calculation follows the worked method in Unified Facilities Criteria
         (UFC) 3-130-06 (U.S. Army Corps of Engineers, 2004). You supply the
-        soil&rsquo;s dry unit weight, water content and thermal conductivity,
-        the length of the freezing season, and the n-factors that convert air
-        values to ground surface values. The report supplies the freezing index
-        and mean annual air temperature for the place.
+        soil&rsquo;s dry unit weight, water content and average thermal
+        conductivity, the length of the freezing season, and the n-factors that
+        convert air values to ground surface values. The report supplies the
+        freezing index and mean annual air temperature for the place.
       </p>
       <h3>Assumptions</h3>
       <ul>
@@ -272,39 +272,57 @@
           mean annual temperature to a fixed temperature below freezing, and it
           stays there for the whole season.
         </li>
+        <li>
+          The soil&rsquo;s heat capacity and thermal conductivity are each the
+          average of their frozen and unfrozen values. The heat capacity is
+          computed that way, as in
+          <span class="is-nowrap">TM 5-852-6</span> (equation 2-3). Enter the
+          conductivity the same way, as half the sum of the frozen and unfrozen
+          conductivities. <span class="is-nowrap">TM 5-852-6</span> gives both
+          for common soils (figures 2-1 to 2-6), and its worked example averages
+          0.80 and 0.72 to 0.76 BTU/hr·ft·°F.
+        </li>
+        <li>
+          All the soil water is assumed to freeze at 32 °F. In silts, clays and
+          saline soils some water stays unfrozen below freezing, so the latent
+          heat is overstated and the depths may be too shallow.
+        </li>
         <li>Only frost depth is computed. Thaw depth isn&rsquo;t.</li>
         <li>
           The n-factors are the same for the historical baseline and every
           projection. Snow cover, precipitation and wind all affect a
-          site&rsquo;s n-factors, and UFC 3-130-03 (2026) notes that projected
-          changes in them should be considered, so projected depths carry this
-          uncertainty too.
+          site&rsquo;s n-factors, and
+          <span class="is-nowrap">UFC 3-130-03</span> (2026) notes that
+          projected changes in them should be considered, so projected depths
+          carry this uncertainty too.
         </li>
       </ul>
       <h3>Using these results in design</h3>
       <p>
-        These depths are screening estimates for planning. UFC 3-130-03 (2026)
-        requires that ground thermal analyses for foundation design be done by
-        experienced practitioners from site-specific information and
-        measurements, with models calibrated against measured ground
-        temperatures and tested for sensitivity. Use these results to frame that
-        work, not to replace it.
+        These depths are screening estimates for planning.
+        <span class="is-nowrap">UFC 3-130-03</span> (2026) requires that ground
+        thermal analyses for foundation design be done by experienced
+        practitioners from site-specific information and measurements, with
+        models calibrated against measured ground temperatures and tested for
+        sensitivity. Use these results to frame that work, not to replace it.
       </p>
       <h3>The λ coefficient</h3>
       <p>
         The coefficient λ accounts for temperature changes within the soil mass.
         It depends on the thermal ratio α and the fusion parameter μ, and it is
-        usually read from a chart, such as figure 3-1 in TM 5-852-6. Here it is
-        computed from the exact solution the chart is drawn from: the solution
-        for a single soil whose frozen and unfrozen properties are the same
-        (Aldrich and Paynter, 1953). λ = ξ √(2/μ), where ξ solves
+        usually read from a chart, such as figure 3-1 in
+        <span class="is-nowrap">TM 5-852-6</span>. Here it is computed from the
+        exact solution the chart is drawn from: the solution for a single soil
+        whose frozen and unfrozen properties are the same (Aldrich and Paynter,
+        1953). λ = ξ √(2/μ), where ξ solves
       </p>
       <p>e<sup>−ξ²</sup>/erf ξ − α e<sup>−ξ²</sup>/erfc ξ = √π ξ/μ</p>
       <p>
         This equation has no closed-form solution, so ξ is found numerically.
-        The values agree with the chart readings in the TM 5-852-6 worked
-        examples. The calculation under each frost depth table shows λ for the
-        baseline and the median projections.
+        The values agree with the chart readings in the
+        <span class="is-nowrap">TM 5-852-6</span> worked examples. The
+        calculation under each frost depth table shows λ for the baseline and
+        the median projections.
       </p>
       <h3>Comparison with PCASE</h3>
       <p>
@@ -342,7 +360,7 @@
             >Arctic and subarctic construction: Calculation methods for
             determination of depths of freeze and thaw in soils</i
           >
-          (TM 5-852-6 / AFR 88-19, Volume 6).
+          (<span class="is-nowrap">TM 5-852-6</span> / AFR 88-19, Volume 6).
         </p>
         <p>
           U.S. Army Corps of Engineers. (2004).
@@ -350,7 +368,7 @@
             >Calculation methods for determination of depth of freeze and thaw
             in soil: Arctic and subarctic construction</i
           >
-          (UFC 3-130-06).
+          (<span class="is-nowrap">UFC 3-130-06</span>).
           <a
             href="https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf"
             >https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf</a
@@ -362,8 +380,8 @@
             >Arctic and subarctic foundations for freezing and thawing
             conditions</i
           >
-          (UFC 3-130-03, version September 30, 2026). Unified Facilities
-          Criteria.
+          (<span class="is-nowrap">UFC 3-130-03</span>, version September 30,
+          2026). Unified Facilities Criteria.
           <a
             href="https://digital.wbdg.org/versions/5799f4a4-e8fc-4f86-ac26-3ea1d96fdeaa"
             >https://digital.wbdg.org/versions/5799f4a4-e8fc-4f86-ac26-3ea1d96fdeaa</a

@@ -357,7 +357,9 @@ const inputsUsed = computed(() => {
       'unitWeight'
     )} dry unit weight, ` +
     `${value('waterContent')}% water content, ` +
-    `${value('conductivity')} ${u('conductivity')} thermal conductivity, ` +
+    `${value('conductivity')} ${u(
+      'conductivity'
+    )} average thermal conductivity, ` +
     `${value('seasonLength')}-day freezing season, ` +
     `n-factors ${value('nFreezing')} (freezing index) and ` +
     `${value('nTemperature')} (temperature).`

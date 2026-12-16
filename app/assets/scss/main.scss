@@ -10,6 +10,12 @@
   }
 }
 
+// Keeps a designation such as a document number from breaking at its
+// hyphens.
+.is-nowrap {
+  white-space: nowrap;
+}
+
 @media screen {
   .print-only {
     display: none !important;

@@ -58,7 +58,7 @@ export const FROST_DEPTH_INPUTS = [
   },
   {
     key: 'conductivity',
-    label: 'Thermal conductivity',
+    label: 'Average thermal conductivity',
     kind: 'conductivity',
     default: 0.78,
     min: 0.1,

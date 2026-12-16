@@ -1255,6 +1255,10 @@ test.describe('Modified Berggren frost depth', () => {
       await expect(field(page, key)).toHaveValue(value)
       if (unit) await expect(fieldUnit(page, key)).toHaveText(unit)
     }
+    // The method takes the mean of the frozen and unfrozen conductivities.
+    await expect(
+      section(page).getByLabel('Average thermal conductivity')
+    ).toHaveValue('0.78')
   })
 
   test('The summary gives the baseline, the medians and the change', async ({

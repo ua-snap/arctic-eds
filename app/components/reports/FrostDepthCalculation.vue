@@ -254,12 +254,12 @@
         >
         the mean annual air temperature (°F) over every year of the period;
         <math><mi>d</mi></math> the freezing season length (days);
-        <math><mi>k</mi></math> the thermal conductivity (BTU/(hr·ft·°F)); and
-        <math><mi>X</mi></math> the frost depth (ft). The equation for
-        <math><mi>ξ</mi></math> has no closed-form solution, so it is solved
-        numerically. This is the exact solution for a soil whose frozen and
-        unfrozen properties are the same, and it reproduces the λ chart in TM
-        5-852-6.
+        <math><mi>k</mi></math> the average of the frozen and unfrozen thermal
+        conductivities (BTU/(hr·ft·°F)); and <math><mi>X</mi></math> the frost
+        depth (ft). The equation for <math><mi>ξ</mi></math> has no closed-form
+        solution, so it is solved numerically. This is the exact solution for a
+        soil whose frozen and unfrozen properties are the same, and it
+        reproduces the λ chart in TM 5-852-6.
       </p>
     </div>
     <div v-scroll-region class="table-container frost-depth-steps">
