@@ -61,8 +61,8 @@ The report already shows a location's design freezing index, but frost depth is 
 
   | Input | Default | Range |
   |---|---|---|
-  | Soil dry unit weight | 100 lb/ft³ | 20–135 lb/ft³ |
-  | Gravimetric water content | 15 % | 1–50 % |
+  | Soil dry unit weight | 100 lb/ft³ | 45–135 lb/ft³ (was 20; changed 2026-12-16 to match the water content limit: mineral soil at 45 lb/ft³ is saturated at about 100 %) |
+  | Gravimetric water content | 15 % | 1–100 % (was 50 %; raised 2026-12-16 to cover loose, wet silts and organic silts) |
   | Average thermal conductivity, frozen and thawed | 0.78 BTU/hr·ft·°F | 0.1–2.0 BTU/hr·ft·°F |
   | Freezing season length | 200 days | 1–365 days |
   | n-factor, air to surface freezing index (n_FI) | 0.75 | 0.10–1.50 |

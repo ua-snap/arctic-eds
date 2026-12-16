@@ -137,8 +137,8 @@ test('the inputs table has the defaults, ranges and field precision', () => {
       i.precision,
     ]),
     [
-      ['dryUnitWeight', 'unitWeight', 100, 20, 135, 0],
-      ['waterContent', 'percent', 15, 1, 50, 1],
+      ['dryUnitWeight', 'unitWeight', 100, 45, 135, 0],
+      ['waterContent', 'percent', 15, 1, 100, 1],
       ['conductivity', 'conductivity', 0.78, 0.1, 2, 2],
       ['seasonLength', 'days', 200, 1, 365, 0],
       ['nFreezing', 'factor', 0.75, 0.1, 1.5, 2],
@@ -423,8 +423,8 @@ test('depths convert from feet to meters', () => {
 
 test('range check in display units against the range rounded outward', () => {
   const weight = input('dryUnitWeight')
-  assert.deepEqual(displayRange(weight, 'metric'), { min: 320, max: 2163 })
-  assert.deepEqual(displayRange(weight, 'imperial'), { min: 20, max: 135 })
+  assert.deepEqual(displayRange(weight, 'metric'), { min: 720, max: 2163 })
+  assert.deepEqual(displayRange(weight, 'imperial'), { min: 45, max: 135 })
   assert.deepEqual(displayRange(input('conductivity'), 'metric'), {
     min: 0.17,
     max: 3.47,
@@ -442,7 +442,8 @@ test('range check in display units against the range rounded outward', () => {
     reason: 'empty',
   })
   const water = input('waterContent')
-  assert.deepEqual(checkInput(water, 60, 'imperial'), {
+  assert.deepEqual(checkInput(water, 80, 'imperial'), { value: 80 })
+  assert.deepEqual(checkInput(water, 120, 'imperial'), {
     value: null,
     reason: 'out-of-range',
   })

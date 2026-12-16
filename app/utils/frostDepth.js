@@ -42,7 +42,7 @@ export const FROST_DEPTH_INPUTS = [
     label: 'Dry unit weight',
     kind: 'unitWeight',
     default: 100,
-    min: 20,
+    min: 45,
     max: 135,
     precision: 0,
   },
@@ -52,7 +52,7 @@ export const FROST_DEPTH_INPUTS = [
     kind: 'percent',
     default: 15,
     min: 1,
-    max: 50,
+    max: 100,
     precision: 1,
   },
   {
