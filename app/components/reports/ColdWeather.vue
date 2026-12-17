@@ -252,30 +252,49 @@
     </template>
 
     <template #panel>
-      <DataPanel
-        topic="cold-season design climate"
-        note="AZCOT point data are not yet available to download. Values are in US customary units whatever the report's units setting."
-        :made="[
-          ['Data', 'ERA5 hourly reanalysis, processed with the AZCOT method'],
-          ['Period', climatologyPeriod],
-          [
-            'Grid',
-            `ERA5 ${gridCellText(cells.era5, grid.cell)}. ` +
-              `Snow depth: ERA5-Land ${gridCellText(
-                cells.snowDepth,
-                grid.snowCell
-              )}`,
-          ],
-          ['Method', 'ERDC/CRREL TR-26-5 and SR-25-2'],
-        ]"
-        :caveats="caveats"
-        :sources="[
-          {
-            label: 'AZCOT data processing (GitHub)',
-            href: 'https://github.com/ua-snap/AZCOT',
-          },
-        ]"
-      />
+      <!--
+        Not a DataPanel: that panel is built from a dataset in
+        data/datasets.js, with its own page and CSV download, and AZCOT has
+        neither yet. This keeps the panel's look.
+      -->
+      <aside class="data-panel" aria-label="About the AZCOT data">
+        <h3 class="title is-5 mb-3 panel-heading">About the dataset</h3>
+        <p>
+          AZCOT cold-season climatology (Arctic and Subarctic Zonal
+          Characterization and Operational Thresholding).
+        </p>
+        <p class="panel-note">
+          Not yet available to download. Values are in US customary units
+          whatever the report&rsquo;s units setting.
+        </p>
+
+        <hr />
+        <h3 class="title is-5 mb-3 panel-heading">How it was made</h3>
+        <dl class="made">
+          <template v-for="[term, detail] in made" :key="term">
+            <dt>{{ term }}</dt>
+            <dd>{{ detail }}</dd>
+          </template>
+        </dl>
+
+        <hr />
+        <h3 class="title is-5 mb-3 panel-heading">Caveats</h3>
+        <ul class="caveats">
+          <li v-for="caveat in caveats" :key="caveat">{{ caveat }}</li>
+        </ul>
+
+        <hr />
+        <h3 class="title is-5 mb-3 panel-heading">Sources</h3>
+        <ul class="has-text-weight-semibold">
+          <li>
+            <a href="https://github.com/ua-snap/AZCOT"
+              >AZCOT data processing (GitHub)&nbsp;<span aria-hidden="true"
+                >&nearr;</span
+              ></a
+            >
+          </li>
+        </ul>
+      </aside>
     </template>
   </ReportSection>
 </template>
@@ -284,7 +303,6 @@
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import ReportSection from '~/components/report/ReportSection'
-import DataPanel from '~/components/report/DataPanel'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import SeasonTable from '~/components/report/SeasonTable'
 import GridCellMap from '~/components/report/GridCellMap'
@@ -458,6 +476,21 @@ function gridCellText(cell, size) {
   )
 }
 
+// The panel's "How it was made" list.
+const made = computed(() => [
+  ['Data', 'ERA5 hourly reanalysis, processed with the AZCOT method'],
+  ['Period', climatologyPeriod],
+  [
+    'Grid',
+    `ERA5 ${gridCellText(cells.value.era5, grid.value.cell)}. ` +
+      `Snow depth: ERA5-Land ${gridCellText(
+        cells.value.snowDepth,
+        grid.value.snowCell
+      )}`,
+  ],
+  ['Method', 'ERDC/CRREL TR-26-5 and SR-25-2'],
+])
+
 // The two headline design values, with the grid cell's size up front:
 // these data are coarse.
 const lede = computed(() => {
@@ -500,6 +533,25 @@ $muted: #6b6866;
 
   p + p {
     margin-top: 0.5rem;
+  }
+}
+
+.made {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.45rem 0.75rem;
+
+  dt {
+    font-weight: 500;
+    color: $muted;
+  }
+}
+.caveats {
+  padding-left: 1rem;
+  list-style: disc;
+
+  li + li {
+    margin-top: 0.4rem;
   }
 }
 
