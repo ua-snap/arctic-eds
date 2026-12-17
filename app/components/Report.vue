@@ -596,7 +596,6 @@ svg.chart {
 // there's room.
 
 .frost-depth-note {
-  max-width: 65ch;
   margin-bottom: 1rem;
 }
 .frost-depth-inputs {
@@ -641,45 +640,22 @@ svg.chart {
     margin-top: 0.6rem;
   }
 }
-// The equations sit on the text's left edge, one to a line, without
-// bullets, set as displayed math: fractions and radicals at full size, as
-// in a textbook, rather than shrunk to fit a line of text.
 .frost-depth-calculation-text {
   margin-top: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
-// The math fonts macOS and Windows ship, named because Chrome doesn't map
-// the generic `math` family to them, and without a math font it can't
-// stretch radicals or place subscripts.
-.frost-depth-calculation math {
-  font-family: 'STIX Two Math', 'Cambria Math', math;
-  math-style: normal;
-}
-.frost-depth-equations {
-  margin: 0.75rem 0 1rem;
-
-  // Each equation is split at its equals signs, so a long one wraps on a
-  // phone instead of running off the screen.
-  li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0;
-  }
-  li + li {
-    margin-top: 0.75rem;
-  }
-  // A quad between two equations on one line, as in print.
-  .frost-depth-quad {
-    margin-left: 1em;
-  }
-}
 .frost-depth-steps {
   font-variant-numeric: tabular-nums;
 
-  // Each column heading keeps to two lines: the scenario, then the model.
-  thead th {
+  // The column headings wrap at their spaces, so the row labels keep room
+  // for a few words to a line. The baseline's years stay on one line.
+  [data-column='historical'] .column-detail {
     white-space: nowrap;
+  }
+  // On phones, where the table scrolls anyway, the row labels still get a
+  // few words to a line.
+  tbody th {
+    min-width: 10rem;
   }
 }
 

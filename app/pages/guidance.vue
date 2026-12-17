@@ -246,27 +246,32 @@
       <p>
         The frost depth section of the location report estimates how far frost
         reaches into the ground over one freezing season, using the modified
-        Berggren (ModBerg) equation. Bianchini and Gonzalez (2012) describe its
-        place in design: &ldquo;The calculation of frost depth is a fundamental
-        step during the design and evaluation of pavement structures by the U.S.
-        Department of Defense (DoD). The DoD uses the modified Berggren
-        (ModBerg) equation to compute the frost penetration depth.&rdquo;
+        Berggren (ModBerg) equation (Aldrich, 1956), which adds the correction
+        coefficient λ to Berggren&rsquo;s (1943) solution. Bianchini and
+        Gonzalez (2012) describe its place in design: &ldquo;The calculation of
+        frost depth is a fundamental step during the design and evaluation of
+        pavement structures by the U.S. Department of Defense (DoD). The DoD
+        uses the modified Berggren (ModBerg) equation to compute the frost
+        penetration depth.&rdquo;
       </p>
       <p>
         The calculation follows the worked method in Unified Facilities Criteria
         (UFC) 3-130-06 (U.S. Army Corps of Engineers, 2004). You supply the
         soil&rsquo;s dry unit weight, water content and average thermal
-        conductivity, the length of the freezing season, and the n-factors that
-        convert air values to ground surface values. The report supplies the
-        design freezing index and mean annual air temperature for the place. The
-        design freezing index is the mean annual freezing index plus 1.5 times
-        its standard deviation, the method
-        <span class="is-nowrap">UFC 3-130-01</span> (2026) directs for pavement
-        and foundation design.
+        conductivity, the length of the freezing season, and the
+        <span class="is-nowrap">n-factors</span> that convert air values to
+        ground surface values. The report supplies the design freezing index and
+        mean annual air temperature for the place. The design freezing index is
+        the mean annual freezing index plus 1.5 times its standard deviation,
+        the method <span class="is-nowrap">UFC 3-130-01</span> (2026) directs
+        for pavement and foundation design.
       </p>
       <h3>Assumptions</h3>
       <ul>
-        <li>The ground is a single layer of homogeneous, isotropic soil.</li>
+        <li>
+          The ground is a single layer of homogeneous, isotropic soil. Aldrich
+          and Paynter (1966) extend the method to layered soils.
+        </li>
         <li>
           Heat flows in one dimension, and the whole soil mass is at its mean
           annual temperature before the freezing season starts.
@@ -293,9 +298,10 @@
         </li>
         <li>Only frost depth is computed. Thaw depth isn&rsquo;t.</li>
         <li>
-          The n-factors are the same for the historical baseline and every
-          projection. Snow cover, precipitation and wind all affect a
-          site&rsquo;s n-factors, and
+          The <span class="is-nowrap">n-factors</span> are the same for the
+          historical baseline and every projection. Snow cover, precipitation
+          and wind all affect a site&rsquo;s
+          <span class="is-nowrap">n-factors</span>, and
           <span class="is-nowrap">UFC 3-130-03</span> (2026) notes that
           projected changes in them should be considered, so projected depths
           carry this uncertainty too.
@@ -318,9 +324,11 @@
         <span class="is-nowrap">TM 5-852-6</span>. Here it is computed from the
         exact solution the chart is drawn from: the solution for a single soil
         whose frozen and unfrozen properties are the same (Aldrich and Paynter,
-        1953). λ = ξ √(2/μ), where ξ solves
+        1953):
       </p>
-      <p>e<sup>−ξ²</sup>/erf ξ − α e<sup>−ξ²</sup>/erfc ξ = √π ξ/μ</p>
+      <ul class="frost-depth-equations">
+        <LambdaEquations />
+      </ul>
       <p>
         This equation has no closed-form solution, so ξ is found numerically.
         The values agree with the chart readings in the
@@ -339,12 +347,9 @@
       <h3>References</h3>
       <div class="frost-depth-references">
         <p>
-          Berggren, W. P. (1943). Prediction of temperature-distribution in
-          frozen soils. <i>Transactions, American Geophysical Union</i>, 24(3),
-          71.
-          <a href="https://doi.org/10.1029/TR024i003p00071"
-            >https://doi.org/10.1029/TR024i003p00071</a
-          >
+          Aldrich, H. P., Jr. (1956). Frost penetration below highway and
+          airfield pavements. <i>Highway Research Board Bulletin</i>, (135),
+          124–149.
         </p>
         <p>
           Aldrich, H. P., &amp; Paynter, H. M. (1953).
@@ -353,10 +358,32 @@
           Laboratory, Corps of Engineers, U.S. Army.
         </p>
         <p>
-          Aldrich, H. P., &amp; Paynter, H. M. (1966).
+          Aldrich, H. P., Jr., &amp; Paynter, H. M. (1966).
           <i>Depth of frost penetration in non-uniform soil</i> (Special Report
-          104). U.S. Army Materiel Command, Cold Regions Research and
-          Engineering Laboratory.
+          104). U.S. Army Cold Regions Research and Engineering Laboratory,
+          Hanover, NH.
+        </p>
+        <p>
+          Berggren, W. P. (1943). Prediction of temperature-distribution in
+          frozen soils.
+          <i>Eos, Transactions American Geophysical Union</i>, 24(3), 71–77.
+          <a href="https://doi.org/10.1029/TR024i003p00071"
+            >https://doi.org/10.1029/TR024i003p00071</a
+          >
+        </p>
+        <p>
+          Bianchini, A., &amp; Gonzalez, C. R. (2012).
+          <i
+            >Pavement-Transportation Computer Assisted Structural Engineering
+            (PCASE) implementation of the modified Berggren (ModBerg) equation
+            for computing the frost penetration depth within pavement
+            structures</i
+          >
+          (ERDC/GSL TR-12-15). U.S. Army Engineer Research and Development
+          Center, Geotechnical and Structures Laboratory.
+          <a href="https://doi.org/10.21236/ADA559915"
+            >https://doi.org/10.21236/ADA559915</a
+          >
         </p>
         <p>
           Departments of the Army and the Air Force. (1988).
@@ -400,24 +427,6 @@
             >https://digital.wbdg.org/versions/5799f4a4-e8fc-4f86-ac26-3ea1d96fdeaa</a
           >
         </p>
-        <p>
-          Bianchini, A., &amp; Gonzalez, C. R. (2012).
-          <i
-            >Pavement-Transportation Computer Assisted Structural Engineering
-            (PCASE) implementation of the modified Berggren (ModBerg) equation
-            for computing the frost penetration depth within pavement
-            structures</i
-          >
-          (ERDC/GSL TR-12-15). U.S. Army Engineer Research and Development
-          Center, Geotechnical and Structures Laboratory.
-          <a href="https://doi.org/10.21236/ADA559915"
-            >https://doi.org/10.21236/ADA559915</a
-          >
-        </p>
-        <p>
-          Aldrich, H. P. (n.d.).
-          <i>Frost penetration below highway and airfield pavements</i>, p. 26.
-        </p>
       </div>
       <h2>References</h2>
       <p>
@@ -443,5 +452,7 @@
 </template>
 
 <script setup>
+import LambdaEquations from '~/components/reports/LambdaEquations'
+
 useHead({ title: 'Guidance · Arctic-EDS' })
 </script>

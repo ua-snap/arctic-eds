@@ -6,8 +6,7 @@
       soil. Read more about
       <NuxtLink to="/guidance#modified-berggren-frost-depth"
         >the method and its assumptions</NuxtLink
-      >. Enter soil and site parameters to compute Modified Berggren design
-      frost depth projections.
+      >. Enter the soil and site values to compute design frost depths.
     </p>
 
     <fieldset class="frost-depth-inputs no-print">
@@ -319,8 +318,10 @@ const fields = computed(() =>
   FROST_DEPTH_INPUTS.map(input => {
     const range = displayRange(input, units.value)
     const unitText = unitFor(input)
+    // A percent sign follows its number directly; other units take a space.
+    const separator = unitText === '%' ? '' : ' '
     const limits = `${range.min} to ${range.max}${
-      unitText ? ` ${unitText}` : ''
+      unitText ? `${separator}${unitText}` : ''
     }`
     return {
       ...input,
@@ -399,7 +400,9 @@ watch(customStart, start => {
 })
 
 const periodText = computed(() => `${period.value.start}–${period.value.end}`)
-const stepsCaption = computed(() => `Step by step, ${periodText.value}`)
+const stepsCaption = computed(
+  () => `Frost depth calculation, ${periodText.value}`
+)
 
 // Display: depths to 0.1 ft or 0.01 m, freezing indices as whole degree
 // days, temperatures to 0.1°.

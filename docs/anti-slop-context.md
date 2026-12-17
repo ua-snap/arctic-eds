@@ -33,8 +33,10 @@ scripts; this file holds only what is specific to this site. Date changes.
   screenshot, a zoomed-out picture whose alt text carries its content
   (2026-12-09); headings inside `.content` (About, Guidance, Data
   sources), which keep Bulma's own sizes, 35px for h2 and 30px for h3, with
-  no override (2026-12-10). Run `audit-text.js` with
-  `--ignore=.is-family-secondary,.content h2,.content h3`.
+  no override (2026-12-10); MathML subscripts, superscripts and accents
+  such as an overbar, which the browser sets a step smaller, as math is
+  set (2026-12-17). Run `audit-text.js` with
+  `--ignore=.is-family-secondary,.content h2,.content h3,msub > :not(:first-child),msup > :not(:first-child),mover > :not(:first-child)`.
 - **Lede:** `is-size-4` / `subtitle is-4`. Small headings are `title is-5`
   and differ from body by weight.
 - **Family:** IBM Plex Sans. Barlow 900 is only the wordmark

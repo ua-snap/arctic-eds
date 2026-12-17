@@ -1314,7 +1314,7 @@ test.describe('Modified Berggren frost depth', () => {
     await water.fill('')
     await water.blur()
     await expect(message(page, 'waterContent')).toHaveText(
-      'Enter a value from 1 to 100 %.'
+      'Enter a value from 1 to 100%.'
     )
     await expect(water).toHaveAttribute('aria-invalid', 'true')
     await expect(projected(page, 'rcp45')).toHaveText('6.3 feet')

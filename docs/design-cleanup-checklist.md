@@ -174,6 +174,127 @@ Findings:
 After: `audit-css.js` 0; `audit-text.js` and axe 0 on the report page at
 every width; caption `text-align: left`.
 
+### Audit 2: the whole branch (2026-12-17)
+
+Scope: every UI change on the branch against `origin/main`, at commit
+32901d3: the frost depth section with its new step-by-step calculation,
+the design index's switch to mean plus 1.5 standard deviations, the
+Guidance write-up, and `main.scss`. Every disclosure open, at 320, 375,
+768, 1024 and 1440px.
+
+Measured: `audit-css.js` 0 on `FrostDepth.vue`,
+`FrostDepthCalculation.vue`, `DesignIndex.vue`, `Report.vue`,
+`guidance.vue` and `main.scss`. On `/guidance`, `audit-text.js --sizes
+--svg` finds 0 and axe finds 0 violations at every width. On the report,
+axe finds 0 violations (2 items to check by hand), there's no page
+overflow, and `audit-text.js` finds 10 elements under 20px (item 2).
+
+Findings:
+
+- [x] 1. The step-by-step table doesn't fit the column at 1024px and
+      wider: it is 684px in a 672px column, so it scrolls and cuts off the
+      last column. Its row labels get 128px and wrap one word per line
+      ("Mean / freezing / index, F̄"). The cause is
+      `.frost-depth-steps thead th { white-space: nowrap }`, which holds
+      the three column headings at full width. At 768px it fits, with
+      205px row labels. At 320 and 375px it scrolls by about 310–370px,
+      which a four-column table has to, and the region can be reached by
+      keyboard. High ([H] a side column that wraps one word per line is
+      too narrow). Fixed in pass 2.
+- [x] 2. MathML subscripts, superscripts and overbars render at 14px,
+      and the 2 in the exponent of e<sup>−ξ²</sup> at 11px: 10 elements,
+      all in the calculation. These are the math version of superscripts,
+      which are exempt. Decided with the user: exempt, now in the context
+      file with an `--ignore` selector for them. (2026-12-17)
+- [x] 3. Guidance sets λ = ξ √(2/μ) and the equation for ξ as plain text
+      with slashes and `<sup>`. The context file says equations are
+      MathML, and the report sets the same equation that way. The slashes
+      also leave precedence ambiguous: "e<sup>−ξ²</sup>/erf ξ". Medium.
+- [x] 4. `.frost-depth-note { max-width: 65ch }` repeats the global cap on
+      `p`. Low ([H] no other caps).
+- [x] 5. The validation message reads "Enter a value from 1 to 100 %.",
+      with a space before the percent sign. Low.
+- [x] 6. The calculation table's caption, "Step by step, 2030–2059",
+      doesn't name what the table holds. Low.
+- [x] 7. Guidance references aren't in alphabetical order. The last one,
+      "Aldrich, H. P. (n.d.) … p. 26", is incomplete. Berggren (1943),
+      Aldrich and Paynter (1966) and Aldrich (n.d.) aren't cited in the
+      text. `.frost-depth-references` has no styles. Low ([S Gate 3]
+      every claim can be checked).
+      - [x] Berggren (1943) and Aldrich and Paynter (1966) replaced with
+            the user's verified entries: the journal is *Eos, Transactions
+            American Geophysical Union*, pages 71–77; Aldrich is "Jr.", and
+            the publisher is the U.S. Army Cold Regions Research and
+            Engineering Laboratory, Hanover, NH. (2026-12-17)
+      - [x] Aldrich (n.d.) is Aldrich (1956), from the user; the list is
+            in alphabetical order; and all three are cited in the text.
+            (Pass 3)
+- [x] 8. On Guidance, "n-factors" breaks at its hyphen at the end of a
+      line at 1440px ("n- / factors"). Low.
+- [x] 9. The report's opening paragraph names "Modified Berggren" twice
+      under a heading that already names it. Its last sentence, "Enter
+      soil and site parameters to compute Modified Berggren design frost
+      depth projections", could be shorter. Low, copy.
+- Checked and fine: the tab order goes link, six inputs, Period, Show
+  the calculation, the table region, then the data panel. Each stop has a
+  3px focus ring. The validation message is 20px and red, the recorded
+  exception. No equation overflows at 320px. The design index's new
+  caption, period note and method text name the method. The input
+  styling matches `.chart-select select`.
+
+### Pass 2: calculation table layout (2026-12-17)
+
+- [x] The column headings wrap at their spaces, so the table fits the
+      column at 768px and wider. Only the baseline's years,
+      "(1980–2009)", stay on one line. The row labels went from 128px to
+      256px at 1440px, which is two lines each.
+- [x] The row labels have a 10rem minimum, so on phones, where the table
+      still scrolls, they get two or three words to a line instead of
+      one. At 375px the table scrolls by 145px, down from 311px.
+- [x] Checked the even-count case, with four data columns ("middle two,
+      shallower" and "deeper"). It fits at 1024 and 1440px, with 185–188px
+      row labels.
+
+After: `audit-css.js` 0. On the report, `audit-text.js` (with the MathML
+scripts ignored) and axe find 0 at 320, 375, 768, 1024 and 1440px. The
+step-by-step table is 684 → 672px in a 672px column at 1440px, and
+654 → 488px at 375px. The design index and frost depth browser tests pass
+(58, Chrome and Firefox).
+
+### Pass 3: copy and type (2026-12-17)
+
+The user allowed edits to the new Guidance section and a shorter opening
+for the report section.
+
+- [x] Guidance sets λ and the equation for ξ in MathML. The markup lives
+      in one component, `LambdaEquations.vue`, which the report's
+      calculation also uses. The math font and equation styles moved from
+      `Report.vue` to `main.scss`, so both pages get them, and the
+      equation list has no bullets inside `.content`. (Item 3)
+- [x] The extra `max-width: 65ch` on `.frost-depth-note` is gone. (Item 4)
+- [x] Validation messages put the percent sign right after its number:
+      "Enter a value from 1 to 100%." Other units keep their space.
+      (Item 5)
+- [x] The calculation table's caption is "Frost depth calculation,
+      2030–2059". (Item 6)
+- [x] References: Aldrich (1956), *Highway Research Board Bulletin*
+      (135), 124–149, replaces the incomplete n.d. entry. The list is in
+      alphabetical order, and the sources not yet cited are now cited:
+      Aldrich (1956) and Berggren (1943) for the equation in the opening
+      paragraph, and Aldrich and Paynter (1966) for layered soils in the
+      first assumption. (Item 7)
+- [x] "n-factors" doesn't break at its hyphen (`is-nowrap`, three places).
+      (Item 8)
+- [x] The report's opening paragraph ends "Enter the soil and site values
+      to compute design frost depths." "Modified Berggren" now appears
+      once, in the first sentence. (Item 9)
+
+After: `audit-css.js` 0. `audit-text.js` and axe find 0 on the report and
+Guidance at 320, 375, 768, 1024 and 1440px. Guidance's one axe item to
+check by hand is contrast on the equation's minus signs, which are ink.
+The frost depth, design index and Guidance browser tests pass (58), and
+so do the unit tests (56).
+
 ## Open items
 
 - [ ] One legend shared by the freezing and thawing plots; the two are
