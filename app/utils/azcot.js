@@ -11,29 +11,20 @@ export const seasonMonths = [
   { key: 'mar', label: 'Mar', name: 'March', days: 31 },
 ]
 
-// Unit symbols for the API's unit names.
-const unitSymbols = {
-  degF: '°F',
-  knots: 'kn',
-  kn: 'kn',
-  inches: 'in',
-  in: 'in',
-  'lbf/ft2': 'lb/ft²',
-  '% of hours': '%',
-  '% of years': '% of years',
-  minutes: 'min',
-  days: 'days',
+// The grids the AZCOT data come on: ERA5 for most variables and the finer
+// ERA5-Land for snow depth.
+export const grids = {
+  era5: { name: 'ERA5', degrees: 0.25 },
+  snowDepth: { name: 'ERA5-Land', degrees: 0.1 },
 }
 
-export function unitSymbol(units) {
-  return unitSymbols[units] ?? units
-}
-
-// The grid spacing in degrees, read from the API's grid description, e.g.
-// "ERA5 0.25 degree (EPSG:4326, cell centre)". Falls back to ERA5's 0.25°.
-export function gridDegrees(cell) {
-  const match = /([\d.]+) degree/.exec(cell?.grid ?? '')
-  return match ? Number(match[1]) : 0.25
+// The centre of the grid cell nearest a point, as { lat, lon, degrees }.
+// The API doesn't return the cell it read, so this assumes it reads the
+// nearest cell, with centres on multiples of the grid spacing.
+export function nearestCell(lat, lon, degrees) {
+  const snap = value =>
+    Number((Math.round(value / degrees) * degrees).toFixed(4))
+  return { lat: snap(lat), lon: snap(lon), degrees }
 }
 
 // The approximate size of a latitude–longitude grid cell centred at `lat`:
@@ -45,13 +36,32 @@ export function cellSize(lat, degrees) {
   return { ns, ew, area: ns * ew }
 }
 
-// Tidies the plain-text units and comparisons in the API's descriptions,
-// e.g. "lbf/ft2" to "lb/ft²" and ">= 23.36 degF" to "≥ 23.36°F".
-export function tidyText(text) {
-  if (typeof text !== 'string') return text
-  return text
-    .replace(/\blbf?\/ft2\b/g, 'lb/ft²')
-    .replace(/ ?degF\b/g, '°F')
-    .replace(/>=/g, '≥')
-    .replace(/<=/g, '≤')
+// One variable from the API's `data` block as a SeasonTable row:
+// { monthly: { oct, ..., mar }, seasonal, units }.
+export function seasonSeries(data, key) {
+  const values = data?.[key]?.values ?? {}
+  return {
+    monthly: Object.fromEntries(
+      seasonMonths.map(month => [month.key, values[month.key]])
+    ),
+    seasonal: values.season,
+    units: data?.[key]?.units,
+  }
+}
+
+// A single-value variable, e.g. coldest_month.
+export function seasonValue(data, key) {
+  return data?.[key]?.values?.season
+}
+
+// Every variable named `${prefix}<threshold>`, e.g. t2_le_-20, as
+// [{ threshold, monthly, seasonal, units }] in the API's order.
+export function thresholdSeries(data, prefix) {
+  return Object.keys(data ?? {})
+    .filter(key => key.startsWith(prefix))
+    .map(key => ({
+      threshold: Number(key.slice(prefix.length)),
+      ...seasonSeries(data, key),
+    }))
+    .filter(row => Number.isFinite(row.threshold))
 }

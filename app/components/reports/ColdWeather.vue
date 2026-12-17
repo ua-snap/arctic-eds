@@ -3,28 +3,26 @@
     <template #lede>{{ lede }}</template>
 
     <!-- TODO: Remove this when the API endpoint is generated. -->
-    <p v-if="meta.mock" class="azcot-notice">
-      <strong>Preview.</strong> These are sample values for
-      {{ meta.query.name }} from a mock AZCOT API response, shown on every
-      report until the API is available.
+    <p v-if="isMock" class="azcot-notice">
+      <strong>Preview.</strong> These are sample values for {{ pointName }}
+      from a mock AZCOT API response, shown on every report until the API is
+      available.
     </p>
 
     <div class="grid-cell">
       <ClientOnly>
         <GridCellMap
-          :label="`Map of the ${grid.cell.ns} × ${grid.cell.ew} km grid cell around ${meta.query.name}`"
-          :point="meta.query"
-          :point-label="meta.query.name"
+          :label="`Map of the ${grid.cell.ns} × ${grid.cell.ew} km grid cell around ${pointName}`"
+          :point="meta"
+          :point-label="pointName"
           :cells="[
             {
-              ...meta.grid_cell,
-              degrees: gridDegrees(meta.grid_cell),
+              ...cells.era5,
               label: 'ERA5 cell',
               color: '#1f1d1b',
             },
             {
-              ...meta.snow_depth_grid_cell,
-              degrees: gridDegrees(meta.snow_depth_grid_cell),
+              ...cells.snowDepth,
               label: 'Snow depth cell',
               color: '#0072b2',
               dashed: true,
@@ -53,11 +51,11 @@
     <template v-if="view == 'limits'">
       <h3 class="chart-heading">Snow and wind checks, October&ndash;March</h3>
       <ul class="verdict-legend">
-        <li v-for="(text, key) in verdicts.legend" :key="key">
+        <li v-for="(text, key) in verdictDefinitions" :key="key">
           <span class="verdict" :class="verdictClass(key)">{{
             verdictLabel(key)
           }}</span>
-          {{ verdictDefinitions[key] ?? tidyText(text) }}
+          {{ text }}
         </li>
       </ul>
       <div class="table-container">
@@ -78,29 +76,29 @@
           <tbody v-for="group in verdictGroups" :key="group.category">
             <tr class="verdict-group">
               <th :colspan="seasonMonths.length + 3" scope="rowgroup">
-                {{ limitCategories[group.category] ?? group.category }}
+                {{ group.category }}
               </th>
             </tr>
             <tr v-for="item in group.items" :key="item.id">
-              <th scope="row">{{ itemName(item) }}</th>
+              <th scope="row">{{ item.name }}</th>
               <td class="verdict-limit">
                 {{ limitText(item) }}
-                <span v-if="limitMeasure(item)" class="verdict-measure">{{
-                  limitMeasure(item)
+                <span v-if="item.measure" class="verdict-measure">{{
+                  item.measure
                 }}</span>
               </td>
               <td v-for="month in seasonMonths" :key="month.key">
                 <span
                   class="verdict"
-                  :class="verdictClass(item.by_month?.[month.key])"
-                  >{{ verdictLabel(item.by_month?.[month.key]) }}</span
+                  :class="verdictClass(item.verdicts.monthly[month.key])"
+                  >{{ verdictLabel(item.verdicts.monthly[month.key]) }}</span
                 >
               </td>
               <td>
                 <span
                   class="verdict is-strong"
-                  :class="verdictClass(item.verdict)"
-                  >{{ verdictLabel(item.verdict) }}</span
+                  :class="verdictClass(item.verdicts.seasonal)"
+                  >{{ verdictLabel(item.verdicts.seasonal) }}</span
                 >
               </td>
             </tr>
@@ -115,18 +113,18 @@
       <dl class="stat-tiles">
         <div class="stat-tile">
           <dt>1% design temperature, {{ coldestMonthName }}</dt>
-          <dd>{{ temp(zones.design_cold.coldest_month['1pct']) }}</dd>
+          <dd>{{ temp(designCold.monthly[coldestMonth]) }}</dd>
         </div>
         <div class="stat-tile">
           <dt>Mean temperature, {{ coldestMonthName }}</dt>
-          <dd>{{ temp(zones.coldest_month.mean_air_temperature) }}</dd>
+          <dd>{{ temp(series('t2_mean').monthly[coldestMonth]) }}</dd>
         </div>
         <div class="stat-tile">
           <dt>Record low, 1991&ndash;2020</dt>
           <dd>
-            {{ temp(zones.record_low.value) }}
+            {{ temp(series('t2_min').seasonal) }}
             <span class="stat-detail">{{
-              monthName(zones.record_low.month)
+              monthName(seasonValue(data, 't2_min_month'))
             }}</span>
           </dd>
         </div>
@@ -141,7 +139,7 @@
         :rows="[
           {
             label: '1% design temperature',
-            monthly: zones.design_cold.monthly['1pct'],
+            monthly: designCold.monthly,
           },
         ]"
         :digits="0"
@@ -149,9 +147,7 @@
       <SeasonTable
         caption="Share of hours at or below each air temperature, %"
         row-heading="At or below"
-        :rows="
-          thresholdRows(exceedance.air_temperature_at_or_below, '°F', 'below')
-        "
+        :rows="thresholdRows('t2_le_', '°F', 'below')"
       />
       <p class="chart-note">{{ designColdNote }}</p>
       <SeasonTable
@@ -204,14 +200,14 @@
         :rows="
           frostbiteClasses.map(cls => ({
             label: cls.label,
-            ...frostbite.share[cls.key],
+            ...series(`frostbite_${cls.key}_share`),
           }))
         "
       />
       <SeasonTable
         caption="Share of hours with wind chill at or below each temperature, %"
         row-heading="At or below"
-        :rows="thresholdRows(exceedance.wind_chill_at_or_below, '°F', 'below')"
+        :rows="thresholdRows('wct_le_', '°F', 'below')"
       />
       <p class="chart-note">{{ windChillNote }}</p>
     </template>
@@ -222,37 +218,35 @@
         <div class="stat-tile">
           <dt>Heaviest snowpack, 1991&ndash;2020</dt>
           <dd>
-            {{ load(climatology.snow_load.max.seasonal) }}
+            {{ load(series('sl_max').seasonal) }}
             <span class="stat-detail">{{
-              monthName(maxMonth(climatology.snow_load.max.monthly))
+              monthName(maxMonth(series('sl_max').monthly))
             }}</span>
           </dd>
         </div>
         <div class="stat-tile">
           <dt>Deepest snow, 1991&ndash;2020</dt>
           <dd>
-            {{ formatNumber(climatology.snow_depth.max.seasonal, 0) }}&nbsp;in
+            {{ formatNumber(series('sd_max').seasonal, 0) }}&nbsp;in
             <span class="stat-detail">{{
-              monthName(maxMonth(climatology.snow_depth.max.monthly))
+              monthName(maxMonth(series('sd_max').monthly))
             }}</span>
           </dd>
         </div>
         <div class="stat-tile">
           <dt>Largest 24-hour snowfall, as a load</dt>
-          <dd>{{ load(snowfall.sf24_max.value.seasonal) }}</dd>
+          <dd>{{ load(series('sf24_max').seasonal) }}</dd>
         </div>
       </dl>
       <SeasonTable
         caption="Share of hours with snowpack load at or above each value, %"
         row-heading="At or above"
-        :rows="
-          thresholdRows(exceedance.snow_load_at_or_above, ' lb/ft²', 'above')
-        "
+        :rows="thresholdRows('sl_ge_', ' lb/ft²', 'above')"
       />
       <SeasonTable
         caption="Share of hours with snow depth above each value, %"
         row-heading="Above"
-        :rows="thresholdRows(exceedance.snow_depth_above, ' in', 'above')"
+        :rows="thresholdRows('sd_gt_', ' in', 'above')"
       />
       <p class="chart-note">{{ snowLoadNote }}</p>
     </template>
@@ -263,12 +257,12 @@
         note="AZCOT point data are not yet available to download. Values are in US customary units whatever the report's units setting."
         :made="[
           ['Data', 'ERA5 hourly reanalysis, processed with the AZCOT method'],
-          ['Period', meta.climatology_period],
+          ['Period', climatologyPeriod],
           [
             'Grid',
-            `ERA5 ${gridCellText(meta.grid_cell, grid.cell)}. ` +
+            `ERA5 ${gridCellText(cells.era5, grid.cell)}. ` +
               `Snow depth: ERA5-Land ${gridCellText(
-                meta.snow_depth_grid_cell,
+                cells.snowDepth,
                 grid.snowCell
               )}`,
           ],
@@ -297,36 +291,44 @@ import GridCellMap from '~/components/report/GridCellMap'
 import { formatNumber } from '~/utils/chart'
 import {
   cellSize,
-  gridDegrees,
+  grids,
+  nearestCell,
   seasonMonths,
-  tidyText,
-  unitSymbol,
+  seasonSeries,
+  seasonValue,
+  thresholdSeries,
 } from '~/utils/azcot'
 import {
   caveats,
+  climatologyPeriod,
   designColdNote,
+  frostbiteClasses as frostbiteLevels,
   frostbiteNote,
-  frostbiteTimes,
   freezeThawNote,
   frostbiteTitle,
   gridNote,
-  limitCategories,
-  limitItems,
+  limitChecks,
   limitsNote,
   snowLoadNote,
   verdictDefinitions,
   windChillNote,
 } from '~/data/azcot'
 
-const { azcot } = storeToRefs(useReportStore())
+const config = useRuntimeConfig()
+const store = useReportStore()
+const { azcot, placeName } = storeToRefs(store)
 
+// metadata: { community, lat, lon, citation }; data: { <variable>:
+// { description, units, values: { season, oct, ..., mar } } }.
 const meta = computed(() => azcot.value.metadata)
-const climatology = computed(() => azcot.value.climatology)
-const zones = computed(() => azcot.value.design_and_zones)
-const exceedance = computed(() => azcot.value.exceedance)
-const frostbite = computed(() => azcot.value.frostbite)
-const verdicts = computed(() => azcot.value.climate_limit_verdicts)
-const snowfall = computed(() => azcot.value.snowfall_loads.variables)
+const data = computed(() => azcot.value.data)
+const series = key => seasonSeries(data.value, key)
+
+// The mock is always Fairbanks, whatever place the report is for.
+const isMock = computed(() => config.public.azcotMockApi)
+const pointName = computed(() =>
+  isMock.value ? 'Fairbanks, AK' : placeName.value
+)
 
 // Design values first; the snow and wind checks follow.
 const viewOptions = [
@@ -344,9 +346,9 @@ const load = value => `${formatNumber(value, 0)} lb/ft²`
 // The key of the month with the largest value, e.g. "mar".
 const maxMonth = monthly =>
   Object.keys(monthly).reduce((a, b) => (monthly[b] > monthly[a] ? b : a))
-const coldestMonthName = computed(() =>
-  monthName(zones.value.coldest_month.month)
-)
+const coldestMonth = computed(() => seasonValue(data.value, 'coldest_month'))
+const coldestMonthName = computed(() => monthName(coldestMonth.value))
+const designCold = computed(() => series('t2_design_1pct'))
 
 const verdictNames = { OK: 'OK', CAUTION: 'Caution', NO: 'No', 'N/A': 'N/A' }
 const verdictLabel = verdict => verdictNames[verdict] ?? '—'
@@ -357,53 +359,38 @@ const verdictClass = verdict =>
     NO: 'is-no',
   }[verdict] ?? 'is-na')
 
+// The checks grouped by category, each with its verdicts from the API.
 const verdictGroups = computed(() => {
   const groups = []
-  for (const item of verdicts.value.items) {
-    let group = groups.find(g => g.category == item.category)
+  for (const check of limitChecks) {
+    let group = groups.find(g => g.category == check.category)
     if (!group) {
-      group = { category: item.category, items: [] }
+      group = { category: check.category, items: [] }
       groups.push(group)
     }
-    group.items.push(item)
+    group.items.push({ ...check, verdicts: series(`verdict_${check.id}`) })
   }
   return groups
 })
 
 function limitText(item) {
-  if (item.limit.value == null) return 'No limit'
-  return `${formatNumber(item.limit.value, 0)} ${unitSymbol(item.limit.units)}`
+  if (!item.limit) return 'No limit'
+  return `${formatNumber(item.limit.value, 0)} ${item.limit.units}`
 }
 
-// Engineering names where there are any; otherwise the API's name without
-// the limit in parentheses, which the Limit column already shows.
-const itemName = item =>
-  limitItems[item.id] ?? item.item.replace(/\s*\([^)]*\)\s*$/, '')
+const freezeThaw = computed(() => series('t2_freeze_thaw_days'))
 
-// What the limit is compared with, from its test, e.g. "one storm total at
-// or above the limit" becomes "storm total".
-function limitMeasure(item) {
-  if (item.limit.value == null || !item.limit.test) return ''
-  return item.limit.test
-    .replace(/^one /, '')
-    .replace(/ (at or )?above the limit$/, '')
-}
-
-const freezeThaw = computed(() => climatology.value.freeze_thaw_days.value)
-
-// Rows for an exceedance table, sorted by threshold rather than key order:
-// JavaScript lists keys like "0" and "32" before "-20", whatever the API's
-// order. 'below' runs warmest first, 'above' smallest first, so the shares
-// shrink down the table either way.
-function thresholdRows(block, suffix, direction) {
+// Rows for an exceedance table, from the variables named `${prefix}<value>`,
+// sorted by threshold: 'below' runs warmest first, 'above' smallest first,
+// so the shares shrink down the table either way.
+function thresholdRows(prefix, suffix, direction) {
   const sign = direction == 'below' ? -1 : 1
-  return Object.entries(block.thresholds)
-    .map(([threshold, values]) => ({ threshold: Number(threshold), values }))
+  return thresholdSeries(data.value, prefix)
     .sort((a, b) => sign * (a.threshold - b.threshold))
-    .map(({ threshold, values }) => ({
-      label: `${formatNumber(threshold, 0)}${suffix}`,
-      monthly: values.monthly,
-      seasonal: values.seasonal,
+    .map(row => ({
+      label: `${formatNumber(row.threshold, 0)}${suffix}`,
+      monthly: row.monthly,
+      seasonal: row.seasonal,
     }))
 }
 
@@ -414,21 +401,18 @@ const frostbiteColors = {
   green: '#0072b2',
   none: '#e3dfd8',
 }
-const frostbiteClasses = computed(() =>
-  ['red', 'amber', 'green', 'none'].map(key => ({
-    key,
-    label: frostbite.value.classes[key].label,
-    minutes:
-      frostbiteTimes[key] ?? tidyText(frostbite.value.classes[key].minutes),
-    color: frostbiteColors[key],
-  }))
-)
+const frostbiteClasses = frostbiteLevels.map(level => ({
+  ...level,
+  color: frostbiteColors[level.key],
+}))
 const frostbiteRows = computed(() => {
-  const share = frostbite.value.share
+  const shares = Object.fromEntries(
+    frostbiteClasses.map(cls => [cls.key, series(`frostbite_${cls.key}_share`)])
+  )
   const row = (label, get) => ({
     label,
     shares: Object.fromEntries(
-      ['red', 'amber', 'green', 'none'].map(key => [key, get(share[key])])
+      frostbiteClasses.map(cls => [cls.key, get(shares[cls.key])])
     ),
   })
   return [
@@ -439,18 +423,27 @@ const frostbiteRows = computed(() => {
   ]
 })
 
-// The size of the ERA5 cell and the finer snow-depth cell, formatted for
-// text: whole km, or one decimal under 10 km; area to two significant
-// figures.
+// The ERA5 cell and the finer ERA5-Land snow-depth cell for the point.
+const cells = computed(() => ({
+  era5: nearestCell(meta.value.lat, meta.value.lon, grids.era5.degrees),
+  snowDepth: nearestCell(
+    meta.value.lat,
+    meta.value.lon,
+    grids.snowDepth.degrees
+  ),
+}))
+
+// The size of a cell, formatted for text: whole km, or one decimal under
+// 10 km; area to two significant figures.
 function sizeText(cell) {
-  const size = cellSize(cell.lat, gridDegrees(cell))
+  const size = cellSize(cell.lat, cell.degrees)
   const km = value => formatNumber(value, value < 10 ? 1 : 0)
   const area = Number(size.area.toPrecision(2))
   return { ns: km(size.ns), ew: km(size.ew), area: formatNumber(area, 0) }
 }
 const grid = computed(() => ({
-  cell: sizeText(meta.value.grid_cell),
-  snowCell: sizeText(meta.value.snow_depth_grid_cell),
+  cell: sizeText(cells.value.era5),
+  snowCell: sizeText(cells.value.snowDepth),
 }))
 const gridParagraphs = computed(() =>
   gridNote(grid.value.cell, grid.value.snowCell)
@@ -459,7 +452,7 @@ const gridParagraphs = computed(() =>
 // The panel's description of a cell: its spacing, size and centre.
 function gridCellText(cell, size) {
   return (
-    `${gridDegrees(cell)}° cell, about ${size.ns} × ${size.ew} km ` +
+    `${cell.degrees}° cell, about ${size.ns} × ${size.ew} km ` +
     `(${size.area} km²), centred at ${formatNumber(cell.lat, 2)}° N, ` +
     `${formatNumber(Math.abs(cell.lon), 2)}° W`
   )
@@ -469,11 +462,11 @@ function gridCellText(cell, size) {
 // these data are coarse.
 const lede = computed(() => {
   const size = grid.value.cell
-  const designCold = temp(zones.value.design_cold.coldest_month['1pct'])
-  const snowpack = load(climatology.value.snow_load.max.seasonal)
+  const design = temp(designCold.value.monthly[coldestMonth.value])
+  const snowpack = load(series('sl_max').seasonal)
   return (
     `At this ~${size.ns} × ${size.ew} km grid cell, the 1% design ` +
-    `temperature for ${coldestMonthName.value} is ${designCold} and the ` +
+    `temperature for ${coldestMonthName.value} is ${design} and the ` +
     `heaviest snowpack on flat ground in 30 years weighed ${snowpack}.`
   )
 })

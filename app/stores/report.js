@@ -224,9 +224,7 @@ export const useReportStore = defineStore('report', () => {
   const isThawingIndexPresent = computed(() => hasSection('thawing_index'))
   const isPermafrostPresent = computed(() => hasSection('permafrost'))
   const isAzcotPresent = computed(
-    () =>
-      isPlainObject(azcot.value.metadata) &&
-      isPlainObject(azcot.value.climate_limit_verdicts)
+    () => isPlainObject(azcot.value.metadata) && isPlainObject(azcot.value.data)
   )
   const isWetDaysPerYearPresent = computed(() =>
     hasSection('wet_days_per_year')
@@ -318,9 +316,9 @@ export const useReportStore = defineStore('report', () => {
     azcot.value = {}
     let fetched
     if (config.public.azcotMockApi) {
-      // Until the AZCOT API is live, every place shows the Fairbanks mock
-      // response from github.com/ua-snap/AZCOT (mock_api/fairbanks_ak.json).
-      const { default: mock } = await import('~/assets/azcot_mock.json')
+      // Until /azcot/point/<lat>/<lon> is live, every place shows this
+      // mock response for Fairbanks, AK.
+      const { default: mock } = await import('~/assets/fairbanks_ak_point.json')
       fetched = mock
     } else {
       const url =

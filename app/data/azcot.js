@@ -2,35 +2,94 @@
 // numbers, ids and units; the text people read lives here so it can be
 // written for this audience (and, later, for others) without API changes.
 
-// What each verdict means. Any verdict not listed falls back to the API's
-// legend text.
+// The 30-year period every value summarizes.
+export const climatologyPeriod = '1991–2020, October–March'
+
+// What each verdict means, in the order of the legend.
 export const verdictDefinitions = {
   OK: 'The 30-year record never reaches the limit in that month.',
   CAUTION:
     'The limit is reached, but in no more than 1% of the month’s hours (no more than 10% of years for single-storm snowfall loads).',
   NO: 'The limit is reached in more than 1% of the month’s hours (more than 10% of years for single-storm snowfall loads).',
+  'N/A':
+    'Not meaningful at this grid cell, for example snow load on a glacier.',
 }
 
-// The design checks, renamed for general engineering. The API's item names
-// and categories come from Army field guidance; these are keyed by item id
-// and category, and any not listed fall back to the API's wording.
-export const limitCategories = {
-  'Vehicles in snow': 'Site access in snow',
-  Shelter: 'Temporary structures',
-}
-
-export const limitItems = {
-  T3a: 'Two-wheel-drive vehicle',
-  T3b: 'Four-wheel-drive vehicle',
-  T3c: 'Four-wheel-drive vehicle with chains',
-  T3d: 'Tracked vehicle',
-  T3e: 'Snow machine or other over-snow vehicle',
-  SLa: 'Tents and light portable structures',
-  SLb: 'Temporary rigid structures',
-  SLc: 'Occupied temporary structures',
-  SLd: 'Relocatable (demountable) buildings',
-  WNa: 'Occupied temporary structures',
-}
+// The design checks, in table order. The API returns only a verdict for each
+// (as verdict_<id>); the limits come from ERDC/CRREL TR-26-5 and ATP 3-90.96,
+// and the names and categories are reworded from Army field guidance for
+// general engineering. `measure` is what the limit is compared with.
+export const limitChecks = [
+  {
+    id: 'T3a',
+    category: 'Site access in snow',
+    name: 'Two-wheel-drive vehicle',
+    limit: { value: 8, units: 'in' },
+    measure: 'snow depth',
+  },
+  {
+    id: 'T3b',
+    category: 'Site access in snow',
+    name: 'Four-wheel-drive vehicle',
+    limit: { value: 15, units: 'in' },
+    measure: 'snow depth',
+  },
+  {
+    id: 'T3c',
+    category: 'Site access in snow',
+    name: 'Four-wheel-drive vehicle with chains',
+    limit: { value: 20, units: 'in' },
+    measure: 'snow depth',
+  },
+  {
+    id: 'T3d',
+    category: 'Site access in snow',
+    name: 'Tracked vehicle',
+    limit: { value: 40, units: 'in' },
+    measure: 'snow depth',
+  },
+  {
+    id: 'T3e',
+    category: 'Site access in snow',
+    name: 'Snow machine or other over-snow vehicle',
+    limit: null,
+  },
+  {
+    id: 'SLa',
+    category: 'Temporary structures',
+    name: 'Tents and light portable structures',
+    limit: { value: 10, units: 'lb/ft²' },
+    measure: '24-hour snowfall',
+  },
+  {
+    id: 'SLb',
+    category: 'Temporary structures',
+    name: 'Temporary rigid structures',
+    limit: { value: 20, units: 'lb/ft²' },
+    measure: 'storm total',
+  },
+  {
+    id: 'SLc',
+    category: 'Temporary structures',
+    name: 'Occupied temporary structures',
+    limit: { value: 25, units: 'lb/ft²' },
+    measure: 'snowpack load',
+  },
+  {
+    id: 'SLd',
+    category: 'Temporary structures',
+    name: 'Relocatable (demountable) buildings',
+    limit: { value: 48, units: 'lb/ft²' },
+    measure: 'snowpack load',
+  },
+  {
+    id: 'WNa',
+    category: 'Temporary structures',
+    name: 'Occupied temporary structures',
+    limit: { value: 87, units: 'kn' },
+    measure: 'hourly-mean 10 m wind',
+  },
+]
 
 export const limitsNote =
   'Each check compares a rated limit with 30 years of hourly data (1991–2020) for this grid cell: the snow depth a vehicle can drive through, and the snow and wind loads that temporary structures are rated for. These are field ratings, not building-code loads; use them to judge how demanding the site is for access and temporary works.'
@@ -43,13 +102,19 @@ export const freezeThawNote =
 
 export const frostbiteTitle = 'Frostbite danger'
 
-// Time to frostbite for each danger level, keyed by the API's class ids.
-export const frostbiteTimes = {
-  red: '5 minutes or less',
-  amber: '5 to 45 minutes',
-  green: '45 minutes to 2 hours',
-  none: 'more than 2 hours, or warmer than about 23°F',
-}
+// The frostbite danger levels (TR-26-5 Tables 4 and 5), most dangerous
+// first. The key matches the API's frostbite_<key>_share; `minutes` is the
+// time for exposed, dry skin to freeze.
+export const frostbiteClasses = [
+  { key: 'red', label: 'Great danger', minutes: '5 minutes or less' },
+  { key: 'amber', label: 'Increased danger', minutes: '5 to 45 minutes' },
+  { key: 'green', label: 'Slight danger', minutes: '45 minutes to 2 hours' },
+  {
+    key: 'none',
+    label: 'No frostbite danger',
+    minutes: 'more than 2 hours, or warmer than about 23°F',
+  },
+]
 
 export const frostbiteNote =
   'How quickly exposed, dry skin on the face would freeze, worked out for every hour from air temperature and wind speed, then grouped by danger level. Use it to plan outdoor work: crew rotations, warm-up breaks and protective clothing.'
