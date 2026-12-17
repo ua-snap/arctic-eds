@@ -11,19 +11,6 @@ export const seasonMonths = [
   { key: 'mar', label: 'Mar', name: 'March', days: 31 },
 ]
 
-// The daily keys, oct_01 to mar_31 (182 days).
-export const seasonDays = seasonMonths.flatMap(month =>
-  Array.from(
-    { length: month.days },
-    (_, i) => `${month.key}_${String(i + 1).padStart(2, '0')}`
-  )
-)
-
-// A daily object ({ oct_01: value, ... }) as an array in season order.
-export function dailyValues(daily) {
-  return seasonDays.map(day => daily?.[day] ?? null)
-}
-
 // Unit symbols for the API's unit names.
 const unitSymbols = {
   degF: '°F',

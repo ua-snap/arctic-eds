@@ -161,76 +161,6 @@
       <p class="chart-note">{{ freezeThawNote }}</p>
     </template>
 
-    <!-- Daily climatology -->
-    <template v-else-if="view == 'daily'">
-      <div class="chart-controls">
-        <label class="chart-select">
-          Variable
-          <select v-model="variable">
-            <option
-              v-for="option in dailyVariables"
-              :key="option.value"
-              :value="option.value"
-            >
-              {{ option.label }} ({{
-                unitSymbol(climatology[option.value].units)
-              }})
-            </option>
-          </select>
-        </label>
-      </div>
-      <h3 class="chart-heading">{{ dailyVariable.title }} ({{ dailyUnit }})</h3>
-      <div class="chart-legend" aria-hidden="true">
-        <span
-          ><span class="swatch" :style="{ background: palette.cool }" />Mean for
-          the day</span
-        >
-        <span
-          ><span
-            class="swatch is-square"
-            :style="{ background: palette.coolBand }"
-          />Lowest to highest hour in 30 years</span
-        >
-      </div>
-      <SeasonChart
-        :title="`${dailyVariable.title}, ${dailyUnit}, by day, 1991–2020`"
-        :line="{
-          label: 'Mean for the day',
-          values: dailyValues(daily.mean.daily),
-          color: palette.cool,
-        }"
-        :band="{
-          label: 'Lowest to highest hour in 30 years',
-          lower: dailyValues(daily.min.daily),
-          upper: dailyValues(daily.max.daily),
-          color: palette.coolBand,
-        }"
-        :references="dailyReferences"
-        :unit="dailyUnit.startsWith('°') ? dailyUnit : ` ${dailyUnit}`"
-      />
-      <p class="chart-note">
-        Each day pools 720 hourly values (30 years &times; 24 hours).
-        {{ dailyVariable.note }}
-      </p>
-      <SeasonTable
-        v-if="variable == 'wind_speed'"
-        caption="Share of hours with hourly-mean 10 m wind above each speed, %"
-        row-heading="Above"
-        :rows="thresholdRows(exceedance.wind_speed_above, ' kn', 'above')"
-      />
-      <details class="chart-table">
-        <summary>Show the monthly numbers</summary>
-        <SeasonTable
-          :caption="`${dailyVariable.title} by month, ${dailyUnit}`"
-          :rows="[
-            { label: 'Lowest', ...daily.min },
-            { label: 'Mean', ...daily.mean },
-            { label: 'Highest', ...daily.max },
-          ]"
-        />
-      </details>
-    </template>
-
     <!-- Wind chill and frostbite -->
     <template v-else-if="view == 'frostbite'">
       <h3 class="chart-heading">{{ frostbiteTitle }}, share of hours</h3>
@@ -363,12 +293,10 @@ import ReportSection from '~/components/report/ReportSection'
 import DataPanel from '~/components/report/DataPanel'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import SeasonTable from '~/components/report/SeasonTable'
-import SeasonChart from '~/components/charts/SeasonChart'
 import GridCellMap from '~/components/report/GridCellMap'
-import { formatNumber, palette } from '~/utils/chart'
+import { formatNumber } from '~/utils/chart'
 import {
   cellSize,
-  dailyValues,
   gridDegrees,
   seasonMonths,
   tidyText,
@@ -376,7 +304,6 @@ import {
 } from '~/utils/azcot'
 import {
   caveats,
-  dailyVariables,
   designColdNote,
   frostbiteNote,
   frostbiteTimes,
@@ -406,7 +333,6 @@ const viewOptions = [
   { value: 'cold', label: 'Design temperatures' },
   { value: 'snow', label: 'Snow loads' },
   { value: 'limits', label: 'Snow & wind checks' },
-  { value: 'daily', label: 'Daily climate' },
   { value: 'frostbite', label: 'Wind chill & frostbite' },
 ]
 const view = ref('cold')
@@ -480,18 +406,6 @@ function thresholdRows(block, suffix, direction) {
       seasonal: values.seasonal,
     }))
 }
-
-const variable = ref('air_temperature')
-const daily = computed(() => climatology.value[variable.value])
-const dailyVariable = computed(() =>
-  dailyVariables.find(v => v.value == variable.value)
-)
-const dailyUnit = computed(() => unitSymbol(daily.value.units))
-const dailyReferences = computed(() =>
-  ['air_temperature', 'wind_chill'].includes(variable.value)
-    ? [{ value: 32, label: '32°F' }]
-    : []
-)
 
 // The check colors (No, Caution, OK), which are colorblind safe.
 const frostbiteColors = {

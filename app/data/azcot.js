@@ -41,41 +41,6 @@ export const designColdNote =
 export const freezeThawNote =
   'A freeze–thaw day has hours both below and above 32°F. Freeze–thaw cycling drives frost damage in pavements, concrete and masonry, and is most frequent in the shoulder months.'
 
-// The daily-climate variables: a short name for the menu, a title for the
-// chart and table, and a note under the chart.
-export const dailyVariables = [
-  {
-    value: 'air_temperature',
-    label: 'Air temperature',
-    title: 'Air temperature',
-    note: 'Air temperature 2 m above the ground.',
-  },
-  {
-    value: 'wind_chill',
-    label: 'Wind chill',
-    title: 'Wind chill',
-    note: 'Wind chill here was computed from ground-surface temperature rather than air temperature, so it runs colder than standard wind chill: about 3.5°F colder over land in January.',
-  },
-  {
-    value: 'wind_speed',
-    label: 'Wind speed',
-    title: 'Wind speed, hourly mean at 10 m',
-    note: 'Hourly mean wind 10 m above the ground; gusts are not included.',
-  },
-  {
-    value: 'snow_depth',
-    label: 'Snow depth',
-    title: 'Snow depth',
-    note: 'The source data are missing most hours on the last day of each month, so those days rest on 30 values instead of 720.',
-  },
-  {
-    value: 'snow_load',
-    label: 'Snow load',
-    title: 'Snow load on a flat surface',
-    note: 'The weight of the snowpack on a flat surface, from its water content.',
-  },
-]
-
 export const frostbiteTitle = 'Frostbite danger'
 
 // Time to frostbite for each danger level, keyed by the API's class ids.
@@ -89,9 +54,8 @@ export const frostbiteTimes = {
 export const frostbiteNote =
   'How quickly exposed, dry skin on the face would freeze, worked out for every hour from air temperature and wind speed, then grouped by danger level. Use it to plan outdoor work: crew rotations, warm-up breaks and protective clothing.'
 
-export const windChillNote = dailyVariables.find(
-  v => v.value == 'wind_chill'
-).note
+export const windChillNote =
+  'Wind chill here was computed from ground-surface temperature rather than air temperature, so it runs colder than standard wind chill: about 3.5°F colder over land in January.'
 
 export const snowLoadNote =
   'The snowpack load is the weight of snow on flat, open ground, the quantity building codes call the ground snow load. Codes design for a rarer value than a 30-year record (ASCE 7 uses a 50-year return period, or risk-targeted values in ASCE 7-22), and local building officials set the design value. Use these numbers to gauge the scale of snow loading, not as a design load.'
