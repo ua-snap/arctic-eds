@@ -21,7 +21,7 @@
 
   span + span {
     padding-left: 1.5rem;
-    border-left: 1px solid #5f6870;
+    border-left: 1px solid var(--muted);
   }
 
   @media screen and (max-width: 768px) {

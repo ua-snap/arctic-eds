@@ -18,15 +18,17 @@
       <h2>Datasets</h2>
       <dl class="source-list">
         <template v-for="dataset in datasets" :key="dataset.slug">
-          <dt>
+          <dt class="pt-4">
             <NuxtLink
               :to="`/data/${dataset.slug}`"
               class="has-text-weight-semibold"
               >{{ dataset.title }}</NuxtLink
             >
           </dt>
-          <dd>{{ dataset.authors }} · {{ dataset.cell.label }} grid</dd>
-          <dd>
+          <dd class="mt-1">
+            {{ dataset.authors }} · {{ dataset.cell.label }} grid
+          </dd>
+          <dd class="mt-1">
             Metadata and source data downloads:
             <ul>
               <li v-for="source in dataset.sources" :key="source.href">
@@ -47,19 +49,14 @@ useHead({ title: 'Data sources · Arctic-EDS' })
 </script>
 
 <style lang="scss" scoped>
-// Datasets split by rules, each with its metadata and downloads under it.
+// Datasets one after another, each with its metadata and downloads under it.
 .source-list {
-  dt {
-    padding-top: 1rem;
-    border-top: 1px solid var(--rule);
-
-    &:not(:first-child) {
-      margin-top: 1rem;
-    }
+  dt:not(:first-child) {
+    margin-top: 1rem;
   }
+  // Bulma's .content indents definitions.
   dd {
     margin-inline-start: 0;
-    margin-top: 0.25rem;
   }
 }
 </style>

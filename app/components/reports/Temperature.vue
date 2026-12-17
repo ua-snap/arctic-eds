@@ -21,7 +21,7 @@
       :unit="unit.temp"
       :domain="domain"
     />
-    <p class="chart-note">
+    <p class="mt-3">
       Monthly mean, 5-model average, {{ eraLabel }}. Shading shows the warming
       under RCP 8.5 against the modeled 1901–2015 baseline.
     </p>

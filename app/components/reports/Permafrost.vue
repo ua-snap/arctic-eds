@@ -9,7 +9,7 @@
       :freezing="unit.freezing"
       :unit="unit.temp"
     />
-    <p class="chart-note">
+    <p class="mt-3">
       Mean annual ground temperature, averaged across the driving models and
       both scenarios. The dashed line is freezing ({{ unit.freezing
       }}{{ unit.temp }}).

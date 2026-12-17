@@ -11,8 +11,7 @@ scripts; this file holds only what is specific to this site. Date changes.
 - **What users are deciding:** whether a number is safe to design or plan
   with.
 - **One adjective:** precise.
-- **Visual direction:** an engineering data sheet: one left edge, hairline
-  rules where other sites use boxes, numbers in aligned digits beside their
+- **Visual direction:** an engineering data sheet: one left edge, numbers in aligned digits beside their
   units, color used only for data.
 
 ## Type
@@ -37,15 +36,13 @@ scripts; this file holds only what is specific to this site. Date changes.
   `--ignore=.is-family-secondary,.content h2,.content h3`.
 - **Lede:** `is-size-4` / `subtitle is-4`. Small headings are `title is-5`
   and differ from body by weight.
-- **Family:** IBM Plex Sans. Barlow 900 is only the wordmark
-  (`.is-family-secondary`). Numbers use `tabular-nums`, not a monospace
+- **Family:** IBM Plex Sans. Numbers use `tabular-nums`, not a monospace
   face.
 - **No grey text.** Everything is in the ink color; the one exception is
   input placeholders (6.2:1). (2026-12-08)
 - **Line length:** 65ch, set once in `app/assets/scss/main.scss` on `p`,
   `li`, `dt`, `dd`, `figcaption`, `blockquote` and `.prose`. Don't add other
-  caps. A block that needs a rule across the full width wraps its `<p>` in a
-  `<div>` that carries the rule. (2026-12-09)
+  caps.
 - **Units in sentences are spelled out** ("6.1 inches"); charts and tables
   keep the symbol.
 

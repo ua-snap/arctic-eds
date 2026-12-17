@@ -55,7 +55,7 @@
                 neighbors
               />
               <template #fallback>
-                <div class="map-placeholder is-square"></div>
+                <div class="is-aspect-ratio-1by1"></div>
               </template>
             </ClientOnly>
           </template>
@@ -97,7 +97,7 @@
               }`"
             />
             <template #fallback>
-              <div class="map-placeholder is-wide"></div>
+              <div class="is-aspect-ratio-4by3"></div>
             </template>
           </ClientOnly>
           <figcaption>
@@ -105,7 +105,7 @@
             <p v-if="pointValueText" class="mt-2" aria-live="polite">
               {{ pointValueText }}
             </p>
-            <ul class="map-legend">
+            <ul class="swatch-legend">
               <li v-for="item in legend" :key="item.color">
                 <span
                   class="map-legend-swatch"
@@ -367,10 +367,10 @@ useHead({
 .dataset-header {
   margin-bottom: 2.5rem;
 }
-// Sections divided by hairline rules, all on one left edge.
+// Sections divided by space, all on one left edge. 2.5rem, the
+// report's spacing between sections, isn't on Bulma's spacing scale.
 .dataset-block {
   padding: 2.5rem 0;
-  border-top: 1px solid var(--rule);
 }
 .dataset-maps {
   display: grid;
@@ -386,36 +386,10 @@ useHead({
   }
 }
 .dataset-map-column {
-  margin: 0;
   min-width: 0;
 }
 .map-controls:not(:empty) {
   margin-bottom: 1rem;
-}
-.map-placeholder {
-  border: 1px solid var(--rule);
-  background: var(--shade);
-
-  &.is-square {
-    aspect-ratio: 1;
-  }
-  &.is-wide {
-    aspect-ratio: 4 / 3;
-  }
-}
-// One entry per line, so each swatch's label is read beside it.
-.map-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: 0.5rem;
-  font-variant-numeric: tabular-nums;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
 }
 // The outline keeps pale colors visible on the white page.
 .map-legend-swatch {
@@ -442,6 +416,5 @@ useHead({
 }
 .dataset-back {
   padding-top: 2.5rem;
-  border-top: 1px solid var(--rule);
 }
 </style>

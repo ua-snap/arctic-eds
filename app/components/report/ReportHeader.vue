@@ -19,7 +19,11 @@
         hide-label
         :options="unitOptions"
       />
-      <button type="button" class="copy-link" @click="copyLink">
+      <button
+        type="button"
+        class="button is-ghost p-0 has-text-weight-normal"
+        @click="copyLink"
+      >
         <span aria-live="polite">{{
           copied ? 'Link copied' : 'Copy link to this report'
         }}</span>

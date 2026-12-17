@@ -2,14 +2,12 @@
   <ReportSection id="snowfall" title="Snowfall">
     <template #lede>{{ lede }}</template>
 
-    <h3 class="title is-5 mb-2 chart-heading">
-      Annual snowfall water equivalent
-    </h3>
+    <h3 class="title is-5 mb-2 mt-1">Annual snowfall water equivalent</h3>
     <RangeDotPlot
       :title="`Annual snowfall water equivalent, ${unit.depth}: 1910–2009 and 2010–2099`"
       :rows="rows"
     />
-    <p class="chart-note">
+    <p class="mt-3">
       {{ unit.depth == 'in' ? 'Inches' : 'Millimeters' }} of water. Dot: mean of
       decadal averages across 5 models and 3 scenarios (RCP 4.5, 6.0, 8.5). Bar:
       range of decadal averages. Dashed line: 1910&ndash;2009 mean.

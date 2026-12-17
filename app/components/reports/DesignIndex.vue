@@ -3,49 +3,57 @@
     <div class="chart-controls no-print">
       <label class="chart-select">
         <span>Period</span>
-        <select v-model="periodKey" class="design-index-period">
-          <option
-            v-for="option in periodOptions"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </option>
-        </select>
+        <span class="select">
+          <select v-model="periodKey" class="design-index-period">
+            <option
+              v-for="option in periodOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+        </span>
       </label>
       <template v-if="periodKey === 'custom'">
         <label class="chart-select">
           <span>Start year</span>
-          <select v-model.number="customStart" class="design-index-start">
-            <option v-for="year in startYears" :key="year" :value="year">
-              {{ year }}
-            </option>
-          </select>
+          <span class="select">
+            <select v-model.number="customStart" class="design-index-start">
+              <option v-for="year in startYears" :key="year" :value="year">
+                {{ year }}
+              </option>
+            </select>
+          </span>
         </label>
         <label class="chart-select">
           <span>End year</span>
-          <select v-model.number="customEnd" class="design-index-end">
-            <option v-for="year in endYears" :key="year" :value="year">
-              {{ year }}
-            </option>
-          </select>
+          <span class="select">
+            <select v-model.number="customEnd" class="design-index-end">
+              <option v-for="year in endYears" :key="year" :value="year">
+                {{ year }}
+              </option>
+            </select>
+          </span>
         </label>
       </template>
       <label class="chart-select">
         <span>Years averaged</span>
-        <select v-model.number="n" class="design-index-n">
-          <option v-for="count in counts" :key="count" :value="count">
-            {{ count }}
-          </option>
-        </select>
+        <span class="select">
+          <select v-model.number="n" class="design-index-n">
+            <option v-for="count in counts" :key="count" :value="count">
+              {{ count }}
+            </option>
+          </select>
+        </span>
       </label>
     </div>
-    <p v-if="periodKey === 'custom'" class="chart-note design-index-min-note">
+    <p v-if="periodKey === 'custom'" class="mt-3 design-index-min-note">
       Custom periods are at least {{ MIN_YEARS }} years long. A best practice
       for using climate projections is to summarize across longer durations of
       time to be resilient to model variability and natural climate uncertainty.
     </p>
-    <p v-if="periodLength !== 30" class="chart-note design-index-period-note">
+    <p v-if="periodLength !== 30" class="mt-3 design-index-period-note">
       This period has {{ periodLength }} years. Averaging the {{ n }} most
       extreme of them covers a different share of the period than {{ n }} of 30
       years does, so the result isn&rsquo;t directly comparable with a 30-year
@@ -105,7 +113,7 @@
               ></template
             >.
           </p>
-          <p v-if="view.nearZero" class="chart-note design-index-near-zero">
+          <p v-if="view.nearZero" class="mt-3 design-index-near-zero">
             No percent change: the historical value is under
             {{ display(NEAR_ZERO_HISTORICAL) }} {{ unit.dd }}.
           </p>
@@ -204,7 +212,7 @@
         <summary class="has-text-weight-semibold">
           Calculation methodology
         </summary>
-        <div class="design-index-method-text">
+        <div class="design-index-method-text mt-3">
           <p>
             The freezing index is the sum of daily degrees below freezing over a
             calendar year; the thawing index is the sum of daily degrees above

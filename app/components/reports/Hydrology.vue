@@ -31,7 +31,7 @@
       :unit="` ${unit.depth}`"
       :domain="domain"
     />
-    <p class="chart-note">
+    <p class="mt-3">
       Monthly total {{ variableName.toLowerCase() }}, mean of 9 models,
       {{ scenarioLabel }}. Shading spans the lowest to highest model for
       {{ eraLabel }}.

@@ -6,7 +6,7 @@
   -->
   <section id="summary" class="report-summary" aria-labelledby="summary-title">
     <h2 id="summary-title" class="title is-3 mb-2">Summary</h2>
-    <p class="summary-period is-size-5">
+    <p class="is-size-5 mb-5">
       Mid-century (2040&ndash;2069) vs. 1980&ndash;2009 baseline
     </p>
 
@@ -72,8 +72,7 @@
       </tbody>
     </table>
 
-    <!-- The rule spans the table; the text inside keeps the 65ch measure. -->
-    <div v-if="rows.some(row => row.bar)" class="summary-footer">
+    <div v-if="rows.some(row => row.bar)" class="pt-4">
       <p>
         Each model and scenario&rsquo;s 2040&ndash;2069 average vs. the
         1980&ndash;2009 baseline &middot; bar = lowest to highest &middot; dot =
@@ -271,16 +270,12 @@ function position(row, change) {
 
 <style lang="scss" scoped>
 $bar: var(--muted);
-$rule: var(--rule);
 
-// Set off from the sections by spacing and the table's own rules, not a card.
+// Set off from the sections by spacing, not a card.
 .report-summary {
   margin: 0;
   padding: 2.5rem 0 1rem;
   scroll-margin-top: 1rem;
-}
-.summary-period {
-  margin-bottom: 1.25rem;
 }
 
 .shift-table {
@@ -293,7 +288,6 @@ $rule: var(--rule);
   tbody th,
   tbody td {
     padding: 0.9rem 1.5rem 0.9rem 0;
-    border-top: 1px solid $rule;
     vertical-align: middle;
     text-align: left;
   }
@@ -372,11 +366,6 @@ $rule: var(--rule);
   }
 }
 
-.summary-footer {
-  padding-top: 0.9rem;
-  border-top: 1px solid $rule;
-}
-
 // Phones: stack each row, keep the bar full width under the value.
 @media (max-width: 768px) {
   .report-summary {
@@ -391,7 +380,6 @@ $rule: var(--rule);
       grid-template-columns: 1fr auto;
       gap: 0.25rem 1rem;
       padding: 0.9rem 0;
-      border-top: 1px solid $rule;
     }
     tbody th,
     tbody td {

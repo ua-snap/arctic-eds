@@ -71,8 +71,9 @@
 
     <section class="mb-6" aria-labelledby="datasets-title">
       <h2 id="datasets-title" class="title is-4">Datasets</h2>
+      <!-- A single column of entries. -->
       <dl class="topic-list">
-        <div v-for="key in topic.datasets" :key="key">
+        <div v-for="key in topic.datasets" :key="key" class="py-4">
           <dt class="is-size-5 has-text-weight-semibold">
             <NuxtLink :to="`/data/${datasets[key].dataset}`">{{
               datasets[key].name
@@ -173,14 +174,6 @@ useHead(() => ({
       margin-top: 0.25rem;
       padding-left: 1.25rem;
     }
-  }
-}
-
-// Datasets: a single column of entries split by rules.
-.topic-list {
-  > div {
-    padding: 1rem 0;
-    border-top: 1px solid var(--rule);
   }
 }
 </style>

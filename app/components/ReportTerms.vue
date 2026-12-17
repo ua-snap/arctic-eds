@@ -4,13 +4,18 @@
     from the home page, where they read as too technical. Emissions
     scenario, downscaling and bias correction are left to the glossary's
     longer entries (and their anchors), so no term is defined twice.
+
+    Shown in full, two to a row on wider screens. Bulma's fixed-grid
+    counts columns from its own width: two, or one below 769px.
   -->
-  <dl class="terms">
-    <div v-for="concept in concepts" :key="concept.term">
-      <dt class="has-text-weight-semibold">{{ concept.term }}</dt>
-      <dd>{{ concept.definition }}</dd>
-    </div>
-  </dl>
+  <div class="fixed-grid has-1-cols-mobile">
+    <dl class="grid is-column-gap-6 is-row-gap-2.5">
+      <div v-for="concept in concepts" :key="concept.term">
+        <dt class="has-text-weight-semibold">{{ concept.term }}</dt>
+        <dd class="mt-1">{{ concept.definition }}</dd>
+      </div>
+    </dl>
+  </div>
 </template>
 
 <script setup>
@@ -42,20 +47,3 @@ const concepts = [
   },
 ]
 </script>
-
-<style lang="scss" scoped>
-// Definitions shown in full, two to a row on wider screens.
-.terms {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 3rem;
-
-  dd {
-    margin-top: 0.15rem;
-  }
-
-  @media screen and (max-width: 768px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-</style>

@@ -7,7 +7,6 @@
     </p>
   </div>
 </template>
-<style lang="scss" scoped></style>
 <script setup>
 defineProps({
   // Shown when the failed section's own heading was part of what failed.

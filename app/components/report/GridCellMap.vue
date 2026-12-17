@@ -8,12 +8,12 @@
   <figure class="grid-cell-map">
     <div
       ref="mapEl"
-      class="grid-cell-map-canvas"
+      class="grid-cell-map-canvas is-aspect-ratio-1by1"
       role="img"
       :aria-label="label"
     ></div>
     <figcaption>
-      <ul class="grid-cell-legend">
+      <ul class="swatch-legend">
         <li v-for="cell in cells" :key="cell.label">
           <span
             class="grid-cell-swatch"
@@ -161,27 +161,6 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.grid-cell-map {
-  margin: 0;
-}
-.grid-cell-map-canvas {
-  aspect-ratio: 1;
-  border: 1px solid var(--rule);
-  background: var(--shade);
-}
-// One entry per line, so each swatch's label is read beside it.
-.grid-cell-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: 0.5rem;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
 .grid-cell-swatch {
   width: 1.25rem;
   height: 1rem;

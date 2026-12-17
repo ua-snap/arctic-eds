@@ -2,10 +2,7 @@
   <nav class="navbar has-shadow no-print" aria-label="Main">
     <div class="container is-fluid">
       <div class="navbar-brand">
-        <NuxtLink
-          to="/"
-          class="navbar-item is-size-3 is-family-secondary has-text-weight-extrabold"
-        >
+        <NuxtLink to="/" class="navbar-item is-size-3 has-text-weight-bold">
           Arctic-EDS
           <span class="is-sr-only">
             Arctic Environmental and Engineering Data and Design Support System,
