@@ -10,6 +10,18 @@
   }
 }
 
+// Keeps a designation such as a document number from breaking at its
+// hyphens.
+.is-nowrap {
+  white-space: nowrap;
+}
+
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}
+
 // The neutrals as custom properties, for component styles. They match the
 // Bulma settings in bulma-subset.scss.
 :root {
@@ -148,4 +160,35 @@ blockquote,
 .title,
 .subtitle {
   text-wrap: balance;
+}
+
+// Math, in the report's frost depth calculation, in the
+// math fonts macOS and Windows ship. They're named because Chrome doesn't
+// map the generic `math` family to them, and without a math font it can't
+// stretch radicals or place subscripts. Fractions and radicals are set at
+// full size, as in a textbook, rather than shrunk to fit a line of text.
+math {
+  font-family: 'STIX Two Math', 'Cambria Math', math;
+  math-style: normal;
+}
+// Equations sit on the text's left edge, one to a line, without bullets.
+.frost-depth-equations {
+  margin: 0.75rem 0 1rem;
+  list-style: none;
+
+  // Each equation is split at its equals signs, so a long one wraps on a
+  // phone instead of running off the screen.
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0;
+  }
+  li + li {
+    margin-top: 0.75rem;
+  }
+  // A quad between two equations on one line, as in print.
+  .frost-depth-quad {
+    margin-left: 1em;
+  }
 }

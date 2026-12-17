@@ -31,25 +31,16 @@
           </select>
         </label>
       </template>
-      <label class="chart-select">
-        <span>Years averaged</span>
-        <select v-model.number="n" class="design-index-n">
-          <option v-for="count in counts" :key="count" :value="count">
-            {{ count }}
-          </option>
-        </select>
-      </label>
     </div>
     <p v-if="periodKey === 'custom'" class="chart-note design-index-min-note">
       Custom periods are at least {{ MIN_YEARS }} years long. A best practice
       for using climate projections is to summarize across longer durations of
       time to be resilient to model variability and natural climate uncertainty.
     </p>
-    <p v-if="periodLength !== 30" class="chart-note design-index-period-note">
-      This period has {{ periodLength }} years. Averaging the {{ n }} most
-      extreme of them covers a different share of the period than {{ n }} of 30
-      years does, so the result isn&rsquo;t directly comparable with a 30-year
-      period.
+    <p v-if="periodLength < 30" class="chart-note design-index-period-note">
+      This period has {{ periodLength }} years. A mean and standard deviation
+      from fewer than 30 years are less certain, so this design index is less
+      certain than a 30-year period&rsquo;s.
     </p>
 
     <div v-if="state.error" class="design-index-error" role="status">
@@ -138,7 +129,7 @@
               {{
                 `${periodText} ${view.name.toLowerCase()}, ${
                   unit.dd
-                }: mean of the ${n} most extreme years per projection`
+                }: mean plus 1.5 standard deviations of each projection’s annual values`
               }}
             </caption>
             <thead>
@@ -217,24 +208,30 @@
             toward future conditions.
           </p>
           <p>
-            A design index summarizes the most severe years in a period: the
-            mean of the {{ n }} largest annual values. Engineering practice
-            often uses the 3 coldest winters, or warmest summers, in the latest
-            30 years of record.
+            A design index describes a severe year for the period: the mean of
+            the annual values plus 1.5 standard deviations.
+            <NuxtLink to="/guidance#frost-depth-references" class="is-nowrap"
+              >UFC 3-130-01</NuxtLink
+            >
+            (2026) prescribes this method for pavement and foundation design, in
+            place of the traditional mean of the 3 coldest winters in the latest
+            30 years of record. The design thawing index is computed the same
+            way from the thawing indices.
           </p>
           <p>
-            For each of the projections, the {{ n }} largest annual values in
-            each scenario and future period are averaged to compute that
-            projection&rsquo;s design index. The value shown for the period is
-            the median of those projection design indices. Picking the extreme
-            years within each projection, rather than from all
-            projections&rsquo; years together, means every projection is
-            weighted equally.
+            Each projection&rsquo;s design index comes from the mean and
+            standard deviation of its annual values for the scenario and period;
+            the value shown is the median of these. Computing the index within
+            each projection, rather than from all projections&rsquo; years
+            pooled, means every projection is weighted equally. Because the
+            climate warms within a period, the standard deviation includes part
+            of that trend along with the year-to-year variation, which raises
+            the design index slightly.
           </p>
           <p>
-            The {{ baselineText }} historical baseline design index is the mean
-            of the {{ n }} largest annual values from an observation-based
-            gridded dataset. The projections are bias-adjusted to this baseline.
+            The {{ baselineText }} historical baseline is computed the same way
+            from an observation-based gridded dataset, to which the projections
+            are bias-adjusted.
           </p>
           <p>
             The spread of the design indices is not a confidence interval and
@@ -284,11 +281,8 @@ const scenarios = [
 ]
 const FIRST_YEAR = 2018
 const LAST_YEAR = 2099
-// A custom period is at least MIN_YEARS long, and MIN_N to MAX_N of its
-// most extreme years are averaged.
+// A custom period is at least MIN_YEARS long.
 const MIN_YEARS = 10
-const MIN_N = 2
-const MAX_N = 5
 
 const baselineText = `${BASELINE_START}–${BASELINE_END}`
 
@@ -306,7 +300,6 @@ const range = (start, end) =>
 const periodKey = ref('2030-2059')
 const customStart = ref(2030)
 const customEnd = ref(2059)
-const n = ref(3)
 
 const periodOptions = [
   ...PERIOD_PRESETS.map(([start, end]) => ({
@@ -345,7 +338,6 @@ watch(customStart, start => {
 })
 
 const periodLength = computed(() => period.value.end - period.value.start + 1)
-const counts = range(MIN_N, MAX_N)
 
 const ready = computed(() => Boolean(state.freezing && state.thawing))
 
@@ -356,7 +348,7 @@ const periodText = computed(() =>
 )
 const inputsText = computed(
   () =>
-    `moderate warming and future extremes, ${periodText.value}, mean of the ${n.value} most extreme years per projection`
+    `moderate warming and future extremes, ${periodText.value}, mean plus 1.5 standard deviations per projection`
 )
 
 // °F·days from the API; °C·days are 5/9 of them. Differences convert the same
@@ -407,10 +399,7 @@ const domains = computed(() => {
     ? { start: period.value.start, end: period.value.end }
     : undefined
   return Object.fromEntries(
-    indices.map(index => [
-      index.key,
-      stableDomain(state[index.key], n.value, custom),
-    ])
+    indices.map(index => [index.key, stableDomain(state[index.key], custom)])
   )
 })
 
@@ -423,7 +412,6 @@ const views = computed(() => {
         scenario: sc.key,
         start: period.value.start,
         end: period.value.end,
-        n: n.value,
       })
       const e = result.ensemble
       return {

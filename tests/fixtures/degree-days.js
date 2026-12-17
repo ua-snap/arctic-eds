@@ -2,7 +2,8 @@
 // /degree_days/{freezing,thawing}_index/{lat}/{lng}:
 //   { model: { scenario: { "year": { dd } } } }
 // Every model-year gets a flat background value, then planted values make
-// each model's design index easy to work out by hand (see the tests).
+// each model's design index easy to work out by hand (see the tests): the
+// mean of the period's values plus 1.5 times their standard deviation.
 // The API's daymet series runs to 2017, but the baseline is 1980–2009, so
 // values planted in 2010–2017 must never count.
 
@@ -44,18 +45,29 @@ function build({ background, baseline, planted, plantedBaseline }) {
   return data
 }
 
-// Freezing: under RCP 4.5, 2030–2059, the nth model (1–9) has three years
-// at 1000 + 100n, so its design index is that value: 1,100 … 1,900, and the
-// median is the 5th model's, 1,500. One of the three is 2059, which counts
-// only if the end year is inclusive. Under RCP 8.5 they're 2000 + 100n, so
-// the median is 2,500. The Daymet 1980–2009 design index is 1,200.
+// Sets every year of a 30-year period to `design` − 150, then moves four of
+// them by +250, +150, +50 and −450, the last year among them. Those four
+// sum to zero, so the mean stays at design − 150, and their squares sum to
+// 290,000, so the standard deviation is √(290,000 / 29) = 100 exactly. The
+// design index is then the mean plus 150: `design`. Dropping the last year
+// would change it, so it counts only if the end year is inclusive.
+const MOVES = { 1: 50, 15: 150, 22: -450, 29: 250 }
+const spread = (start, design) =>
+  range(start, start + 29).map((year, i) => [
+    year,
+    design - 150 + (MOVES[i] ?? 0),
+  ])
+
+// Freezing: under RCP 4.5, 2030–2059, the nth model (1–9) has a design index
+// of 1000 + 100n: 1,100 … 1,900, and the median is the 5th model's, 1,500.
+// Under RCP 8.5 they're 2000 + 100n, so the median is 2,500. Outside
+// 2030–2059 every model-year is 1,000. The Daymet 1980–2009 design index is
+// 1,200.
+const plantSpread = (model, scenario, design) =>
+  spread(2030, design).map(([year, dd]) => [model, scenario, year, dd])
 const freezingPlants = MODELS.flatMap((model, i) => [
-  [model, 'rcp45', 2031, 1100 + 100 * i],
-  [model, 'rcp45', 2045, 1100 + 100 * i],
-  [model, 'rcp45', 2059, 1100 + 100 * i],
-  [model, 'rcp85', 2040, 2100 + 100 * i],
-  [model, 'rcp85', 2041, 2100 + 100 * i],
-  [model, 'rcp85', 2042, 2100 + 100 * i],
+  ...plantSpread(model, 'rcp45', 1100 + 100 * i),
+  ...plantSpread(model, 'rcp85', 2100 + 100 * i),
 ])
 
 const freezing = ({ plantedBaseline }) =>
@@ -68,10 +80,8 @@ const freezing = ({ plantedBaseline }) =>
       ['inmcm4', 'rcp45', 2060, 9999],
     ],
     plantedBaseline: plantedBaseline ?? [
-      [2000, 1300],
-      [1999, 1200],
-      [1990, 1100],
-      // After the baseline period: would top the baseline if it counted.
+      ...spread(1980, 1200),
+      // After the baseline period: would raise the baseline if it counted.
       [2012, 9000],
     ],
   })
@@ -86,11 +96,7 @@ freezingIndexIncomplete.CCSM4.rcp45['2040'] = { dd: null }
 // The Daymet design index equals the ensemble median, 1,500, so the two
 // reference lines coincide.
 export const freezingIndexNearEqual = freezing({
-  plantedBaseline: [
-    [2000, 1500],
-    [1999, 1500],
-    [1990, 1500],
-  ],
+  plantedBaseline: spread(1980, 1500),
 })
 
 // Daymet is missing a baseline year, so there's no historical value.

@@ -8,6 +8,7 @@ import {
   BASELINE_START,
   NEAR_ZERO_HISTORICAL,
   PERIOD_PRESETS,
+  STANDARD_DEVIATIONS,
   change,
   designIndexCsv,
   designIndexOf,
@@ -25,6 +26,19 @@ const range = (start, end) =>
 
 const yearly = (years, dd) =>
   Object.fromEntries(years.map(year => [String(year), { dd }]))
+
+function near(actual, expected) {
+  assert.ok(
+    Math.abs(actual - expected) < 1e-9,
+    `expected ${expected}, got ${actual}`
+  )
+}
+
+// The design index of a 30-year period where k years are `delta` above the
+// rest, less the rest's value: the mean rises by k·delta/30 and the sample
+// standard deviation is delta·√(k(30 − k)/(30·29)).
+const lift = (delta, k = 3) =>
+  delta * (k / 30 + 1.5 * Math.sqrt((k * (30 - k)) / (30 * 29)))
 
 // API order, which is not alphabetical: CCSM4 comes before CanESM2.
 const MODELS = [
@@ -75,8 +89,8 @@ function build({
   return data
 }
 
-// Gives the models' top 3 years in 2030–2059 values that make each model's
-// design index background + offset, with offsets 100…900 in sorted order.
+// Raises three of each model's years in 2030–2059 by 100…900 in sorted
+// order, so each model's design index is background + lift(100…900).
 function stepped() {
   const plant = []
   SORTED.forEach((model, i) => {
@@ -88,50 +102,46 @@ function stepped() {
   return build({ plant })
 }
 
-const inputs = { scenario: 'rcp45', start: 2030, end: 2059, n: 3 }
+const inputs = { scenario: 'rcp45', start: 2030, end: 2059 }
 
-test('picks the N largest values and averages them', () => {
-  const values = [
-    { year: 2030, dd: 10 },
-    { year: 2031, dd: 50 },
-    { year: 2032, dd: 30 },
-    { year: 2033, dd: 40 },
-    { year: 2034, dd: 20 },
-  ]
-  const result = designIndexOf(values, 3)
-  assert.equal(result.value, 40)
-  assert.deepEqual(
-    result.used.map(v => v.year),
-    [2031, 2033, 2032]
-  )
+const values = dds => dds.map((dd, i) => ({ year: 2030 + i, dd }))
+
+test('the design index is the mean plus 1.5 sample standard deviations', () => {
+  assert.equal(STANDARD_DEVIATIONS, 1.5)
+  // Mean 30; squared deviations sum to 1000, over n − 1 = 4.
+  const result = designIndexOf(values([10, 50, 30, 40, 20]))
+  assert.equal(result.mean, 30)
+  near(result.sd, Math.sqrt(250))
+  near(result.value, 30 + 1.5 * Math.sqrt(250))
+  near(result.value, 53.71708245126285)
 })
 
-test('ties keep the same mean and list the earlier year first', () => {
-  const values = [
-    { year: 2035, dd: 70 },
-    { year: 2031, dd: 70 },
-    { year: 2033, dd: 70 },
-    { year: 2032, dd: 70 },
-    { year: 2030, dd: 10 },
-  ]
-  const result = designIndexOf(values, 3)
-  assert.equal(result.value, 70)
-  assert.deepEqual(
-    result.used.map(v => v.year),
-    [2031, 2032, 2033]
+test('the year order does not matter, and a constant series has no spread', () => {
+  near(
+    designIndexOf(values([20, 40, 10, 50, 30])).value,
+    designIndexOf(values([10, 20, 30, 40, 50])).value
   )
+  assert.deepEqual(designIndexOf(values(Array(30).fill(1000))), {
+    value: 1000,
+    mean: 1000,
+    sd: 0,
+  })
 })
 
-test('N must be a whole number from 1 to the number of years', () => {
-  const values = [{ year: 2030, dd: 10 }]
-  for (const n of [0, -1, 1.5, 2, NaN, '3']) {
-    assert.deepEqual(designIndexOf(values, n), {
+test('a standard deviation needs at least two years', () => {
+  for (const dds of [[], [10]]) {
+    assert.deepEqual(designIndexOf(values(dds)), {
       value: null,
-      used: [],
-      reason: 'invalid-n',
+      reason: 'too-few-years',
     })
   }
-  assert.equal(designIndexOf(values, 1).value, 10)
+  near(designIndexOf(values([10, 30])).value, 20 + 1.5 * Math.sqrt(200))
+})
+
+test('the lift helper matches the calculation', () => {
+  const dds = Array(30).fill(1000)
+  dds[3] = dds[11] = dds[20] = 1700
+  near(designIndexOf(values(dds)).value, 1000 + lift(700))
 })
 
 test('models are listed in case-insensitive alphabetical order, without Daymet', () => {
@@ -150,11 +160,10 @@ test("each model's design index uses only that model's years", () => {
   })
   const results = modelDesignIndices(series, inputs)
   const ccsm4 = results.find(r => r.model === 'CCSM4')
-  assert.equal(ccsm4.value, 6000)
-  assert.deepEqual(
-    ccsm4.used.map(v => v.year),
-    [2040, 2041, 2042]
-  )
+  // 27 years of 1000 and 9000, 6000, 3000: mean 1500, and squared
+  // deviations summing to 85,500,000.
+  assert.equal(ccsm4.mean, 1500)
+  near(ccsm4.value, 1500 + 1.5 * Math.sqrt(85_500_000 / 29))
   for (const other of results.filter(r => r.model !== 'CCSM4')) {
     assert.equal(other.value, 1000)
   }
@@ -169,30 +178,24 @@ test('freezing and thawing are computed from their own series', () => {
   const t = designIndexResult(thawing, inputs).models.find(
     r => r.model === 'MIROC5'
   )
-  assert.equal(f.used[0].year, 2040)
-  assert.equal(t.used[0].year, 2050)
+  near(f.mean, 1000 + 4000 / 30)
+  near(t.mean, 1000 + 3000 / 30)
 })
 
 test('the projected value is the ensemble median of the model design indices', () => {
   const result = designIndexResult(stepped(), inputs)
-  assert.deepEqual(
-    result.models.map(r => r.value),
-    [1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900]
-  )
-  assert.equal(result.projected, 1500)
-  assert.deepEqual(result.ensemble, {
-    median: 1500,
-    mean: 1500,
-    min: 1100,
-    max: 1900,
-    count: 9,
-    of: 9,
-  })
+  result.models.forEach((r, i) => near(r.value, 1000 + lift(100 * (i + 1))))
+  assert.equal(result.projected, result.models[4].value)
+  near(result.projected, 1000 + lift(500))
+  near(result.ensemble.mean, 1000 + lift(500))
+  assert.equal(result.ensemble.min, result.models[0].value)
+  assert.equal(result.ensemble.max, result.models[8].value)
+  assert.equal(result.ensemble.count, 9)
+  assert.equal(result.ensemble.of, 9)
 })
 
 test('every model counts once, so one extreme model barely moves the median', () => {
-  // One model with three huge years. Pooling all model-years would put all
-  // three in the top 3; per model it is one value among nine.
+  // One model with three huge years. Per model, it is one value among nine.
   const series = build({
     plant: [
       ['inmcm4', 'rcp45', 2040, 9000],
@@ -202,14 +205,7 @@ test('every model counts once, so one extreme model barely moves the median', ()
   })
   const result = designIndexResult(series, inputs)
   assert.equal(result.projected, 1000)
-  assert.equal(result.ensemble.max, 9000)
-  // The pooled method would have given 9000.
-  const pooled = MODELS.flatMap(model =>
-    range(2030, 2059).map(year => series[model].rcp45[year].dd)
-  )
-    .sort((a, b) => b - a)
-    .slice(0, 3)
-  assert.equal(pooled.reduce((a, b) => a + b) / 3, 9000)
+  near(result.ensemble.max, 1000 + lift(8000))
 })
 
 test('median of an even count averages the two middle values', () => {
@@ -244,14 +240,13 @@ test('the historical value uses Daymet 1980–2009 only', () => {
       [2012, 9000],
     ],
   })
-  const historical = historicalDesignIndex(series, 3)
+  const historical = historicalDesignIndex(series)
   assert.equal(BASELINE_START, 1980)
   assert.equal(BASELINE_END, 2009)
-  assert.equal(historical.value, 5000)
-  assert.deepEqual(
-    historical.used.map(v => v.year),
-    [2000, 1999, 1990]
-  )
+  // 27 years of 3000 and 6000, 5000, 4000, without 2012's 9000: mean 3200,
+  // and squared deviations summing to 12,800,000.
+  assert.equal(historical.mean, 3200)
+  near(historical.value, 3200 + 1.5 * Math.sqrt(12_800_000 / 29))
 })
 
 test('absolute and percent change', () => {
@@ -287,8 +282,8 @@ test('a model with a missing or non-numeric year is excluded and named', () => {
   )
   assert.equal(result.ensemble.count, 5)
   assert.equal(result.ensemble.of, 9)
-  // Remaining: 1100, 1200, 1400, 1500, 1900.
-  assert.equal(result.projected, 1400)
+  // Remaining lifts: 100, 200, 400, 500, 900.
+  near(result.projected, 1000 + lift(400))
 })
 
 test('a missing model scenario counts as incomplete', () => {
@@ -319,14 +314,15 @@ test('a missing Daymet year makes the historical value unavailable', () => {
   assert.deepEqual(result.change, { absolute: null, percent: null })
 })
 
-test('a period shorter than N gives invalid-n for every model', () => {
+test('a one-year period gives too-few-years for every model', () => {
   const result = designIndexResult(stepped(), {
     ...inputs,
     start: 2040,
     end: 2040,
   })
-  assert.ok(result.models.every(r => r.reason === 'invalid-n'))
+  assert.ok(result.models.every(r => r.reason === 'too-few-years'))
   assert.equal(result.projected, null)
+  assert.notEqual(result.historical.value, null)
 })
 
 test('results do not depend on key order, and switching scenario back is identical', () => {
@@ -352,21 +348,15 @@ test('the period presets are the five 30-year periods', () => {
 })
 
 test("each model's own offset from Daymet, with the ensemble offset as their median", () => {
-  const plant = []
-  SORTED.forEach((model, i) => {
-    for (const year of [1985, 1990, 1995]) {
-      plant.push([model, 'rcp45', year, 3000 + 10 * i])
-    }
-  })
-  const series = build({ plant })
+  // Every model matches Daymet's constant 3000 except one 1980–2009 year,
+  // raised by 30 per model in sorted order.
+  const plant = SORTED.map((model, i) => [model, 'rcp45', 1985, 3000 + 30 * i])
+  const series = build({ background: 3000, plant })
   const result = designIndexResult(series, inputs)
-  assert.deepEqual(
-    result.models.map(r => r.offset.absolute),
-    [0, 10, 20, 30, 40, 50, 60, 70, 80]
-  )
-  assert.equal(result.models[2].offset.own, 3020)
-  assert.equal(result.offset.absolute, 40)
-  assert.ok(Math.abs(result.offset.percent - (40 / 3000) * 100) < 1e-9)
+  result.models.forEach((r, i) => near(r.offset.absolute, lift(30 * i, 1)))
+  near(result.models[2].offset.own, 3000 + lift(60, 1))
+  near(result.offset.absolute, lift(120, 1))
+  near(result.offset.percent, (lift(120, 1) / 3000) * 100)
 })
 
 test('the stable axis domain covers every preset and scenario, and widens for a custom period', () => {
@@ -375,16 +365,19 @@ test('the stable axis domain covers every preset and scenario, and widens for a 
       ['CCSM4', 'rcp85', 2075, 8000],
       ['CCSM4', 'rcp85', 2076, 8000],
       ['CCSM4', 'rcp85', 2077, 8000],
-      ['MIROC5', 'rcp45', 2020, 200],
+      ...range(2018, 2027).map(year => ['MIROC5', 'rcp45', year, 200]),
     ],
     baseline: 2500,
   })
-  const domain = stableDomain(series, 3)
-  assert.deepEqual(domain, [1000, 8000])
-  // 2018–2027 isn't a preset; with N = 10 every year counts, including the
-  // low one, so the domain widens to take in MIROC5's lower mean.
-  const widened = stableDomain(series, 10, { start: 2018, end: 2027 })
-  assert.ok(widened[0] < 1000)
+  const domain = stableDomain(series)
+  assert.equal(domain[0], 1000)
+  near(domain[1], 1000 + lift(7000))
+  // 2018–2027 isn't a preset, so MIROC5's low years there only count for
+  // that custom period, which widens the domain down to them.
+  assert.deepEqual(stableDomain(series, { start: 2018, end: 2027 }), [
+    200,
+    domain[1],
+  ])
 })
 
 test('the CSV has metadata lines and, per scenario, one row per model, excluded models included', () => {
@@ -401,7 +394,6 @@ test('the CSV has metadata lines and, per scenario, one row per model, excluded 
     {
       index: 'Design freezing index',
       period: '2030–2059',
-      n: 3,
       unit: '°F·days',
       convert: v => v,
     }
@@ -414,6 +406,10 @@ test('the CSV has metadata lines and, per scenario, one row per model, excluded 
   assert.ok(comments.some(line => line.includes('RCP 4.5, RCP 8.5')))
   assert.ok(comments.some(line => line.includes('1980–2009')))
   assert.ok(comments.some(line => line.includes('°F·days')))
+  assert.ok(
+    comments.some(line => line.includes('mean plus 1.5 standard deviations'))
+  )
+  assert.ok(header.includes(',mean,standard_deviation,'))
   assert.ok(
     comments.some(
       line => line.includes('RCP 4.5: 8 of 9') && line.includes('MIROC5')
@@ -439,24 +435,19 @@ test('the CSV has metadata lines and, per scenario, one row per model, excluded 
     1
   )
   assert.ok(rows.at(-1).startsWith(',Historical (Daymet),'))
+  // Daymet is a constant 3000: mean 3000, no spread.
+  assert.equal(rows.at(-1), ',Historical (Daymet),3000,,,,3000,0,')
 })
 
 test('the CSV rounds a negative half change as the page does', () => {
-  // N = 2: Daymet's top two baseline years average 1,012.5 against model
-  // design indices of 1,000, a change of -12.5, which the page shows as −13.
-  const series = build({
-    baseline: 1000,
-    plantDaymet: [
-      [1990, 1013],
-      [1991, 1012],
-    ],
-  })
-  const result = designIndexResult(series, { ...inputs, n: 2 })
+  // A constant Daymet design index of 1,012.5 against model design indices
+  // of 1,000 is a change of -12.5, which the page shows as −13.
+  const series = build({ baseline: 1012.5 })
+  const result = designIndexResult(series, inputs)
   assert.equal(result.change.absolute, -12.5)
   const csv = designIndexCsv([{ scenario: 'RCP 4.5', result }], {
     index: 'Design freezing index',
     period: '2030–2059',
-    n: 2,
     unit: '°F·days',
     convert: v => v,
   })

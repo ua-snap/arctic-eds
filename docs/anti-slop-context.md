@@ -33,13 +33,20 @@ scripts; this file holds only what is specific to this site. Date changes.
   screenshot, a zoomed-out picture whose alt text carries its content
   (2026-12-09); headings inside `.content` (About, Guidance, Data
   sources), which keep Bulma's own sizes, 35px for h2 and 30px for h3, with
-  no override (2026-12-10). Run `audit-text.js` with
-  `--ignore=.is-family-secondary,.content h2,.content h3`.
+  no override (2026-12-10); MathML subscripts, superscripts and accents
+  such as an overbar, which the browser sets a step smaller, as math is
+  set (2026-12-17). Run `audit-text.js` with
+  `--ignore=.is-family-secondary,.content h2,.content h3,msub > :not(:first-child),msup > :not(:first-child),mover > :not(:first-child)`.
 - **Lede:** `is-size-4` / `subtitle is-4`. Small headings are `title is-5`
   and differ from body by weight.
 - **Family:** IBM Plex Sans. Barlow 900 is only the wordmark
   (`.is-family-secondary`). Numbers use `tabular-nums`, not a monospace
   face.
+- **Equations** are MathML, set in the system math font (STIX Two Math
+  on macOS, Cambria Math on Windows) at the text's size, one to a line
+  on the text's left edge, split at their equals signs so they wrap on
+  phones. Symbols in table row headers carry a name too ("Thermal ratio,
+  α"), since axe doesn't read MathML text. (2026-12-16)
 - **No grey text.** Everything is in the ink color; the one exception is
   input placeholders (6.2:1). (2026-12-08)
 - **Line length:** 65ch, set once in `app/assets/scss/main.scss` on `p`,
@@ -65,7 +72,10 @@ scripts; this file holds only what is specific to this site. Date changes.
   `--bulma-white`); in charts use `palette` from `app/utils/chart.js`.
   (2026-12-10)
 - **Data colors:** red-orange means warmer, blue means cooler. Keep orange,
-  amber and red out of the interface.
+  amber and red out of the interface. One exception: form validation
+  messages and the invalid field's border keep Bulma's `is-danger` red,
+  a convention readers expect, shown only while a value can't be used.
+  (2026-12-16)
 - **Where tokens live:** `app/assets/scss/bulma-subset.scss`,
   `app/assets/scss/main.scss`, the chart palette in `app/utils/chart.js`,
   and the dataset pages' map legends in `app/data/map_content.js`. Pass all four to

@@ -242,6 +242,134 @@
         resiliency, performance, and costs while designing for low-regret,
         adaptability, and robustness.
       </p>
+      <hr />
+      <h2 id="report-methods">Report methods</h2>
+      <h3 id="modified-berggren-frost-depth">Modified Berggren frost depth</h3>
+      <p>
+        The report&rsquo;s frost depth section uses the modified Berggren
+        equation (Aldrich, 1956), which adds the correction coefficient λ to
+        Berggren&rsquo;s (1943) solution. Bianchini and Gonzalez (2012) describe
+        its place in design: &ldquo;The calculation of frost depth is a
+        fundamental step during the design and evaluation of pavement structures
+        by the U.S. Department of Defense (DoD). The DoD uses the modified
+        Berggren equation to compute the frost penetration depth.&rdquo;
+      </p>
+      <p>
+        The implementation follows the method in Unified Facilities Criteria
+        (UFC) 3-130-06 (U.S. Army Corps of Engineers, 2004). The user provides
+        soil and site properties, and the Arctic-EDS supplies the projected
+        design freezing index and mean annual air temperature for the location.
+        The design freezing index is the mean annual freezing index plus 1.5
+        times its standard deviation, the method
+        <span class="is-nowrap">UFC 3-130-01</span> (2026) directs for pavement
+        and foundation design.
+      </p>
+      <h4 class="is-size-5">Assumptions</h4>
+      <ul>
+        <li>
+          The ground is a single layer of homogeneous, isotropic soil. Aldrich
+          and Paynter (1966) extend the method to layered soils.
+        </li>
+        <li>
+          Heat flows in one dimension, and the whole soil mass is at its mean
+          annual temperature before the freezing season starts.
+        </li>
+        <li>
+          When the season starts, the surface temperature drops at once from the
+          mean annual temperature to a fixed temperature below freezing, and it
+          stays there for the whole season.
+        </li>
+        <li>
+          The soil&rsquo;s heat capacity and thermal conductivity are each the
+          average of their frozen and unfrozen values.
+        </li>
+        <li>All the soil water freezes at 32 °F (0 °C).</li>
+        <li>
+          The <span class="is-nowrap">n-factors</span> are the same for the
+          historical baseline and every projection. Snow cover, vegetation,
+          precipitation and wind all affect a site&rsquo;s
+          <span class="is-nowrap">n-factors</span>.
+        </li>
+      </ul>
+      <h4 class="is-size-5">Using these results in design</h4>
+      <p>
+        These depths are screening estimates for planning.
+        <span class="is-nowrap">UFC 3-130-03</span> (2026) requires that ground
+        thermal analyses for foundation design be done by experienced
+        practitioners from site-specific information and measurements, with
+        models calibrated against measured ground temperatures and tested for
+        sensitivity. Use Arctic-EDS results to frame and inform that work.
+      </p>
+      <h4 id="frost-depth-references" class="is-size-5">References</h4>
+      <div class="frost-depth-references">
+        <p>
+          Aldrich, H. P., Jr. (1956). Frost penetration below highway and
+          airfield pavements. <i>Highway Research Board Bulletin</i>, (135),
+          124–149.
+        </p>
+        <p>
+          Aldrich, H. P., Jr., &amp; Paynter, H. M. (1966).
+          <i>Depth of frost penetration in non-uniform soil</i> (Special Report
+          104). U.S. Army Cold Regions Research and Engineering Laboratory,
+          Hanover, NH.
+        </p>
+        <p>
+          Berggren, W. P. (1943). Prediction of temperature-distribution in
+          frozen soils.
+          <i>Eos, Transactions American Geophysical Union</i>, 24(3), 71–77.
+          <a href="https://doi.org/10.1029/TR024i003p00071"
+            >https://doi.org/10.1029/TR024i003p00071</a
+          >
+        </p>
+        <p>
+          Bianchini, A., &amp; Gonzalez, C. R. (2012).
+          <i
+            >Pavement-Transportation Computer Assisted Structural Engineering
+            (PCASE) implementation of the modified Berggren (ModBerg) equation
+            for computing the frost penetration depth within pavement
+            structures</i
+          >
+          (ERDC/GSL TR-12-15). U.S. Army Engineer Research and Development
+          Center, Geotechnical and Structures Laboratory.
+          <a href="https://doi.org/10.21236/ADA559915"
+            >https://doi.org/10.21236/ADA559915</a
+          >
+        </p>
+        <p>
+          U.S. Army Corps of Engineers. (2004).
+          <i
+            >Calculation methods for determination of depth of freeze and thaw
+            in soil: Arctic and subarctic construction</i
+          >
+          (<span class="is-nowrap">UFC 3-130-06</span>).
+          <a
+            href="https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf"
+            >https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_130_06_2004.pdf</a
+          >
+        </p>
+        <p>
+          U.S. Department of Defense. (2026).
+          <i>Arctic and subarctic engineering</i>
+          (<span class="is-nowrap">UFC 3-130-01</span>, version July 31, 2026).
+          Unified Facilities Criteria.
+          <a href="https://www.wbdg.org/dod/ufc/ufc-3-130-01"
+            >https://www.wbdg.org/dod/ufc/ufc-3-130-01</a
+          >
+        </p>
+        <p>
+          U.S. Department of Defense. (2026).
+          <i
+            >Arctic and subarctic foundations for freezing and thawing
+            conditions</i
+          >
+          (<span class="is-nowrap">UFC 3-130-03</span>, version September 30,
+          2026). Unified Facilities Criteria.
+          <a
+            href="https://digital.wbdg.org/versions/5799f4a4-e8fc-4f86-ac26-3ea1d96fdeaa"
+            >https://digital.wbdg.org/versions/5799f4a4-e8fc-4f86-ac26-3ea1d96fdeaa</a
+          >
+        </p>
+      </div>
       <h2>References</h2>
       <p>
         Rantanen, M., Karpechko, A. Y., Lipponen, A., Nordling, K., Hyvärinen,
