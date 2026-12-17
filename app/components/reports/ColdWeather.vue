@@ -347,12 +347,28 @@ $muted: #6b6866;
   gap: 0.75rem;
   margin-bottom: 1.5rem;
 }
-// Four tiles in one row, two on a phone.
+// Slightly smaller tabs, so all four fit on one row in the report's
+// narrower content column (about 665px wide); on a phone they still wrap.
+.chart-controls :deep(.segmented-option) {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.9em;
+}
+
+// Four tiles in one row, two on a phone. Each tile spans two of the grid's
+// rows (label, value) as a subgrid, so a row of tiles shares one label
+// height and the values line up even when some labels wrap.
 .stat-tiles.is-four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 
   @media (max-width: 600px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-tile {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0.2rem;
   }
 }
 .stat-tile {
