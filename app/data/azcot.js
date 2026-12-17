@@ -124,21 +124,3 @@ export const windChillNote =
 
 export const snowLoadNote =
   'The snowpack load is the weight of snow on flat, open ground, the quantity building codes call the ground snow load. Codes design for a rarer value than a 30-year record (ASCE 7 uses a 50-year return period, or risk-targeted values in ASCE 7-22), and local building officials set the design value. Use these numbers to gauge the scale of snow loading, not as a design load.'
-
-// Shown beside the grid-cell map at the top of the section, so nobody reads
-// these values as a forecast for the exact site. `cell` and `snowCell` are
-// the sizes from cellSize(), already formatted: { ns, ew, area }.
-export function gridNote(cell, snowCell) {
-  return [
-    `Every value here describes the whole grid cell outlined on the map, about ${cell.ns} × ${cell.ew} km (${cell.area} km²), not the exact point. The data come from ERA5, a global dataset that averages the valleys, ridges, lakes and towns inside each cell together.`,
-    `Local conditions can differ a lot: winter temperature inversions can leave a valley floor much colder than the cell, and wind varies with terrain and shelter. Use these values to plan and compare places, and check them against local observations before designing for a specific site.`,
-    `Snow depth comes from a finer ERA5-Land cell, about ${snowCell.ns} × ${snowCell.ew} km (dashed outline).`,
-  ]
-}
-
-export const caveats = [
-  'Every value describes an ERA5 grid cell about 28 km north to south, not your exact site. Valleys and ridges inside the cell can differ a lot, especially under winter temperature inversions.',
-  'Wind chill was computed from ground-surface temperature rather than air temperature, so it runs colder than standard wind chill.',
-  'Storm totals depend on how storms are told apart: here, a dry spell longer than 12 hours ends a storm.',
-  'Wind is the hourly mean 10 m above the ground; gusts are not included. Building codes use 3-second gusts, which are considerably higher.',
-]

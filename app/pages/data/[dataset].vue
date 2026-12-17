@@ -39,27 +39,39 @@
             <ClientOnly>
               <GridCellMap
                 :key="`${dataset.slug} ${gridPoint.lat} ${gridPoint.lon}`"
-                :label="`Map of a ${cellText} grid cell around ${gridPlace}, with the cells next to it`"
+                :label="mapLabel"
                 :point="gridPoint"
                 :point-label="
                   isExample ? `${gridPlace}, as an example` : gridPlace
                 "
-                :cells="[
-                  {
-                    ...gridPoint,
-                    meters: dataset.cell.meters,
-                    label: `${dataset.cell.label} grid cell`,
-                    color: palette.ink,
-                  },
-                ]"
-                neighbors
+                :cells="mapCells"
+                :neighbors="!hasOtherCells"
               />
               <template #fallback>
                 <div class="map-placeholder is-square"></div>
               </template>
             </ClientOnly>
           </template>
-          <p :class="{ 'mt-3': gridPoint }">
+          <p v-if="!dataset.cell.meters" :class="{ 'mt-3': gridPoint }">
+            Every value in this dataset describes a whole grid cell, not an
+            exact point. The grid is {{ dataset.cell.degrees }}&deg; of latitude
+            by {{ dataset.cell.degrees }}&deg; of longitude, so its cells narrow
+            toward the pole: at {{ gridPlace }} one is {{ cellText }},
+            {{ areaText }}.
+            <template v-for="cell in dataset.otherCells" :key="cell.label">
+              {{ cell.use }} comes from a finer {{ cell.label }} grid, with
+              cells {{ cellWidthText(cell, gridPoint.lat) }} here (dashed
+              outline).
+            </template>
+            <template v-if="isExample">
+              The map shows the cells at {{ gridPlace }} as an example.
+            </template>
+            <template v-else>
+              The outlines are the cells nearest {{ placeLabel }}: the values
+              for this place come from them.
+            </template>
+          </p>
+          <p v-else :class="{ 'mt-3': gridPoint }">
             Every value in this dataset describes a whole grid cell
             {{ cellText }} across, {{ areaText }}, not an exact point.
             <template v-if="isExample">
@@ -151,7 +163,8 @@
       <h2 id="get-title" class="title is-3">Get the data</h2>
 
       <h3 class="title is-5 mb-2">Download</h3>
-      <template v-if="point">
+      <p v-if="!dataset.downloads.length">{{ dataset.note }}</p>
+      <template v-else-if="point">
         <ul class="dataset-list has-text-weight-semibold">
           <li v-for="download in dataset.downloads" :key="download.endpoint">
             <a :href="csvUrl(download.endpoint)"
@@ -166,7 +179,7 @@
         <NuxtLink to="/">Get a report</NuxtLink> for a place to download its
         values as a CSV.
       </p>
-      <p class="mt-2">
+      <p v-if="dataset.downloads.length" class="mt-2">
         The same data is available as JSON or CSV from the
         <a href="https://earthmaps.io">SNAP Data API</a>, for your own scripts
         and models.
@@ -187,7 +200,9 @@
       <ul class="dataset-list">
         <li v-for="reference in dataset.references" :key="reference.href">
           {{ reference.full }}
-          <a :href="reference.href">{{ reference.linkText || 'DOI' }}</a>
+          <a v-if="reference.href" :href="reference.href">{{
+            reference.linkText || 'DOI'
+          }}</a>
         </li>
       </ul>
     </section>
@@ -209,8 +224,10 @@ import StatewideMap from '~/components/StatewideMap'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import {
   cellAreaText,
+  cellAt,
   cellWidthText,
   contactEmail,
+  datasetCells,
   findDataset,
 } from '~/data/datasets'
 import mapContent from '~/data/map_content'
@@ -255,8 +272,13 @@ const reportLink = computed(() => {
 
 const csvUrl = useCsvUrl()
 
-const cellText = computed(() => cellWidthText(dataset.value.cell))
-const areaText = computed(() => cellAreaText(dataset.value.cell))
+// A latitude–longitude cell's size depends on its latitude: the map's.
+const cellText = computed(() =>
+  cellWidthText(dataset.value.cell, gridPoint.value?.lat)
+)
+const areaText = computed(() =>
+  cellAreaText(dataset.value.cell, gridPoint.value?.lat)
+)
 // How far the outline can be from the dataset's own cell: half a cell.
 const halfCellText = computed(() =>
   cellWidthText({ meters: Math.round(dataset.value.cell.meters / 2) })
@@ -277,6 +299,25 @@ const gridPoint = computed(() =>
 )
 const gridPlace = computed(() =>
   isExample.value ? exampleSite.name : placeLabel.value
+)
+
+// The grid-cell map's outlines: the main grid's cell, solid, and any
+// other grid's, dashed. A single grid also shows the cells around it, so
+// its spacing reads at a glance; with two, the outlines would crowd.
+const otherCellColors = ['#0072b2', '#d55e00']
+const hasOtherCells = computed(() => !!dataset.value.otherCells?.length)
+const mapCells = computed(() =>
+  datasetCells(dataset.value).map((cell, i) => ({
+    ...cellAt(cell, gridPoint.value),
+    label: cell.mapLabel ?? `${cell.label} grid cell`,
+    color: i ? otherCellColors[(i - 1) % otherCellColors.length] : palette.ink,
+    dashed: i > 0,
+  }))
+)
+const mapLabel = computed(() =>
+  hasOtherCells.value
+    ? `Map of the grid cells around ${gridPlace.value}`
+    : `Map of a ${cellText.value} grid cell around ${gridPlace.value}, with the cells next to it`
 )
 
 const mapsTitle = computed(() => {

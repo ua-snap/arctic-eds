@@ -4,39 +4,9 @@
 
     <!-- TODO: Remove this when the API endpoint is generated. -->
     <p v-if="isMock" class="azcot-notice">
-      <strong>Preview.</strong> These are sample values for {{ pointName }}
-      from a mock AZCOT API response, shown on every report until the API is
-      available.
+      <strong>Preview.</strong> These are sample values for Fairbanks, AK from a
+      mock AZCOT API response, shown on every report until the API is available.
     </p>
-
-    <div class="grid-cell">
-      <ClientOnly>
-        <GridCellMap
-          :label="`Map of the ${grid.cell.ns} × ${grid.cell.ew} km grid cell around ${pointName}`"
-          :point="meta"
-          :point-label="pointName"
-          :cells="[
-            {
-              ...cells.era5,
-              label: 'ERA5 cell',
-              color: '#1f1d1b',
-            },
-            {
-              ...cells.snowDepth,
-              label: 'Snow depth cell',
-              color: '#0072b2',
-              dashed: true,
-            },
-          ]"
-        />
-      </ClientOnly>
-      <div class="grid-cell-note">
-        <h3 class="chart-heading">Coarse, area-wide data</h3>
-        <p v-for="paragraph in gridParagraphs" :key="paragraph">
-          {{ paragraph }}
-        </p>
-      </div>
-    </div>
 
     <div class="chart-controls">
       <SegmentedControl
@@ -252,49 +222,7 @@
     </template>
 
     <template #panel>
-      <!--
-        Not a DataPanel: that panel is built from a dataset in
-        data/datasets.js, with its own page and CSV download, and AZCOT has
-        neither yet. This keeps the panel's look.
-      -->
-      <aside class="data-panel" aria-label="About the AZCOT data">
-        <h3 class="title is-5 mb-3 panel-heading">About the dataset</h3>
-        <p>
-          AZCOT cold-season climatology (Arctic and Subarctic Zonal
-          Characterization and Operational Thresholding).
-        </p>
-        <p class="panel-note">
-          Not yet available to download. Values are in US customary units
-          whatever the report&rsquo;s units setting.
-        </p>
-
-        <hr />
-        <h3 class="title is-5 mb-3 panel-heading">How it was made</h3>
-        <dl class="made">
-          <template v-for="[term, detail] in made" :key="term">
-            <dt>{{ term }}</dt>
-            <dd>{{ detail }}</dd>
-          </template>
-        </dl>
-
-        <hr />
-        <h3 class="title is-5 mb-3 panel-heading">Caveats</h3>
-        <ul class="caveats">
-          <li v-for="caveat in caveats" :key="caveat">{{ caveat }}</li>
-        </ul>
-
-        <hr />
-        <h3 class="title is-5 mb-3 panel-heading">Sources</h3>
-        <ul class="has-text-weight-semibold">
-          <li>
-            <a href="https://github.com/ua-snap/AZCOT"
-              >AZCOT data processing (GitHub)&nbsp;<span aria-hidden="true"
-                >&nearr;</span
-              ></a
-            >
-          </li>
-        </ul>
-      </aside>
+      <DataPanel dataset="azcot" />
     </template>
   </ReportSection>
 </template>
@@ -305,26 +233,22 @@ import { storeToRefs } from 'pinia'
 import ReportSection from '~/components/report/ReportSection'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import SeasonTable from '~/components/report/SeasonTable'
-import GridCellMap from '~/components/report/GridCellMap'
+import DataPanel from '~/components/report/DataPanel'
 import { formatNumber } from '~/utils/chart'
+import { cellSize, findDataset } from '~/data/datasets'
 import {
-  cellSize,
-  grids,
-  nearestCell,
   seasonMonths,
   seasonSeries,
   seasonValue,
   thresholdSeries,
 } from '~/utils/azcot'
 import {
-  caveats,
   climatologyPeriod,
   designColdNote,
   frostbiteClasses as frostbiteLevels,
   frostbiteNote,
   freezeThawNote,
   frostbiteTitle,
-  gridNote,
   limitChecks,
   limitsNote,
   snowLoadNote,
@@ -334,7 +258,7 @@ import {
 
 const config = useRuntimeConfig()
 const store = useReportStore()
-const { azcot, placeName } = storeToRefs(store)
+const { azcot } = storeToRefs(store)
 
 // metadata: { community, lat, lon, citation }; data: { <variable>:
 // { description, units, values: { season, oct, ..., mar } } }.
@@ -344,9 +268,6 @@ const series = key => seasonSeries(data.value, key)
 
 // The mock is always Fairbanks, whatever place the report is for.
 const isMock = computed(() => config.public.azcotMockApi)
-const pointName = computed(() =>
-  isMock.value ? 'Fairbanks, AK' : placeName.value
-)
 
 // Design values first; the snow and wind checks follow.
 const viewOptions = [
@@ -441,60 +362,18 @@ const frostbiteRows = computed(() => {
   ]
 })
 
-// The ERA5 cell and the finer ERA5-Land snow-depth cell for the point.
-const cells = computed(() => ({
-  era5: nearestCell(meta.value.lat, meta.value.lon, grids.era5.degrees),
-  snowDepth: nearestCell(
-    meta.value.lat,
-    meta.value.lon,
-    grids.snowDepth.degrees
-  ),
-}))
-
-// The size of a cell, formatted for text: whole km, or one decimal under
-// 10 km; area to two significant figures.
-function sizeText(cell) {
-  const size = cellSize(cell.lat, cell.degrees)
+// The ERA5 cell's size at this point, for the lede: whole km, or one
+// decimal under 10 km.
+const gridSize = computed(() => {
+  const size = cellSize(findDataset('azcot').cell, meta.value.lat)
   const km = value => formatNumber(value, value < 10 ? 1 : 0)
-  const area = Number(size.area.toPrecision(2))
-  return { ns: km(size.ns), ew: km(size.ew), area: formatNumber(area, 0) }
-}
-const grid = computed(() => ({
-  cell: sizeText(cells.value.era5),
-  snowCell: sizeText(cells.value.snowDepth),
-}))
-const gridParagraphs = computed(() =>
-  gridNote(grid.value.cell, grid.value.snowCell)
-)
-
-// The panel's description of a cell: its spacing, size and centre.
-function gridCellText(cell, size) {
-  return (
-    `${cell.degrees}° cell, about ${size.ns} × ${size.ew} km ` +
-    `(${size.area} km²), centred at ${formatNumber(cell.lat, 2)}° N, ` +
-    `${formatNumber(Math.abs(cell.lon), 2)}° W`
-  )
-}
-
-// The panel's "How it was made" list.
-const made = computed(() => [
-  ['Data', 'ERA5 hourly reanalysis, processed with the AZCOT method'],
-  ['Period', climatologyPeriod],
-  [
-    'Grid',
-    `ERA5 ${gridCellText(cells.value.era5, grid.value.cell)}. ` +
-      `Snow depth: ERA5-Land ${gridCellText(
-        cells.value.snowDepth,
-        grid.value.snowCell
-      )}`,
-  ],
-  ['Method', 'ERDC/CRREL TR-26-5 and SR-25-2'],
-])
+  return { ns: km(size.ns), ew: km(size.ew) }
+})
 
 // The two headline design values, with the grid cell's size up front:
 // these data are coarse.
 const lede = computed(() => {
-  const size = grid.value.cell
+  const size = gridSize.value
   const design = temp(designCold.value.monthly[coldestMonth.value])
   const snowpack = load(series('sl_max').seasonal)
   return (
@@ -515,44 +394,6 @@ $muted: #6b6866;
   border-left: 4px solid #f0a830;
   background: #fdf6e7;
   font-size: 0.9rem;
-}
-
-.grid-cell {
-  display: grid;
-  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: start;
-  margin-bottom: 1.5rem;
-
-  @media (max-width: 640px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.grid-cell-note {
-  font-size: 0.9rem;
-
-  p + p {
-    margin-top: 0.5rem;
-  }
-}
-
-.made {
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: 0.45rem 0.75rem;
-
-  dt {
-    font-weight: 500;
-    color: $muted;
-  }
-}
-.caveats {
-  padding-left: 1rem;
-  list-style: disc;
-
-  li + li {
-    margin-top: 0.4rem;
-  }
 }
 
 .verdict-legend {

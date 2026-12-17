@@ -11,31 +11,6 @@ export const seasonMonths = [
   { key: 'mar', label: 'Mar', name: 'March', days: 31 },
 ]
 
-// The grids the AZCOT data come on: ERA5 for most variables and the finer
-// ERA5-Land for snow depth.
-export const grids = {
-  era5: { name: 'ERA5', degrees: 0.25 },
-  snowDepth: { name: 'ERA5-Land', degrees: 0.1 },
-}
-
-// The centre of the grid cell nearest a point, as { lat, lon, degrees }.
-// The API doesn't return the cell it read, so this assumes it reads the
-// nearest cell, with centres on multiples of the grid spacing.
-export function nearestCell(lat, lon, degrees) {
-  const snap = value =>
-    Number((Math.round(value / degrees) * degrees).toFixed(4))
-  return { lat: snap(lat), lon: snap(lon), degrees }
-}
-
-// The approximate size of a latitude–longitude grid cell centred at `lat`:
-// north–south and east–west in km, and its area in km².
-export function cellSize(lat, degrees) {
-  const kmPerDegree = 111.2
-  const ns = degrees * kmPerDegree
-  const ew = ns * Math.cos((lat * Math.PI) / 180)
-  return { ns, ew, area: ns * ew }
-}
-
 // One variable from the API's `data` block as a SeasonTable row:
 // { monthly: { oct, ..., mar }, seasonal, units }.
 export function seasonSeries(data, key) {
