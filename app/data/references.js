@@ -44,3 +44,9 @@ export const marchenko2008 = {
   href: 'https://www.permafrost.org/event/icop9/',
   linkText: 'Proceedings',
 }
+
+// No DOI yet: the report is cited without a link.
+export const affleck2026 = {
+  text: 'Affleck et al. (2026), ERDC/CRREL TR-26-5',
+  full: 'Affleck, R.T., Michaels, M.L., Hoch, B., Barrett, E.P., Williams, J.N., Zody, Z.J., Toebben, P., & Hefner, M.E. (2026). Arctic and Subarctic Zonal Characterization and Operational Thresholding (AZCOT). ERDC/CRREL TR-26-5. Hanover, NH: US Army Engineer Research and Development Center, Cold Regions Research and Engineering Laboratory.',
+}

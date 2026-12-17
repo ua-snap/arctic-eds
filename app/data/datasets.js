@@ -3,8 +3,14 @@
 // detail the report's sidebar leaves out: facts, cautions, maps, sources
 // and citations. The report's sidebar (components/report/DataPanel.vue)
 // shows only the title, the CSV download and the grid size.
+//
+// A grid (`cell`, and any in `otherCells`) is either square, in meters, on
+// Alaska Albers ({ label, meters }), or latitude–longitude, in degrees
+// ({ label, degrees }). Latitude–longitude cells narrow toward the pole, so
+// their size in kilometers depends on where they are.
 
 import {
+  affleck2026,
   bieniek2022,
   littell2018,
   marchenko2008,
@@ -298,6 +304,42 @@ export const datasets = [
     ],
   },
   {
+    slug: 'azcot',
+    section: 'cold-weather',
+    title: 'Cold-season design climate (AZCOT)',
+    authors: 'Affleck, Michaels, Hoch et al. (2026)',
+    summary:
+      'Cold-season (October–March) design temperatures, snow loads, wind chill and frostbite danger, and snow checks for vehicle access and temporary works, from 30 years (1991–2020) of hourly ERA5 reanalysis, processed with the AZCOT method.',
+    cell: { label: '0.25° ERA5', degrees: 0.25, mapLabel: 'ERA5 cell' },
+    otherCells: [
+      {
+        label: '0.1° ERA5-Land',
+        degrees: 0.1,
+        mapLabel: 'Snow depth cell',
+        use: 'Snow depth',
+      },
+    ],
+    downloads: [{ endpoint: 'azcot/point' }],
+    note: 'Every statistic and check verdict for October–March and each month, 1991–2020 · CSV, ~7 kB, US customary units',
+    facts: [
+      ['Data', 'ERA5 hourly reanalysis'],
+      ['Period', '1991–2020, October–March'],
+      ['Grid', '0.25° (ERA5); snow depth from the finer 0.1° ERA5-Land grid'],
+      ['Method', 'AZCOT method, ERDC/CRREL TR-26-5 and SR-25-2'],
+    ],
+    cautions: [
+      'Every value describes an ERA5 grid cell about 28 km north to south, not your exact site. Valleys and ridges inside the cell can differ a lot, especially under winter temperature inversions.',
+      'ERA5 is a reanalysis: a weather model fitted to observations. It averages the valleys, ridges, lakes and towns inside each cell together, so check it against local observations before designing for a specific site.',
+      'Wind chill was computed from ground-surface temperature rather than air temperature, so it runs colder than standard wind chill.',
+      'Storm totals depend on how storms are told apart: here, a dry spell longer than 12 hours ends a storm.',
+      'Wind is the hourly mean 10 m above the ground; gusts are not included. Building codes use 3-second gusts, which are considerably higher.',
+      'The snow checks compare field ratings for vehicles and temporary works, not building-code loads.',
+    ],
+    sources: [],
+    references: [affleck2026],
+    layers: [],
+  },
+  {
     slug: 'hydrology',
     section: 'hydrology',
     title: 'VIC hydrologic model output',
@@ -336,16 +378,55 @@ export function findDataset(slug) {
   return datasets.find(dataset => dataset.slug === slug)
 }
 
+// Every grid a dataset's values come from, its main one first.
+export function datasetCells(dataset) {
+  return [dataset.cell, ...(dataset.otherCells ?? [])]
+}
+
+// A cell's size at latitude `lat`, in km: { ns, ew, area }.
+export function cellSize(cell, lat) {
+  if (cell.meters) {
+    const km = cell.meters / 1000
+    return { ns: km, ew: km, area: km * km }
+  }
+  const ns = cell.degrees * 111.2
+  const ew = ns * Math.cos((lat * Math.PI) / 180)
+  return { ns, ew, area: ns * ew }
+}
+
+// The cell to outline at `point`, as { lat, lon, degrees | meters }. A
+// latitude–longitude grid's cells are fixed, so it's the one whose centre
+// is nearest (centres on multiples of the spacing). SNAP's Albers grids
+// aren't described here, so theirs is a square centred on the point.
+export function cellAt(cell, point) {
+  if (cell.meters) return { ...point, meters: cell.meters }
+  const snap = value =>
+    Number((Math.round(value / cell.degrees) * cell.degrees).toFixed(4))
+  return { lat: snap(point.lat), lon: snap(point.lon), degrees: cell.degrees }
+}
+
+// Kilometers in words: whole numbers, or one decimal under 10.
+function kmText(km) {
+  return String(Number(km.toFixed(km < 10 ? 1 : 0)))
+}
+
 // A cell's width and area in words, for sentences, where units are spelled
-// out: "2 kilometers", "about 4 square kilometers". Areas under 10 km² keep
-// two significant figures.
-export function cellWidthText(cell) {
+// out: "2 kilometers", "about 4 square kilometers". Areas under 10 km², and
+// those of latitude–longitude cells, keep two significant figures. A latitude–longitude cell isn't square, so its
+// width is both sides at latitude `lat`: "about 28 by 12 kilometers".
+export function cellWidthText(cell, lat) {
+  if (!cell.meters) {
+    const size = cellSize(cell, lat)
+    return `about ${kmText(size.ns)} by ${kmText(size.ew)} kilometers`
+  }
   const km = cell.meters / 1000
   if (km >= 1) return `${km} kilometer${km == 1 ? '' : 's'}`
   return `${cell.meters} meters`
 }
-export function cellAreaText(cell) {
-  const km2 = (cell.meters / 1000) ** 2
-  const area = km2 < 10 ? Number(km2.toPrecision(2)) : Math.round(km2)
+export function cellAreaText(cell, lat) {
+  const km2 = cellSize(cell, lat).area
+  // A latitude–longitude cell's area is only approximate: two figures.
+  const area =
+    km2 < 10 || !cell.meters ? Number(km2.toPrecision(2)) : Math.round(km2)
   return `about ${area} square kilometer${area == 1 ? '' : 's'}`
 }

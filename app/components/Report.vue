@@ -83,6 +83,15 @@
         </template>
       </NuxtErrorBoundary>
       <NuxtErrorBoundary
+        v-if="isAzcotPresent"
+        @error="onSectionError('cold-weather', $event)"
+      >
+        <ColdWeatherReport />
+        <template #error>
+          <SectionError :title="label('cold-weather')" />
+        </template>
+      </NuxtErrorBoundary>
+      <NuxtErrorBoundary
         v-if="isHydrologyPresent"
         @error="onSectionError('hydrology', $event)"
       >
@@ -96,8 +105,10 @@
         <h2 id="about-these-data" class="title is-5 mb-3">About these data</h2>
         <p>
           Every value is for the grid cell containing this point, and grid cells
-          range from 481&nbsp;m to 12&nbsp;km across, so they summarize an area
-          that can vary in elevation, slope, aspect and nearness to water.
+          range from 481&nbsp;m to
+          {{ isAzcotPresent ? 'about 28' : '12' }}&nbsp;km across, so they
+          summarize an area that can vary in elevation, slope, aspect and
+          nearness to water.
           Modeled baselines won&rsquo;t match a nearby weather station exactly.
           All projections are
           <Term target="bias_correction">bias corrected</Term>; each
@@ -130,6 +141,7 @@ import PermafrostReport from '~/components/reports/Permafrost'
 import PrecipitationReport from '~/components/reports/Precipitation'
 import SnowfallReport from '~/components/reports/Snowfall'
 import HydrologyReport from '~/components/reports/Hydrology'
+import ColdWeatherReport from '~/components/reports/ColdWeather'
 import SectionError from '~/components/SectionError'
 import { reportError } from '~/stores/report'
 
@@ -149,6 +161,7 @@ const {
   isFreezingIndexPresent,
   isThawingIndexPresent,
   isPermafrostPresent,
+  isAzcotPresent,
   hasAnyData,
 } = storeToRefs(store)
 
@@ -212,6 +225,11 @@ const sections = computed(() => [
     id: 'snowfall',
     label: 'Snowfall',
     present: isSnowfallPresent.value,
+  },
+  {
+    id: 'cold-weather',
+    label: 'Cold weather operations',
+    present: isAzcotPresent.value,
   },
   {
     id: 'hydrology',
@@ -279,7 +297,12 @@ async function fetchReport() {
         '/' +
         latLng.value.lng
 
-      await store.apiFetch(url)
+      await Promise.all([
+        store.apiFetch(url),
+        store.fetchAzcot().catch(error => {
+          console.error('Failed to load AZCOT data', error)
+        }),
+      ])
     }
 
     if (!hasAnyData.value) {
