@@ -2,12 +2,12 @@
   <ReportSection id="annual-precipitation" title="Precipitation">
     <template #lede>{{ lede }}</template>
 
-    <h3 class="title is-5 mb-2 chart-heading">Total annual precipitation</h3>
+    <h3 class="title is-5 mb-2 mt-1">Total annual precipitation</h3>
     <RangeDotPlot
       :title="`Total annual precipitation, ${unit.depth}: baseline 1901–2015 and three future periods`"
       :rows="rows"
     />
-    <p class="chart-note">
+    <p class="mt-3">
       {{ unit.depth == 'in' ? 'Inches' : 'Millimeters' }}. Dot: mean across 5
       models and 3 scenarios (RCP 4.5, 6.0, 8.5). Bar: range across models,
       scenarios and years. Dashed line: baseline mean.

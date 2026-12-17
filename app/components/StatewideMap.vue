@@ -3,7 +3,12 @@
     A static map of all of Alaska for a dataset page, with one of the
     dataset's WMS layers and, if the page has one, its point.
   -->
-  <div ref="mapEl" class="statewide-map" role="img" :aria-label="label"></div>
+  <div
+    ref="mapEl"
+    class="statewide-map is-aspect-ratio-4by3"
+    role="img"
+    :aria-label="label"
+  ></div>
 </template>
 
 <script setup>
@@ -146,11 +151,3 @@ onUnmounted(() => {
   map = undefined
 })
 </script>
-
-<style lang="scss" scoped>
-.statewide-map {
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--rule);
-  background: var(--shade);
-}
-</style>

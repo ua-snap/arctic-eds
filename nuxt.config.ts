@@ -50,10 +50,10 @@ export default defineNuxtConfig({
         { property: 'og:description', content: metas.description },
         { property: 'og:site_name', content: metas.title },
       ],
+      link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
       // No icon font: the site's two icons are inline SVGs from Material
       // Design Icons (PlaceSearch.vue, LoadingStatus.vue). The full icon
       // font was about 360 KB to download.
-      link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
       script: [
         {
           async: true,
@@ -69,7 +69,24 @@ export default defineNuxtConfig({
   },
 
   // Global CSS
-  css: ['~/assets/scss/main.scss'],
+  //
+  // IBM Plex Sans, drawn for IBM's engineering documentation, sets
+  // everything, the wordmark and tables included, in three weights: 400 for
+  // text, 600 for semibold and 700 for bold. Plex Sans stops at 700, so
+  // Bulma's titles and content headings, which ask for 800, get 700. Bulma's
+  // buttons ask for 500 and get 400, the nearest lighter weight. There's no
+  // italic face: the browser slants the regular one for the few <i> terms.
+  //
+  // The fonts are served from the site itself (@fontsource/ibm-plex-sans,
+  // bundled by Vite), not from Google Fonts. Each weight's stylesheet lists
+  // every script with a unicode-range, so the browser downloads only the
+  // Latin files the pages use.
+  css: [
+    '@fontsource/ibm-plex-sans/400.css',
+    '@fontsource/ibm-plex-sans/600.css',
+    '@fontsource/ibm-plex-sans/700.css',
+    '~/assets/scss/main.scss',
+  ],
 
   // Build-time configuration. Same environment variable names as before.
   // Read as `this.$config.public.*` in components or

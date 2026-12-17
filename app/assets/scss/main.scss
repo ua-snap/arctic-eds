@@ -20,6 +20,24 @@
   --shade: #f3f5f7;
 }
 
+// Shared patterns
+
+// A legend of swatches, one entry per line, so each swatch's label is read
+// beside it. Each list styles its own swatches.
+.swatch-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
 // Accessibility (WCAG 2.1 AA)
 
 // A visible keyboard focus indicator for every interactive element. Several
@@ -41,8 +59,11 @@ $focus-ring-color: #1a4f8b;
 // Links are underlined, so they don't rely on color alone to stand out from
 // the text around them (WCAG 1.4.1). :where() keeps the specificity low, so
 // the exceptions below win: menu items, which mark the current page with a
-// bar, and the home page's topic cards, which are whole-card links.
-a:where([href]) {
+// bar, and the home page's topic cards, which are whole-card links. Bulma's
+// ghost buttons (button is-ghost), which look like links, are underlined
+// too; Bulma only underlines them on hover.
+a:where([href]),
+.button.is-ghost {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }

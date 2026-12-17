@@ -122,10 +122,9 @@ test('Dataset page shows the grid cell and statewide maps', async ({
   await expect(page.locator('.grid-cell-map path')).toHaveCount(10)
   await expect(page.locator('.statewide-map img')).toHaveCount(2)
   // The statewide map's value at the point, in words.
-  await expect(page.locator('figcaption:has(.map-legend)')).toContainText(
-    /At 64\.8378°N, 147\.7164°W: −?\d+\.\d°F/,
-    { timeout: 30000 }
-  )
+  await expect(
+    page.locator('figure:has(.statewide-map) figcaption')
+  ).toContainText(/At 64\.8378°N, 147\.7164°W: −?\d+\.\d°F/, { timeout: 30000 })
   await page.click('.segmented-option:has-text("2040–2069")')
   await expect(page.locator('.statewide-map img').nth(1)).toHaveAttribute(
     'src',

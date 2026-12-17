@@ -11,7 +11,7 @@
           precipitation and permafrost are projected to change from the
           historical baseline.
         </p>
-        <PlaceSearch class="hero-search" />
+        <PlaceSearch class="mt-5" />
         <p class="mt-4">
           Try
           <template v-for="(place, index) in tryPlaces" :key="place.id">
@@ -26,16 +26,23 @@
       </div>
     </section>
 
-    <section class="section home-band">
-      <SampleReport />
+    <!--
+      Each component below is a Bulma is-max-widescreen container (1152px),
+      wider than the 960px of the text pages so the sample report and
+      project list have room. Text inside stays left-aligned to one edge.
+      Sections are split by space (pt-6), not by alternating background
+      bands.
+    -->
+    <section class="section pt-0">
+      <SampleReport class="pt-6" />
     </section>
 
-    <section class="section home-band">
-      <ProjectTypes />
+    <section class="section pt-0">
+      <ProjectTypes class="pt-6" />
     </section>
 
-    <section class="section home-band">
-      <AboutArcticEds />
+    <section class="section pt-0">
+      <AboutArcticEds class="pt-6" />
     </section>
   </div>
 </template>
@@ -63,24 +70,3 @@ onMounted(() => {
   }
 })
 </script>
-
-<style lang="scss" scoped>
-// One centered column for the whole page: Bulma's is-max-widescreen
-// container (1152px), wider than the 960px of the text pages so the sample
-// report and project list have room, narrower than full width so the page
-// doesn't spread to the screen edges. Text inside stays left-aligned to one
-// edge; copy is held to 65ch by the global rule. Sections are split by a
-// rule inside the column, not by alternating background bands. PlaceSearch
-// sets its own width.
-.hero-search {
-  margin-top: 1.5rem;
-}
-.home-band {
-  padding-top: 0;
-
-  > :deep(.container) {
-    padding-top: 3rem;
-    border-top: 1px solid var(--rule);
-  }
-}
-</style>

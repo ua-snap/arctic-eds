@@ -2,11 +2,8 @@
 // main.scss, so it is emitted before Bulma's own CSS. Bulma's settings live
 // in bulma-subset.scss.
 
-// Every family, weight and style the site's CSS asks for. IBM Plex Sans,
-// drawn for IBM's engineering documentation, sets everything, tables
-// included. Barlow 900 is only the Arctic-EDS wordmark. Plex Sans stops at
-// 700, so Bulma's titles and content headings, which ask for 800, get 700.
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@900&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+// The fonts are bundled from @fontsource/ibm-plex-sans (see css in
+// nuxt.config.ts), not imported here.
 
 // Line length for .content comes from the 65ch rule in main.scss.
 

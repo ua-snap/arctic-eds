@@ -24,7 +24,9 @@
           for point locations. Bias correction is applied to most modeled
           climate data.
         </dd>
-        <dt id="downscaling" class="has-text-weight-semibold">Downscaling</dt>
+        <dt id="downscaling" class="has-text-weight-semibold mt-6">
+          Downscaling
+        </dt>
         <dd>
           Downscaling is a collection of methods which can transform
           lower-resolution (coarser, more pixelated) datasets into
@@ -54,7 +56,7 @@
           </dl>
         </dd>
 
-        <dt id="emissions-scenario" class="has-text-weight-semibold">
+        <dt id="emissions-scenario" class="has-text-weight-semibold mt-6">
           Emissions scenario
         </dt>
         <dd>
@@ -71,7 +73,7 @@
           Pathways, or SSPs. SSPs include information about demographics and
           policy, which underlie each scenario.
         </dd>
-        <dt id="exceedance-probability" class="has-text-weight-semibold">
+        <dt id="exceedance-probability" class="has-text-weight-semibold mt-6">
           Exceedance probability
         </dt>
         <dd>
@@ -80,7 +82,7 @@
           period. In hydrology, the exceedance probability is the inverse of the
           annual recurrence interval, return interval, or return period.
         </dd>
-        <dt id="gcm" class="has-text-weight-semibold">
+        <dt id="gcm" class="has-text-weight-semibold mt-6">
           Global climate model (GCM)
         </dt>
         <dd>
@@ -91,7 +93,7 @@
           coupled system. Outputs from GCMs provide long-term climate
           projections.
         </dd>
-        <dt id="gridded_dataset" class="has-text-weight-semibold">
+        <dt id="gridded_dataset" class="has-text-weight-semibold mt-6">
           Gridded dataset
         </dt>
         <dd>
@@ -105,7 +107,9 @@
           datasets, mathematical interpolation and modeling is required.
         </dd>
 
-        <dt id="reanalysis" class="has-text-weight-semibold">Reanalysis</dt>
+        <dt id="reanalysis" class="has-text-weight-semibold mt-6">
+          Reanalysis
+        </dt>
         <dd>
           Climate reanalyses combine past weather observations with models to
           generate time series of climate variables. ERA5 is the latest climate
@@ -125,21 +129,10 @@ useHead({ title: 'Glossary · Arctic-EDS' })
 </script>
 
 <style lang="scss" scoped>
-// One entry after another, split by rules, with no indent. Sub-terms
-// (dynamical and statistical downscaling) keep a small indent under their
-// parent term.
+// One entry after another, spaced by mt-6 on each term after the first,
+// with no indent. Sub-terms (dynamical and statistical
+// downscaling) keep a small indent under their parent term.
 .glossary {
-  > dt {
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--rule);
-
-    &:first-child {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: 0;
-    }
-  }
   > dd {
     margin-inline-start: 0;
   }

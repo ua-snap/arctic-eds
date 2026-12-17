@@ -6,7 +6,7 @@
   <section :id="id" class="report-section" :aria-labelledby="`${id}-title`">
     <div class="report-section-main">
       <h2 :id="`${id}-title`" class="title is-3 mb-3">{{ title }}</h2>
-      <p v-if="$slots.lede" class="lede is-size-4"><slot name="lede" /></p>
+      <p v-if="$slots.lede" class="is-size-4 mb-5"><slot name="lede" /></p>
       <div class="chart-card">
         <slot />
       </div>

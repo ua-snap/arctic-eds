@@ -322,7 +322,6 @@ onMounted(async () => {
 $line: var(--rule);
 $ink: var(--ink);
 $primary: var(--bulma-primary);
-$control-border: var(--rule-strong);
 
 .report-layout {
   display: grid;
@@ -358,7 +357,6 @@ $control-border: var(--rule-strong);
   align-items: center;
   gap: 1rem 1.5rem;
   padding: 0.5rem 0 1.5rem;
-  border-bottom: 1px solid $line;
 }
 .report-locator {
   flex: none;
@@ -381,16 +379,6 @@ $control-border: var(--rule-strong);
   gap: 0.5rem;
   align-self: flex-start;
   margin-top: 1.5rem;
-}
-.copy-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: $primary;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  cursor: pointer;
 }
 
 // Contents list
@@ -424,15 +412,8 @@ $control-border: var(--rule-strong);
   gap: 2.5rem;
   padding: 2.5rem 0;
   scroll-margin-top: 1rem;
-
-  & + & {
-    border-top: 1px solid $line;
-  }
 }
-.lede {
-  margin-bottom: 1.25rem;
-}
-// The chart sits on the page; the section's rules and spacing frame it.
+// The chart sits on the page; the section's spacing frames it.
 .chart-card {
   padding: 0;
 }
@@ -447,18 +428,6 @@ $control-border: var(--rule-strong);
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-
-  select {
-    padding: 0.3rem 0.5rem;
-    border: 1px solid $control-border;
-    border-radius: 6px;
-    background: var(--bulma-white);
-    font: inherit;
-    color: $ink;
-  }
-}
-.chart-heading {
-  margin-top: 0.25rem;
 }
 .chart-group + .chart-group {
   margin-top: 1rem;
@@ -490,13 +459,9 @@ svg.chart {
     }
   }
 }
-.chart-note {
-  margin-top: 0.75rem;
-}
 .chart-table {
   margin-top: 0.75rem;
   padding-top: 0.6rem;
-  border-top: 1px solid $line;
 
   summary {
     color: $primary;
@@ -523,7 +488,7 @@ svg.chart {
   gap: 1.5rem 2rem;
 }
 // A note about the period sits apart from the summaries under it.
-.chart-note + .design-index-figures {
+p + .design-index-figures {
   margin-top: 0.75rem;
 }
 .design-index-summary {
@@ -535,20 +500,12 @@ svg.chart {
   padding-left: 0.75rem;
   border-left: 3px solid $ink;
 }
-// Each scenario's group, and the baseline after them, starts under a
-// darker rule with space above, so the group heading reads apart from the
-// statistics under it.
+// Each scenario's group, and the baseline after them, starts with space
+// above, so the group heading reads apart from the statistics under it.
 .design-index-results {
-  .scenario-heading + .ensemble-rows tr:first-child > * {
-    border-top: 0;
-  }
   .scenario-heading th,
   .historical-row > * {
     padding-top: 1.25rem;
-    border-top: 2px solid var(--rule-strong);
-  }
-  thead + .scenario-heading th {
-    border-top: 0;
   }
   // The outer cells sit flush with the caption and the text above.
   .table th:first-child,
@@ -568,35 +525,15 @@ svg.chart {
     }
   }
 }
-.design-index-method-text {
-  margin-top: 0.75rem;
-
-  p + p {
-    margin-top: 0.6rem;
-  }
+.design-index-method-text p + p {
+  margin-top: 0.6rem;
 }
 
 // Data panel
 
-// Separated from the chart by one rule rather than a card.
+// Set beside the chart by the section's gap rather than a card.
 .data-panel {
   align-self: start;
-  padding: 0.25rem 0 0.25rem 1.5rem;
-  border-left: 1px solid $line;
-
-  hr {
-    height: 1px;
-    margin: 1.5rem 0;
-    background: $line;
-  }
-}
-.panel-heading {
-  margin-top: 1.25rem;
-
-  &:first-child,
-  hr + & {
-    margin-top: 0;
-  }
 }
 // Plain links: seven solid buttons down the page would outweigh the charts.
 .download-links {
@@ -604,17 +541,10 @@ svg.chart {
     margin-top: 0.35rem;
   }
 }
-.panel-note {
-  margin-top: 0.5rem;
-}
-.panel-details {
-  margin-top: 0.75rem;
-}
 
 .report-about {
   max-width: 65ch;
-  padding: 2.5rem 0 0;
-  border-top: 1px solid $line;
+  padding-top: 2.5rem;
 }
 
 // Narrower screens: the data panel goes under its chart below 1408px (three
@@ -623,12 +553,6 @@ svg.chart {
 @media screen and (max-width: 1407px) {
   .report-section {
     grid-template-columns: minmax(0, 1fr);
-  }
-  // Under the chart, the panel's rule moves to its top.
-  .data-panel {
-    padding: 1.5rem 0 0;
-    border-left: 0;
-    border-top: 1px solid $line;
   }
 }
 @media screen and (max-width: 1023px) {

@@ -14,11 +14,13 @@
       />
       <label class="chart-select">
         <span class="has-text-weight-semibold">Duration</span>
-        <select v-model="duration">
-          <option v-for="d in durations" :key="d.key" :value="d.key">
-            {{ d.name }}
-          </option>
-        </select>
+        <span class="select">
+          <select v-model="duration">
+            <option v-for="d in durations" :key="d.key" :value="d.key">
+              {{ d.name }}
+            </option>
+          </select>
+        </span>
       </label>
     </div>
     <ReturnPeriodChart
@@ -28,7 +30,7 @@
       :unit="unit.depth"
       :domain="domain"
     />
-    <p class="chart-note">
+    <p class="mt-3">
       {{ durationName }} depth, RCP 8.5, {{ eraLabel }}. Shading is each
       model&rsquo;s 95% confidence interval.
     </p>

@@ -5,9 +5,9 @@
     sources, citations) is on its own page, linked first.
   -->
   <aside class="data-panel" :aria-label="`About the ${info.title} data`">
-    <h3 class="title is-5 mb-3 panel-heading">About the dataset</h3>
+    <h3 class="title is-5 mb-3">About the dataset</h3>
     <p>{{ info.title }}.</p>
-    <p class="panel-details has-text-weight-semibold no-print">
+    <p class="mt-3 has-text-weight-semibold no-print">
       <NuxtLink :to="detailsLink"
         >See details, maps and how to use it&nbsp;<span aria-hidden="true"
           >&rarr;</span
@@ -15,8 +15,7 @@
       >
     </p>
 
-    <hr />
-    <h3 class="title is-5 mb-3 panel-heading">Get the data</h3>
+    <h3 class="title is-5 mt-5 mb-3">Get the data</h3>
     <ul class="download-links has-text-weight-semibold no-print">
       <li
         v-for="download in downloads || info.downloads"
@@ -29,10 +28,9 @@
         >
       </li>
     </ul>
-    <p class="panel-note">{{ info.note }}</p>
+    <p class="mt-2">{{ info.note }}</p>
 
-    <hr />
-    <h3 class="title is-5 mb-3 panel-heading">Spatial resolution</h3>
+    <h3 class="title is-5 mt-5 mb-3">Spatial resolution</h3>
     <p>
       {{ info.cell.label }} grid. Each value covers a whole grid cell
       {{ cellWidthText(info.cell) }} across, {{ cellAreaText(info.cell) }}, not

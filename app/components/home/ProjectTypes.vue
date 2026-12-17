@@ -11,14 +11,21 @@
       infrastructure and activity planning in Alaska and the Arctic.
     </p>
 
-    <ul class="project-list">
-      <li v-for="topic in topics" :key="topic.slug">
+    <!--
+      Plain entries separated by space rather than cards: the six topics in
+      three columns of two rows on wide screens, two columns on tablets, one
+      on phones. Bulma's grid fits as many 16.5rem columns as there's room
+      for. (Its fixed-grid counts columns from the grid's own width, so in
+      this column it would drop to two at 1024px and one at 768px.)
+    -->
+    <ul class="grid is-col-min-11 is-column-gap-6 is-row-gap-0">
+      <li v-for="topic in topics" :key="topic.slug" class="py-4">
         <NuxtLink
           :to="`/for/${topic.slug}`"
           class="is-size-5 has-text-weight-semibold"
           >{{ topic.name }}</NuxtLink
         >
-        <p>{{ topic.questions[0].text }}</p>
+        <p class="mt-1">{{ topic.questions[0].text }}</p>
       </li>
     </ul>
   </section>
@@ -27,29 +34,3 @@
 <script setup>
 import { topics } from '~/data/topics'
 </script>
-
-<style lang="scss" scoped>
-// Plain entries separated by rules rather than cards: the six topics as
-// three columns of two rows on wide screens, two columns on tablets, one on
-// phones.
-.project-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 3rem;
-
-  li {
-    padding: 1rem 0;
-    border-top: 1px solid var(--rule);
-  }
-  p {
-    margin-top: 0.25rem;
-  }
-
-  @media screen and (max-width: 1023px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media screen and (max-width: 768px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-</style>

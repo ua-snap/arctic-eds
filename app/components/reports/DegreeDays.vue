@@ -6,7 +6,7 @@
     <template #lede>{{ lede }}</template>
 
     <div v-for="index in indices" :key="index.id" class="chart-group">
-      <h3 :id="index.id" class="title is-5 mb-2 chart-heading">
+      <h3 :id="index.id" class="title is-5 mb-2 mt-1">
         {{ index.name }}
       </h3>
       <RangeDotPlot
@@ -14,7 +14,7 @@
         :rows="index.rows"
       />
     </div>
-    <p class="chart-note">
+    <p class="mt-3">
       {{ unit.dd }}. Dot: mean across 9 models and 2 scenarios (RCP 4.5, 8.5).
       Bar: range across models, scenarios and years. Dashed line: baseline mean.
       Percentages compare each mean to the baseline mean.
