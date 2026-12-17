@@ -2,8 +2,7 @@
   <ReportSection id="frost-depth" title="Modified Berggren frost depth">
     <p class="frost-depth-note">
       The Modified Berggren method estimates how deep frost reaches over one
-      freezing season. It gives frost depth only, for a single layer of uniform
-      soil. Read more about
+      freezing season for a single layer of uniform soil. Read more about
       <NuxtLink to="/guidance#modified-berggren-frost-depth"
         >the method and its assumptions</NuxtLink
       >. Enter the soil and site values to compute design frost depths.
@@ -89,6 +88,11 @@
       for using climate projections is to summarize across longer durations of
       time to be resilient to model variability and natural climate uncertainty.
     </p>
+    <p v-if="periodLength < 30" class="chart-note frost-depth-period-note">
+      This period has {{ periodLength }} years. A design freezing index from
+      fewer than 30 years is less certain, so these frost depths are less
+      certain than a 30-year period&rsquo;s.
+    </p>
 
     <div v-if="state.error" class="frost-depth-error" role="status">
       <p>
@@ -128,7 +132,7 @@
       </p>
       <p class="frost-depth-inputs-used print-only">{{ inputsUsed }}</p>
       <p v-if="nearZero" class="chart-note">
-        No percent change: the historical depth is under
+        The percent change is left out because the historical depth is under
         {{ displayDepth(NEAR_ZERO_DEPTH) }}&nbsp;{{ depthWord }}.
       </p>
       <p v-if="exclusionText" class="frost-depth-exclusions" role="status">
@@ -400,6 +404,7 @@ watch(customStart, start => {
 })
 
 const periodText = computed(() => `${period.value.start}–${period.value.end}`)
+const periodLength = computed(() => period.value.end - period.value.start + 1)
 const stepsCaption = computed(
   () => `Frost depth calculation, ${periodText.value}`
 )
@@ -561,7 +566,7 @@ const calculation = computed(() => {
     if (middle.length === 2) {
       notes.push(
         `${sc.label}: with an even number of projections, the median, ` +
-          `${formatNumber(sc.result.projected, 2)} ft, is the mean of the ` +
+          `${formatNumber(sc.result.projected, 2)} feet, is the mean of the ` +
           `middle two depths.`
       )
     }

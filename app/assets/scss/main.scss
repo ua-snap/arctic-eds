@@ -162,7 +162,7 @@ blockquote,
   text-wrap: balance;
 }
 
-// Math, in the report's frost depth calculation and on Guidance, in the
+// Math, in the report's frost depth calculation, in the
 // math fonts macOS and Windows ship. They're named because Chrome doesn't
 // map the generic `math` family to them, and without a math font it can't
 // stretch radicals or place subscripts. Fractions and radicals are set at
@@ -172,8 +172,7 @@ math {
   math-style: normal;
 }
 // Equations sit on the text's left edge, one to a line, without bullets.
-.frost-depth-equations,
-.content ul.frost-depth-equations {
+.frost-depth-equations {
   margin: 0.75rem 0 1rem;
   list-style: none;
 

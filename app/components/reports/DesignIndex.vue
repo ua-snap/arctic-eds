@@ -209,28 +209,29 @@
           </p>
           <p>
             A design index describes a severe year for the period: the mean of
-            the annual values plus 1.5 times their standard deviation. This is
-            the method UFC 3-130-01 (2026) directs for pavement and foundation
-            design, in place of the traditional mean of the 3 coldest winters in
-            the latest 30 years of record. The design thawing index is computed
-            the same way from the thawing indices.
+            the annual values plus 1.5 standard deviations.
+            <NuxtLink to="/guidance#frost-depth-references" class="is-nowrap"
+              >UFC 3-130-01</NuxtLink
+            >
+            (2026) prescribes this method for pavement and foundation design, in
+            place of the traditional mean of the 3 coldest winters in the latest
+            30 years of record. The design thawing index is computed the same
+            way from the thawing indices.
           </p>
           <p>
-            For each of the projections, the mean and standard deviation of the
-            annual values in each scenario and future period give that
-            projection&rsquo;s design index. The value shown for the period is
-            the median of those projection design indices. Computing the design
-            index within each projection, rather than from all
-            projections&rsquo; years together, means every projection is
-            weighted equally. The climate is still warming within a projection
-            period, so its standard deviation takes in part of that trend as
-            well as the year-to-year variation, which raises the design index a
-            little.
+            Each projection&rsquo;s design index comes from the mean and
+            standard deviation of its annual values for the scenario and period;
+            the value shown is the median of these. Computing the index within
+            each projection, rather than from all projections&rsquo; years
+            pooled, means every projection is weighted equally. Because the
+            climate warms within a period, the standard deviation includes part
+            of that trend along with the year-to-year variation, which raises
+            the design index slightly.
           </p>
           <p>
-            The {{ baselineText }} historical baseline design index is computed
-            the same way from an observation-based gridded dataset. The
-            projections are bias-adjusted to this baseline.
+            The {{ baselineText }} historical baseline is computed the same way
+            from an observation-based gridded dataset, to which the projections
+            are bias-adjusted.
           </p>
           <p>
             The spread of the design indices is not a confidence interval and

@@ -1150,13 +1150,13 @@ test.describe('Guidance: Modified Berggren frost depth', () => {
   }) => {
     await gotoHydrated(page, url + '/guidance#modified-berggren-frost-depth')
 
-    const heading = page.locator('h2#modified-berggren-frost-depth')
+    const heading = page.locator('h3#modified-berggren-frost-depth')
     await expect(heading).toBeVisible()
     await expect(heading).toHaveText('Modified Berggren frost depth')
     await expect(heading).toBeInViewport()
 
     const references = page.locator('.frost-depth-references > p')
-    await expect(references).toHaveCount(9)
+    await expect(references).toHaveCount(7)
     await expect(
       references.locator('a', { hasText: 'ufc_3_130_06_2004.pdf' })
     ).toHaveAttribute(
@@ -1244,7 +1244,9 @@ test.describe('Modified Berggren frost depth', () => {
       page.locator('section#frost-depth + aside.report-about')
     ).toHaveCount(1)
     await expect(
-      section(page).locator('a[href="/guidance#modified-berggren-frost-depth"]')
+      section(page).locator(
+        '.frost-depth-note a[href="/guidance#modified-berggren-frost-depth"]'
+      )
     ).toBeVisible()
 
     await expect(section(page).locator('.frost-depth-period')).toHaveValue(
@@ -1490,7 +1492,7 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(
       calculation(page).locator('.frost-depth-calculation-note')
     ).toHaveText(
-      'Moderate warming: with an even number of projections, the median, 6.33 ft, is the mean of the middle two depths.'
+      'Moderate warming: with an even number of projections, the median, 6.33 feet, is the mean of the middle two depths.'
     )
   })
 
@@ -1536,6 +1538,19 @@ test.describe('Modified Berggren frost depth', () => {
     await expect(designIndex).toHaveValue('2030-2059')
     await designIndex.selectOption('2070-2099')
     await expect(own).toHaveValue('2040-2069')
+  })
+
+  test('A period under 30 years says its depths are less certain', async ({
+    page,
+  }) => {
+    await openSection(page)
+    const note = section(page).locator('.frost-depth-period-note')
+    await expect(note).toHaveCount(0)
+
+    await section(page).getByLabel('Period').selectOption('custom')
+    await section(page).getByLabel('Start year').selectOption('2040')
+    await section(page).getByLabel('End year').selectOption('2055')
+    await expect(note).toContainText('This period has 16 years')
   })
 
   test('Both sections share one load of the degree-day series', async ({

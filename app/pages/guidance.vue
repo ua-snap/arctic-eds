@@ -242,31 +242,29 @@
         resiliency, performance, and costs while designing for low-regret,
         adaptability, and robustness.
       </p>
-      <h2 id="modified-berggren-frost-depth">Modified Berggren frost depth</h2>
+      <hr />
+      <h2 id="report-methods">Report methods</h2>
+      <h3 id="modified-berggren-frost-depth">Modified Berggren frost depth</h3>
       <p>
-        The frost depth section of the location report estimates how far frost
-        reaches into the ground over one freezing season, using the modified
-        Berggren (ModBerg) equation (Aldrich, 1956), which adds the correction
-        coefficient λ to Berggren&rsquo;s (1943) solution. Bianchini and
-        Gonzalez (2012) describe its place in design: &ldquo;The calculation of
-        frost depth is a fundamental step during the design and evaluation of
-        pavement structures by the U.S. Department of Defense (DoD). The DoD
-        uses the modified Berggren (ModBerg) equation to compute the frost
-        penetration depth.&rdquo;
+        The report&rsquo;s frost depth section uses the modified Berggren
+        equation (Aldrich, 1956), which adds the correction coefficient λ to
+        Berggren&rsquo;s (1943) solution. Bianchini and Gonzalez (2012) describe
+        its place in design: &ldquo;The calculation of frost depth is a
+        fundamental step during the design and evaluation of pavement structures
+        by the U.S. Department of Defense (DoD). The DoD uses the modified
+        Berggren equation to compute the frost penetration depth.&rdquo;
       </p>
       <p>
-        The calculation follows the worked method in Unified Facilities Criteria
-        (UFC) 3-130-06 (U.S. Army Corps of Engineers, 2004). You supply the
-        soil&rsquo;s dry unit weight, water content and average thermal
-        conductivity, the length of the freezing season, and the
-        <span class="is-nowrap">n-factors</span> that convert air values to
-        ground surface values. The report supplies the design freezing index and
-        mean annual air temperature for the place. The design freezing index is
-        the mean annual freezing index plus 1.5 times its standard deviation,
-        the method <span class="is-nowrap">UFC 3-130-01</span> (2026) directs
-        for pavement and foundation design.
+        The implementation follows the method in Unified Facilities Criteria
+        (UFC) 3-130-06 (U.S. Army Corps of Engineers, 2004). The user provides
+        soil and site properties, and the Arctic-EDS supplies the projected
+        design freezing index and mean annual air temperature for the location.
+        The design freezing index is the mean annual freezing index plus 1.5
+        times its standard deviation, the method
+        <span class="is-nowrap">UFC 3-130-01</span> (2026) directs for pavement
+        and foundation design.
       </p>
-      <h3>Assumptions</h3>
+      <h4 class="is-size-5">Assumptions</h4>
       <ul>
         <li>
           The ground is a single layer of homogeneous, isotropic soil. Aldrich
@@ -283,79 +281,31 @@
         </li>
         <li>
           The soil&rsquo;s heat capacity and thermal conductivity are each the
-          average of their frozen and unfrozen values. The heat capacity is
-          computed that way, as in
-          <span class="is-nowrap">TM 5-852-6</span> (equation 2-3). Enter the
-          conductivity the same way, as half the sum of the frozen and unfrozen
-          conductivities. <span class="is-nowrap">TM 5-852-6</span> gives both
-          for common soils (figures 2-1 to 2-6), and its worked example averages
-          0.80 and 0.72 to 0.76 BTU/hr·ft·°F.
+          average of their frozen and unfrozen values.
         </li>
-        <li>
-          All the soil water is assumed to freeze at 32 °F. In silts, clays and
-          saline soils some water stays unfrozen below freezing, so the latent
-          heat is overstated and the depths may be too shallow.
-        </li>
-        <li>Only frost depth is computed. Thaw depth isn&rsquo;t.</li>
+        <li>All the soil water freezes at 32 °F (0 °C).</li>
         <li>
           The <span class="is-nowrap">n-factors</span> are the same for the
-          historical baseline and every projection. Snow cover, precipitation
-          and wind all affect a site&rsquo;s
-          <span class="is-nowrap">n-factors</span>, and
-          <span class="is-nowrap">UFC 3-130-03</span> (2026) notes that
-          projected changes in them should be considered, so projected depths
-          carry this uncertainty too.
+          historical baseline and every projection. Snow cover, vegetation,
+          precipitation and wind all affect a site&rsquo;s
+          <span class="is-nowrap">n-factors</span>.
         </li>
       </ul>
-      <h3>Using these results in design</h3>
+      <h4 class="is-size-5">Using these results in design</h4>
       <p>
         These depths are screening estimates for planning.
         <span class="is-nowrap">UFC 3-130-03</span> (2026) requires that ground
         thermal analyses for foundation design be done by experienced
         practitioners from site-specific information and measurements, with
         models calibrated against measured ground temperatures and tested for
-        sensitivity. Use these results to frame that work, not to replace it.
+        sensitivity. Use Arctic-EDS results to frame and inform that work.
       </p>
-      <h3>The λ coefficient</h3>
-      <p>
-        The coefficient λ accounts for temperature changes within the soil mass.
-        It depends on the thermal ratio α and the fusion parameter μ, and it is
-        usually read from a chart, such as figure 3-1 in
-        <span class="is-nowrap">TM 5-852-6</span>. Here it is computed from the
-        exact solution the chart is drawn from: the solution for a single soil
-        whose frozen and unfrozen properties are the same (Aldrich and Paynter,
-        1953):
-      </p>
-      <ul class="frost-depth-equations">
-        <LambdaEquations />
-      </ul>
-      <p>
-        This equation has no closed-form solution, so ξ is found numerically.
-        The values agree with the chart readings in the
-        <span class="is-nowrap">TM 5-852-6</span> worked examples. The
-        calculation under each frost depth table shows λ for the baseline and
-        the median projections.
-      </p>
-      <h3>Comparison with PCASE</h3>
-      <p>
-        The Pavement-Transportation Computer Assisted Structural Engineering
-        (PCASE) software also computes λ numerically, and it handles layered
-        pavement profiles, which this tool does not. Its depths for a layered
-        profile will differ from these single-layer depths. Bianchini and
-        Gonzalez (2012) describe its implementation.
-      </p>
-      <h3>References</h3>
+      <h4 id="frost-depth-references" class="is-size-5">References</h4>
       <div class="frost-depth-references">
         <p>
           Aldrich, H. P., Jr. (1956). Frost penetration below highway and
           airfield pavements. <i>Highway Research Board Bulletin</i>, (135),
           124–149.
-        </p>
-        <p>
-          Aldrich, H. P., &amp; Paynter, H. M. (1953).
-          <i>Analytical studies of freezing and thawing of soils</i> (First
-          Interim Technical Report 42). Arctic Construction and Frost Effects
-          Laboratory, Corps of Engineers, U.S. Army.
         </p>
         <p>
           Aldrich, H. P., Jr., &amp; Paynter, H. M. (1966).
@@ -384,14 +334,6 @@
           <a href="https://doi.org/10.21236/ADA559915"
             >https://doi.org/10.21236/ADA559915</a
           >
-        </p>
-        <p>
-          Departments of the Army and the Air Force. (1988).
-          <i
-            >Arctic and subarctic construction: Calculation methods for
-            determination of depths of freeze and thaw in soils</i
-          >
-          (<span class="is-nowrap">TM 5-852-6</span> / AFR 88-19, Volume 6).
         </p>
         <p>
           U.S. Army Corps of Engineers. (2004).
@@ -452,7 +394,5 @@
 </template>
 
 <script setup>
-import LambdaEquations from '~/components/reports/LambdaEquations'
-
 useHead({ title: 'Guidance · Arctic-EDS' })
 </script>

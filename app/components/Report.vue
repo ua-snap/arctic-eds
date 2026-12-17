@@ -643,6 +643,10 @@ svg.chart {
 .frost-depth-calculation-text {
   margin-top: 0.75rem;
   font-variant-numeric: tabular-nums;
+
+  p + p {
+    margin-top: 0.6rem;
+  }
 }
 .frost-depth-steps {
   font-variant-numeric: tabular-nums;

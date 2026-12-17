@@ -295,6 +295,110 @@ check by hand is contrast on the equation's minus signs, which are ink.
 The frost depth, design index and Guidance browser tests pass (58), and
 so do the unit tests (56).
 
+### Guidance edits from the user (2026-12-17)
+
+- [x] The "Comparison with PCASE" section is gone. Bianchini and Gonzalez
+      (2012) stays in the references, since the opening paragraph quotes
+      it.
+- [x] The assumption "Only frost depth is computed. Thaw depth isn't." is
+      gone.
+- [x] The report section's opening paragraph is the user's wording: "The
+      Modified Berggren method estimates how deep frost reaches over one
+      freezing season for a single layer of uniform soil. Read more about
+      the method and its assumptions. Enter the soil and site values to
+      compute design frost depths."
+- [x] "Show the calculation" no longer opens with "The calculation follows
+      UFC 3-130-06 in imperial units." The sentences on solving for ξ and
+      the λ chart are replaced with a link to the Guidance write-up.
+
+### Pass 4: explanatory text and Guidance structure (2026-12-17)
+
+The user rewrote the Guidance write-up first, removing the λ section among
+other things. This pass works from their text.
+
+- [x] Guidance groups the write-up under a new "Report methods" heading,
+      after a rule, one level down: the method is an h3 (its
+      `#modified-berggren-frost-depth` anchor is unchanged) and its
+      subsections are h4s at `is-size-5`, 20px and bold, on the type scale.
+      Bulma's own h4 size, 25px, isn't on it.
+- [x] Guidance copy: "The report's frost depth section" (not "The frost
+      depth section"); "All the soil water freezes at 32 °F (0 °C)", stated
+      like the other assumptions; "frame and inform that work" (not
+      "enhance").
+- [x] The report's calculation linked to the write-up for "how ξ is
+      found", which the write-up no longer covers. It now reads "The
+      method's assumptions and sources are in the method write-up."
+- [x] `LambdaEquations.vue` is folded back into the calculation, since
+      Guidance no longer uses it, and the `.content` equation-list rule is
+      gone.
+- [x] The calculation's even-count note spells out "feet", and the
+      near-zero note reads "The percent change is left out because the
+      historical depth is under 0.1 feet" (not "No percent change: …").
+- [x] A custom period under 30 years now gets the same caution as in the
+      design index section, since the frost depths come from the same
+      design freezing index. A new test covers it.
+- [x] Aldrich and Paynter (1953) and TM 5-852-6 are out of the references:
+      neither is cited since the λ section went. Seven remain, all cited.
+
+After: `audit-css.js` 0. `audit-text.js` and axe find 0 on the report and
+Guidance at 320, 375, 768, 1024 and 1440px. The browser tests for the
+three sections pass (60), and so do the unit tests (56).
+
+### Audit 3: the branch with pass 4 (2026-12-17)
+
+Scope: the report's frost depth section and Guidance, including the
+uncommitted pass 4, at 320, 375, 768, 1024 and 1440px, every disclosure
+open.
+
+Measured: `audit-css.js` 0 on the 7 changed style and markup files. On both
+pages, `audit-text.js --sizes --svg` finds 0 and axe finds 0 violations at
+every width. Both frost depth tables fit the column from 768px up and
+scroll in a keyboard-reachable region below that.
+
+Findings:
+
+- [x] 1. In "Show the calculation", the new line "The method's assumptions
+      and sources are in the method write-up" has no space above it, so it
+      reads as the end of the "where F is …" paragraph.
+      `.frost-depth-calculation-text` has no `p + p` spacing, though
+      `.design-index-method-text` does (0.6rem). Low.
+      Fixed: `.frost-depth-calculation-text p + p` has the same 0.6rem
+      (9.6px) spacing.
+- [x] The calculation's link reads "guidance section" (not "the method
+      write-up"), at the user's request.
+- [ ] 2. Guidance says the Arctic-EDS "supplies the projected design
+      freezing index and mean annual air temperature". It supplies the
+      historical baseline values too. Low, copy, the user's own wording.
+      Left as is: the user chose only the spacing fix. (2026-12-17)
+- Noted, not a finding: the calculation is always in imperial units, and
+  nothing says so now that its first sentence is gone. Its row labels
+  still show °F and ft.
+
+### Design index methodology, tightened (2026-12-17)
+
+At the user's request, Strunk and White style: the "Calculation
+methodology" text keeps every fact in fewer words, mostly in the active
+voice.
+
+- [x] The first paragraph, on calendar-year sums, keeps its earlier
+      wording: the user preferred it to the tightened version.
+- [x] UFC 3-130-01 is the subject: it "directs this method" (not "This is
+      the method … directs").
+- [x] The per-projection computation, the baseline and the bias
+      adjustment are each said once, in shorter sentences. "is not a
+      design value prescription" is now "does not prescribe a design
+      value".
+
+- [x] The user then set the final text: the tightened version with the
+      original first paragraph, "prescribes" (not "directs") for
+      UFC 3-130-01, and the original "is not a design value
+      prescription".
+- [x] "UFC 3-130-01" links to the frost depth references on Guidance
+      (`/guidance#frost-depth-references`, a new id on that h4). The link
+      lands with the heading at the top of the window.
+
+The design index and Guidance browser tests pass (28).
+
 ## Open items
 
 - [ ] One legend shared by the freezing and thawing plots; the two are

@@ -9,8 +9,8 @@
     <summary class="has-text-weight-semibold">Show the calculation</summary>
     <div class="frost-depth-calculation-text">
       <p>
-        The calculation follows UFC 3-130-06 in imperial units. The soil terms
-        depend only on the inputs, so they are the same for every projection:
+        The soil terms depend only on the inputs, so they are the same for every
+        projection:
       </p>
       <ul class="frost-depth-equations frost-depth-soil-terms">
         <li>
@@ -157,7 +157,69 @@
             </mfrac>
           </math>
         </li>
-        <LambdaEquations />
+        <li>
+          <math>
+            <mi>λ</mi>
+            <mo>=</mo>
+            <mi>ξ</mi>
+            <msqrt>
+              <mfrac>
+                <mn>2</mn>
+                <mi>μ</mi>
+              </mfrac>
+            </msqrt>
+            <mo separator="true">,</mo>
+          </math>
+          <span class="frost-depth-quad"
+            >where <math><mi>ξ</mi></math> solves</span
+          >
+        </li>
+        <li>
+          <math>
+            <mfrac>
+              <msup>
+                <mi>e</mi>
+                <mrow>
+                  <mo>−</mo>
+                  <msup><mi>ξ</mi><mn>2</mn></msup>
+                </mrow>
+              </msup>
+              <mrow>
+                <mi>erf</mi>
+                <mo lspace="0" rspace="0">&#x2061;</mo>
+                <mspace width="0.1667em" />
+                <mi>ξ</mi>
+              </mrow>
+            </mfrac>
+            <mo>−</mo>
+            <mi>α</mi>
+            <mfrac>
+              <msup>
+                <mi>e</mi>
+                <mrow>
+                  <mo>−</mo>
+                  <msup><mi>ξ</mi><mn>2</mn></msup>
+                </mrow>
+              </msup>
+              <mrow>
+                <mi>erfc</mi>
+                <mo lspace="0" rspace="0">&#x2061;</mo>
+                <mspace width="0.1667em" />
+                <mi>ξ</mi>
+              </mrow>
+            </mfrac>
+          </math>
+          <math>
+            <mo>=</mo>
+            <mfrac>
+              <mrow>
+                <msqrt><mi>π</mi></msqrt>
+                <mi>ξ</mi>
+              </mrow>
+              <mi>μ</mi>
+            </mfrac>
+          </math>
+        </li>
         <li>
           <math>
             <mi>X</mi>
@@ -209,10 +271,13 @@
         <math><mi>d</mi></math> the freezing season length (days);
         <math><mi>k</mi></math> the average of the frozen and unfrozen thermal
         conductivities (BTU/(hr·ft·°F)); and <math><mi>X</mi></math> the frost
-        depth (ft). The equation for <math><mi>ξ</mi></math> has no closed-form
-        solution, so it is solved numerically. This is the exact solution for a
-        soil whose frozen and unfrozen properties are the same, and it
-        reproduces the λ chart in TM 5-852-6.
+        depth (ft).
+      </p>
+      <p>
+        The method&rsquo;s assumptions and sources are in the
+        <NuxtLink to="/guidance#modified-berggren-frost-depth"
+          >guidance section</NuxtLink
+        >.
       </p>
     </div>
     <div v-scroll-region class="table-container frost-depth-steps">
@@ -277,8 +342,6 @@
 </template>
 
 <script setup>
-import LambdaEquations from '~/components/reports/LambdaEquations'
-
 defineProps({
   // The inputs as the equations show them: { weight, w, L, c, days, k,
   // nFreezing, nTemperature }, formatted.
