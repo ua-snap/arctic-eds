@@ -1044,9 +1044,12 @@ test.describe('Design freezing and thawing index', () => {
     await expect(method).toContainText('calendar year')
     await expect(method).toContainText('every projection is weighted equally')
     await expect(method).toContainText(
-      'the mean of the annual values plus 1.5 times their standard deviation'
+      'the mean of the annual values plus 1.5 standard deviations'
     )
-    await expect(method).toContainText('UFC 3-130-01 (2026)')
+    await expect(method).toContainText('UFC 3-130-01 (2026) prescribes')
+    await expect(
+      method.getByRole('link', { name: 'UFC 3-130-01' })
+    ).toHaveAttribute('href', '/guidance#frost-depth-references')
   })
 
   test('A narrow screen stacks the plots without side-scrolling', async ({
