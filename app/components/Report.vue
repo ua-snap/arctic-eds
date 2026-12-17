@@ -228,7 +228,7 @@ const sections = computed(() => [
   },
   {
     id: 'cold-weather',
-    label: 'Cold-season design climate',
+    label: 'Cold weather operations',
     present: isAzcotPresent.value,
   },
   {

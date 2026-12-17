@@ -26,7 +26,7 @@
             >
           </dt>
           <dd>{{ dataset.authors }} · {{ dataset.cell.label }} grid</dd>
-          <dd>
+          <dd v-if="dataset.sources.length">
             Metadata and source data downloads:
             <ul>
               <li v-for="source in dataset.sources" :key="source.href">

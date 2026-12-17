@@ -185,14 +185,18 @@
         and models.
       </p>
 
-      <h3 class="title is-5 mb-2 mt-5">Metadata and source data downloads</h3>
-      <ul class="dataset-list">
-        <li v-for="source in dataset.sources" :key="source.href">
-          <a :href="source.href"
-            >{{ source.label }}&nbsp;<span aria-hidden="true">&nearr;</span></a
-          >
-        </li>
-      </ul>
+      <template v-if="dataset.sources.length">
+        <h3 class="title is-5 mb-2 mt-5">Metadata and source data downloads</h3>
+        <ul class="dataset-list">
+          <li v-for="source in dataset.sources" :key="source.href">
+            <a :href="source.href"
+              >{{ source.label }}&nbsp;<span aria-hidden="true"
+                >&nearr;</span
+              ></a
+            >
+          </li>
+        </ul>
+      </template>
     </section>
 
     <section class="dataset-block" aria-labelledby="cite-title">

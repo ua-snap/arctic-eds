@@ -314,24 +314,17 @@ export const useReportStore = defineStore('report', () => {
   // customary units and aren't converted with the units setting.
   async function fetchAzcot() {
     azcot.value = {}
+    const url =
+      config.public.apiUrl +
+      '/azcot/point/' +
+      latLng.value.lat +
+      '/' +
+      latLng.value.lng
     let fetched
-    if (config.public.azcotMockApi) {
-      // Until /azcot/point/<lat>/<lon> is live, every place shows this
-      // mock response for Fairbanks, AK.
-      const { default: mock } = await import('~/assets/fairbanks_ak_point.json')
-      fetched = mock
-    } else {
-      const url =
-        config.public.apiUrl +
-        '/azcot/point/' +
-        latLng.value.lat +
-        '/' +
-        latLng.value.lng
-      try {
-        fetched = await $fetch(url)
-      } catch (error) {
-        throw reportError('network', 'AZCOT data could not be fetched', error)
-      }
+    try {
+      fetched = await $fetch(url)
+    } catch (error) {
+      throw reportError('network', 'AZCOT data could not be fetched', error)
     }
     if (!isPlainObject(fetched)) {
       throw reportError('malformed', 'AZCOT data is not a JSON object')

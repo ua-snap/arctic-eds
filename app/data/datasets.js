@@ -319,8 +319,8 @@ export const datasets = [
         use: 'Snow depth',
       },
     ],
-    downloads: [],
-    note: 'Not yet available to download. Values are in US customary units whatever the report’s units setting.',
+    downloads: [{ endpoint: 'azcot/point' }],
+    note: 'Every statistic and check verdict for October–March and each month, 1991–2020 · CSV, ~7 kB, US customary units',
     facts: [
       ['Data', 'ERA5 hourly reanalysis'],
       ['Period', '1991–2020, October–March'],
@@ -335,12 +335,7 @@ export const datasets = [
       'Wind is the hourly mean 10 m above the ground; gusts are not included. Building codes use 3-second gusts, which are considerably higher.',
       'The snow checks compare field ratings for vehicles and temporary works, not building-code loads.',
     ],
-    sources: [
-      {
-        label: 'AZCOT data processing (GitHub)',
-        href: 'https://github.com/ua-snap/AZCOT',
-      },
-    ],
+    sources: [],
     references: [affleck2026],
     layers: [],
   },

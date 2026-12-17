@@ -97,6 +97,9 @@ export const snowDepthNote =
 export const designColdNote =
   'The 1% design temperature is the temperature that the coldest 1% of a month’s hours fall below, about 7 hours in a typical January. It is a monthly value, so it is usually colder than the annual heating design temperatures published by ASHRAE (99.6% and 99% of the year’s hours); use those for sizing heating systems where a nearby station is listed, and this value for equipment and materials that must work through the coldest month.'
 
+export const coldClassesNote =
+  'The AR 70-38 design type comes from the coldest month’s 1% design temperature: C1 if it is −25°F or warmer, C2 down to −50°F, C3 down to −60°F and C4 down to −70°F. The ATP 3-90.96 cold zones place the coldest month’s mean temperature (typical), its 1% design temperature (design) and the 30-year record low (record) on a scale from 1, the mildest, to 5C.'
+
 export const freezeThawNote =
   'A freeze–thaw day has hours both below and above 32°F. Freeze–thaw cycling drives frost damage in pavements, concrete and masonry, and is most frequent in the shoulder months.'
 

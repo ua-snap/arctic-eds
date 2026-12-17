@@ -1,12 +1,6 @@
 <template>
-  <ReportSection id="cold-weather" title="Cold-Season Design Climate">
+  <ReportSection id="cold-weather" title="Cold Weather Operations">
     <template #lede>{{ lede }}</template>
-
-    <!-- TODO: Remove this when the API endpoint is generated. -->
-    <p v-if="isMock" class="azcot-notice">
-      <strong>Preview.</strong> These are sample values for Fairbanks, AK from a
-      mock AZCOT API response, shown on every report until the API is available.
-    </p>
 
     <div class="chart-controls">
       <SegmentedControl
@@ -23,7 +17,7 @@
         <div class="stat-tile">
           <dt>Deepest snow, 1991&ndash;2020</dt>
           <dd>
-            {{ formatNumber(series('sd_max').seasonal, 0) }}&nbsp;in
+            {{ depth(series('sd_max').seasonal) }}
             <span class="stat-detail">{{
               monthName(maxMonth(series('sd_max').monthly))
             }}</span>
@@ -46,14 +40,14 @@
 
     <!-- Design temperatures -->
     <template v-else-if="view == 'cold'">
-      <dl class="stat-tiles">
+      <dl class="stat-tiles is-four">
         <div class="stat-tile">
           <dt>1% design temperature, {{ coldestMonthName }}</dt>
           <dd>{{ temp(designCold.monthly[coldestMonth]) }}</dd>
         </div>
         <div class="stat-tile">
-          <dt>Mean temperature, {{ coldestMonthName }}</dt>
-          <dd>{{ temp(series('t2_mean').monthly[coldestMonth]) }}</dd>
+          <dt>AR 70-38 design type</dt>
+          <dd>{{ code('ar70_38_design_type') }}</dd>
         </div>
         <div class="stat-tile">
           <dt>Record low, 1991&ndash;2020</dt>
@@ -65,8 +59,14 @@
           </dd>
         </div>
         <div class="stat-tile">
-          <dt>Freeze&ndash;thaw days, October&ndash;March</dt>
-          <dd>{{ formatNumber(freezeThaw.seasonal, 0) }}</dd>
+          <dt>ATP 3-90.96 cold zone</dt>
+          <dd>
+            {{ code('atp_zone_typical') }}
+            <span class="stat-detail"
+              >typical &middot; {{ code('atp_zone_design') }} design &middot;
+              {{ code('atp_zone_record') }} record</span
+            >
+          </dd>
         </div>
       </dl>
 
@@ -86,6 +86,7 @@
         :rows="thresholdRows('t2_le_', '°F', 'below')"
       />
       <p class="chart-note">{{ designColdNote }}</p>
+      <p class="chart-note">{{ coldClassesNote }}</p>
       <SeasonTable
         caption="Freeze–thaw days (above and below 32°F on the same day), days per year"
         :rows="[{ label: 'Freeze–thaw days', ...freezeThaw, digits: 0 }]"
@@ -205,6 +206,7 @@ import {
 } from '~/utils/azcot'
 import {
   climatologyPeriod,
+  coldClassesNote,
   designColdNote,
   frostbiteClasses as frostbiteLevels,
   frostbiteNote,
@@ -218,7 +220,6 @@ import {
   windChillNote,
 } from '~/data/azcot'
 
-const config = useRuntimeConfig()
 const store = useReportStore()
 const { azcot } = storeToRefs(store)
 
@@ -227,9 +228,6 @@ const { azcot } = storeToRefs(store)
 const meta = computed(() => azcot.value.metadata)
 const data = computed(() => azcot.value.data)
 const series = key => seasonSeries(data.value, key)
-
-// The mock is always Fairbanks, whatever place the report is for.
-const isMock = computed(() => config.public.azcotMockApi)
 
 // Design values first.
 const viewOptions = [
@@ -240,13 +238,25 @@ const viewOptions = [
 ]
 const view = ref('cold')
 
-const monthName = key => seasonMonths.find(m => m.key == key)?.name ?? key
-const temp = value => `${formatNumber(value, 0)}°F`
-const load = value => `${formatNumber(value, 0)} lb/ft²`
+const monthName = key => seasonMonths.find(m => m.key == key)?.name ?? key ?? ''
 
-// The key of the month with the largest value, e.g. "mar".
+// Tile values. The API sends null where a variable doesn't apply to the
+// grid cell, e.g. snow depth over the sea or snow load on a glacier.
+const noData = 'No data'
+const tileValue = suffix => value =>
+  Number.isFinite(value) ? `${formatNumber(value, 0)}${suffix}` : noData
+const temp = tileValue('°F')
+const load = tileValue(' lb/ft²')
+const depth = tileValue('\u00a0in')
+// A class code such as C2 (AR 70-38) or 5A (ATP 3-90.96).
+const code = key => seasonValue(data.value, key) ?? noData
+
+// The key of the month with the largest value, e.g. "mar", or null when
+// no month has any (a peak of 0 has no month).
 const maxMonth = monthly =>
-  Object.keys(monthly).reduce((a, b) => (monthly[b] > monthly[a] ? b : a))
+  Object.keys(monthly)
+    .filter(key => Number.isFinite(monthly[key]) && monthly[key] > 0)
+    .reduce((a, b) => (a && monthly[a] >= monthly[b] ? a : b), null)
 const coldestMonth = computed(() => seasonValue(data.value, 'coldest_month'))
 const coldestMonthName = computed(() => monthName(coldestMonth.value))
 const designCold = computed(() => series('t2_design_1pct'))
@@ -315,11 +325,14 @@ const gridSize = computed(() => {
 const lede = computed(() => {
   const size = gridSize.value
   const design = temp(designCold.value.monthly[coldestMonth.value])
-  const snowpack = load(series('sl_max').seasonal)
-  return (
+  const snowpack = series('sl_max').seasonal
+  const start =
     `At this ~${size.ns} × ${size.ew} km grid cell, the 1% design ` +
-    `temperature for ${coldestMonthName.value} is ${design} and the ` +
-    `heaviest snowpack on flat ground in 30 years weighed ${snowpack}.`
+    `temperature for ${coldestMonthName.value} is ${design}`
+  if (!Number.isFinite(snowpack)) return `${start}.`
+  return (
+    `${start} and the heaviest snowpack on flat ground in 30 years ` +
+    `weighed ${load(snowpack)}.`
   )
 })
 </script>
@@ -328,19 +341,19 @@ const lede = computed(() => {
 $line: #e3dfd8;
 $muted: #6b6866;
 
-.azcot-notice {
-  margin-bottom: 1rem;
-  padding: 0.6rem 0.9rem;
-  border-left: 4px solid #f0a830;
-  background: #fdf6e7;
-  font-size: 0.9rem;
-}
-
 .stat-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.5rem;
+}
+// Four tiles in one row, two on a phone.
+.stat-tiles.is-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  @media (max-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .stat-tile {
   padding: 0.75rem 1rem;
