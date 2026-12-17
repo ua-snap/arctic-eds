@@ -309,7 +309,7 @@ export const datasets = [
     title: 'Cold-season design climate (AZCOT)',
     authors: 'Affleck, Michaels, Hoch et al. (2026)',
     summary:
-      'Cold-season (October–March) design temperatures, snow loads, wind chill and frostbite danger, and snow and wind checks for temporary works, from 30 years (1991–2020) of hourly ERA5 reanalysis, processed with the AZCOT method.',
+      'Cold-season (October–March) design temperatures, snow loads, wind chill and frostbite danger, and snow checks for vehicle access and temporary works, from 30 years (1991–2020) of hourly ERA5 reanalysis, processed with the AZCOT method.',
     cell: { label: '0.25° ERA5', degrees: 0.25, mapLabel: 'ERA5 cell' },
     otherCells: [
       {
@@ -333,7 +333,7 @@ export const datasets = [
       'Wind chill was computed from ground-surface temperature rather than air temperature, so it runs colder than standard wind chill.',
       'Storm totals depend on how storms are told apart: here, a dry spell longer than 12 hours ends a storm.',
       'Wind is the hourly mean 10 m above the ground; gusts are not included. Building codes use 3-second gusts, which are considerably higher.',
-      'The snow and wind checks compare field ratings for temporary works, not building-code loads.',
+      'The snow checks compare field ratings for vehicles and temporary works, not building-code loads.',
     ],
     sources: [
       {

@@ -17,65 +17,31 @@
       />
     </div>
 
-    <!-- Climate-limit verdicts -->
-    <template v-if="view == 'limits'">
-      <h3 class="chart-heading">Snow and wind checks, October&ndash;March</h3>
-      <ul class="verdict-legend">
-        <li v-for="(text, key) in verdictDefinitions" :key="key">
-          <span class="verdict" :class="verdictClass(key)">{{
-            verdictLabel(key)
-          }}</span>
-          {{ text }}
-        </li>
-      </ul>
-      <div class="table-container">
-        <table class="table is-narrow is-fullwidth verdict-table">
-          <caption class="is-sr-only">
-            Snow and wind checks by month
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Check</th>
-              <th scope="col">Limit</th>
-              <th v-for="month in seasonMonths" :key="month.key" scope="col">
-                {{ month.label }}
-              </th>
-              <th scope="col">Season</th>
-            </tr>
-          </thead>
-          <tbody v-for="group in verdictGroups" :key="group.category">
-            <tr class="verdict-group">
-              <th :colspan="seasonMonths.length + 3" scope="rowgroup">
-                {{ group.category }}
-              </th>
-            </tr>
-            <tr v-for="item in group.items" :key="item.id">
-              <th scope="row">{{ item.name }}</th>
-              <td class="verdict-limit">
-                {{ limitText(item) }}
-                <span v-if="item.measure" class="verdict-measure">{{
-                  item.measure
-                }}</span>
-              </td>
-              <td v-for="month in seasonMonths" :key="month.key">
-                <span
-                  class="verdict"
-                  :class="verdictClass(item.verdicts.monthly[month.key])"
-                  >{{ verdictLabel(item.verdicts.monthly[month.key]) }}</span
-                >
-              </td>
-              <td>
-                <span
-                  class="verdict is-strong"
-                  :class="verdictClass(item.verdicts.seasonal)"
-                  >{{ verdictLabel(item.verdicts.seasonal) }}</span
-                >
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="chart-note">{{ limitsNote }}</p>
+    <!-- Snow depth and vehicle access -->
+    <template v-if="view == 'depth'">
+      <dl class="stat-tiles">
+        <div class="stat-tile">
+          <dt>Deepest snow, 1991&ndash;2020</dt>
+          <dd>
+            {{ formatNumber(series('sd_max').seasonal, 0) }}&nbsp;in
+            <span class="stat-detail">{{
+              monthName(maxMonth(series('sd_max').monthly))
+            }}</span>
+          </dd>
+        </div>
+      </dl>
+      <h3 class="chart-heading">Vehicle access in snow, October&ndash;March</h3>
+      <VerdictTable
+        caption="Vehicle checks for snow depth by month"
+        :items="checks('Site access in snow')"
+      />
+      <p class="chart-note">{{ vehicleChecksNote }}</p>
+      <SeasonTable
+        caption="Share of hours with snow depth above each value, %"
+        row-heading="Above"
+        :rows="thresholdRows('sd_gt_', ' in', 'above')"
+      />
+      <p class="chart-note">{{ snowDepthNote }}</p>
     </template>
 
     <!-- Design temperatures -->
@@ -195,28 +161,22 @@
           </dd>
         </div>
         <div class="stat-tile">
-          <dt>Deepest snow, 1991&ndash;2020</dt>
-          <dd>
-            {{ formatNumber(series('sd_max').seasonal, 0) }}&nbsp;in
-            <span class="stat-detail">{{
-              monthName(maxMonth(series('sd_max').monthly))
-            }}</span>
-          </dd>
-        </div>
-        <div class="stat-tile">
           <dt>Largest 24-hour snowfall, as a load</dt>
           <dd>{{ load(series('sf24_max').seasonal) }}</dd>
         </div>
       </dl>
+      <h3 class="chart-heading">
+        Snow load checks for temporary structures, October&ndash;March
+      </h3>
+      <VerdictTable
+        caption="Snow load checks for temporary structures by month"
+        :items="checks('Temporary structures')"
+      />
+      <p class="chart-note">{{ limitsNote }}</p>
       <SeasonTable
         caption="Share of hours with snowpack load at or above each value, %"
         row-heading="At or above"
         :rows="thresholdRows('sl_ge_', ' lb/ft²', 'above')"
-      />
-      <SeasonTable
-        caption="Share of hours with snow depth above each value, %"
-        row-heading="Above"
-        :rows="thresholdRows('sd_gt_', ' in', 'above')"
       />
       <p class="chart-note">{{ snowLoadNote }}</p>
     </template>
@@ -234,6 +194,7 @@ import ReportSection from '~/components/report/ReportSection'
 import SegmentedControl from '~/components/report/SegmentedControl'
 import SeasonTable from '~/components/report/SeasonTable'
 import DataPanel from '~/components/report/DataPanel'
+import VerdictTable from '~/components/report/VerdictTable'
 import { formatNumber } from '~/utils/chart'
 import { cellSize, findDataset } from '~/data/datasets'
 import {
@@ -251,8 +212,9 @@ import {
   frostbiteTitle,
   limitChecks,
   limitsNote,
+  snowDepthNote,
   snowLoadNote,
-  verdictDefinitions,
+  vehicleChecksNote,
   windChillNote,
 } from '~/data/azcot'
 
@@ -269,11 +231,11 @@ const series = key => seasonSeries(data.value, key)
 // The mock is always Fairbanks, whatever place the report is for.
 const isMock = computed(() => config.public.azcotMockApi)
 
-// Design values first; the snow and wind checks follow.
+// Design values first.
 const viewOptions = [
   { value: 'cold', label: 'Design temperatures' },
   { value: 'snow', label: 'Snow loads' },
-  { value: 'limits', label: 'Snow & wind checks' },
+  { value: 'depth', label: 'Snow depth' },
   { value: 'frostbite', label: 'Wind chill & frostbite' },
 ]
 const view = ref('cold')
@@ -289,33 +251,11 @@ const coldestMonth = computed(() => seasonValue(data.value, 'coldest_month'))
 const coldestMonthName = computed(() => monthName(coldestMonth.value))
 const designCold = computed(() => series('t2_design_1pct'))
 
-const verdictNames = { OK: 'OK', CAUTION: 'Caution', NO: 'No', 'N/A': 'N/A' }
-const verdictLabel = verdict => verdictNames[verdict] ?? '—'
-const verdictClass = verdict =>
-  ({
-    OK: 'is-ok',
-    CAUTION: 'is-caution',
-    NO: 'is-no',
-  }[verdict] ?? 'is-na')
-
-// The checks grouped by category, each with its verdicts from the API.
-const verdictGroups = computed(() => {
-  const groups = []
-  for (const check of limitChecks) {
-    let group = groups.find(g => g.category == check.category)
-    if (!group) {
-      group = { category: check.category, items: [] }
-      groups.push(group)
-    }
-    group.items.push({ ...check, verdicts: series(`verdict_${check.id}`) })
-  }
-  return groups
-})
-
-function limitText(item) {
-  if (!item.limit) return 'No limit'
-  return `${formatNumber(item.limit.value, 0)} ${item.limit.units}`
-}
+// The checks in one category, each with its verdicts from the API.
+const checks = category =>
+  limitChecks
+    .filter(check => check.category == category)
+    .map(check => ({ ...check, verdicts: series(`verdict_${check.id}`) }))
 
 const freezeThaw = computed(() => series('t2_freeze_thaw_days'))
 
@@ -394,82 +334,6 @@ $muted: #6b6866;
   border-left: 4px solid #f0a830;
   background: #fdf6e7;
   font-size: 0.9rem;
-}
-
-.verdict-legend {
-  display: grid;
-  gap: 0.35rem;
-  margin-bottom: 1rem;
-  font-size: 0.8rem;
-  color: $muted;
-}
-.verdict {
-  display: inline-block;
-  min-width: 2.6rem;
-  padding: 0.1rem 0.3rem;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  text-align: center;
-  color: #312e30;
-
-  // Okabe–Ito colorblind-safe colors. Text is whichever of white or ink
-  // contrasts more: white on blue 5.2:1, ink on yellow 10.2:1, white on
-  // vermillion 3.9:1.
-  &.is-ok {
-    background: #0072b2;
-    color: #fff;
-  }
-  &.is-caution {
-    background: #f0e442;
-  }
-  &.is-no {
-    background: #d55e00;
-    color: #fff;
-  }
-  &.is-na {
-    background: #efedea;
-  }
-  &.is-strong {
-    font-weight: 700;
-  }
-}
-.verdict-legend .verdict {
-  margin-right: 0.4rem;
-}
-.verdict-table {
-  font-size: 0.85rem;
-
-  th[scope='row'] {
-    min-width: 11rem;
-    line-height: 1.25;
-  }
-  td {
-    padding-left: 0.2rem;
-    padding-right: 0.2rem;
-  }
-
-  td {
-    vertical-align: middle;
-  }
-  .verdict-group th {
-    padding-top: 0.9rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $muted;
-  }
-}
-.verdict-limit {
-  white-space: nowrap;
-}
-.verdict-measure {
-  display: block;
-  margin-top: 0.2rem;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 0.72rem;
-  color: $muted;
 }
 
 .stat-tiles {

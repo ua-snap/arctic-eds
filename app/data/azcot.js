@@ -18,7 +18,8 @@ export const verdictDefinitions = {
 // The design checks, in table order. The API returns only a verdict for each
 // (as verdict_<id>); the limits come from ERDC/CRREL TR-26-5 and ATP 3-90.96,
 // and the names and categories are reworded from Army field guidance for
-// general engineering. `measure` is what the limit is compared with.
+// general engineering. `measure` is what the limit is compared with. The
+// API's wind check (verdict_WNa, 87 kn) is left out on purpose.
 export const limitChecks = [
   {
     id: 'T3a',
@@ -82,17 +83,16 @@ export const limitChecks = [
     limit: { value: 48, units: 'lb/ft²' },
     measure: 'snowpack load',
   },
-  {
-    id: 'WNa',
-    category: 'Temporary structures',
-    name: 'Occupied temporary structures',
-    limit: { value: 87, units: 'kn' },
-    measure: 'hourly-mean 10 m wind',
-  },
 ]
 
 export const limitsNote =
-  'Each check compares a rated limit with 30 years of hourly data (1991–2020) for this grid cell: the snow depth a vehicle can drive through, and the snow and wind loads that temporary structures are rated for. These are field ratings, not building-code loads; use them to judge how demanding the site is for access and temporary works.'
+  'Each check compares the snow load a temporary structure is rated for with 30 years of hourly data (1991–2020) for this grid cell. These are field ratings, not building-code loads; use them to judge how demanding the site is for temporary works.'
+
+export const vehicleChecksNote =
+  'Each check compares the snow depth a vehicle can drive through with 30 years of hourly snow depth (1991–2020) for the snow-depth grid cell. These are field ratings for open, level ground; drifts, ruts and roads that are plowed or packed change the picture, so use them to judge how hard site access will be in snow.'
+
+export const snowDepthNote =
+  'Snow depth comes from the finer ERA5-Land grid, about 11 km north to south, and describes undisturbed snow on open ground, not drifts.'
 
 export const designColdNote =
   'The 1% design temperature is the temperature that the coldest 1% of a month’s hours fall below, about 7 hours in a typical January. It is a monthly value, so it is usually colder than the annual heating design temperatures published by ASHRAE (99.6% and 99% of the year’s hours); use those for sizing heating systems where a nearby station is listed, and this value for equipment and materials that must work through the coldest month.'
